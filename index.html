@@ -52,139 +52,139 @@
             <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 via-gold to-amber-500 text-navy-dark flex items-center justify-center font-black text-sm shadow-lg shadow-gold/20 ring-2 ring-white/20 group-hover:scale-105 transition-transform">
               SR
               <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-navy-dark"></span>
+  <!-- VIEW 3: TAMPILAN USER (GURU / WALI ASRAMA) FULL-SCREEN PREMIUM -->
+  <section id="viewMobile" class="hidden fade-in min-h-screen bg-slate-50 flex flex-col">
+    <div class="w-full max-w-2xl mx-auto flex-1 flex flex-col bg-white sm:bg-transparent sm:py-4 sm:px-4">
+      <div class="flex-1 flex flex-col bg-slate-50 sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-xl overflow-hidden">
+        <!-- Header Ringkas & Elegan -->
+        <div class="relative bg-gradient-to-br from-[#061835] via-navy to-[#0F3878] text-white px-5 pt-5 pb-6 overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-36 h-36 bg-gold/15 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="relative flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[10px] font-extrabold text-gold uppercase tracking-[0.16em]">Portal Guru &amp; Wali</p>
+              <h2 class="text-lg font-black tracking-tight leading-tight">SIM Sarpras SRT 1</h2>
             </div>
-            <div class="leading-tight">
-              <div class="flex items-center gap-1.5">
-                <p class="text-white font-black text-sm sm:text-base tracking-tight">SIM SARPRAS</p>
-                <span class="px-1.5 py-0.5 rounded-md bg-gold/15 border border-gold/30 text-gold text-[10px] font-extrabold tracking-wide">SRT 1 SAMPANG</span>
+            <button onclick="switchAppMode('portal')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold backdrop-blur-md transition-all">← Portal</button>
+          </div>
+        </div>
+
+        <!-- Konten Utama -->
+        <div class="flex-1 p-4 pb-24 space-y-5 -mt-3 bg-slate-50 rounded-t-3xl relative z-10">
+          <div id="mobTabHome" class="space-y-5">
+            <!-- Kartu Aksi Utama Premium -->
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="switchMobileTab('damage')" class="group p-4 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 text-white text-left shadow-lg shadow-rose-500/20 active:scale-[0.98] transition-all space-y-2.5">
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                </div>
+                <div>
+                  <p class="text-xs font-black leading-snug">Lapor Kerusakan</p>
+                  <p class="text-[10px] text-rose-100 mt-0.5">Kirim keluhan + foto</p>
+                </div>
+              </button>
+              <button onclick="switchMobileTab('request')" class="group p-4 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-navy-dark text-left shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all space-y-2.5">
+                <div class="w-10 h-10 rounded-xl bg-navy/10 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-navy-dark" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                </div>
+                <div>
+                  <p class="text-xs font-black leading-snug">Ajukan Kebutuhan</p>
+                  <p class="text-[10px] text-navy-dark/80 mt-0.5">Usulan barang sarpras</p>
+                </div>
+              </button>
+            </div>
+
+            <!-- Daftar Aktivitas Terbaru -->
+            <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Aktivitas Terbaru</h3>
+                <button onclick="switchMobileTab('history')" class="text-[11px] font-bold text-amber-600 hover:underline">Lihat Semua</button>
               </div>
-              <p class="text-[10px] sm:text-[11px] text-slate-300/90 font-medium">Sistem Informasi Manajemen Sarana &amp; Prasarana</p>
+              <div id="mobileRecentList" class="space-y-2.5"></div>
             </div>
-          </button>
-
-          <!-- Mobile placeholder untuk area auth yang dipindahkan via flex order di desktop -->
-        </div>
-
-        <!-- Menu Navigasi Dinamis (Kapsul Kaca Elegan) -->
-        <nav id="headerRoleNav" class="flex items-center gap-1 bg-white/[0.07] p-1 rounded-2xl border border-white/10 shadow-inner w-full md:w-auto overflow-x-auto">
-          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-amber-300 to-gold text-navy-dark shadow-md shadow-gold/20">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-            Portal Utama
-          </button>
-        </nav>
-
-        <!-- Firebase Auth Status in Header -->
-        <div id="headerAuthArea" class="flex items-center justify-end w-full md:w-auto gap-2">
-          <button onclick="openAuthModal()" class="w-full md:w-auto justify-center px-4 py-2 rounded-xl bg-white/10 hover:bg-gold hover:text-navy-dark border border-white/20 hover:border-gold text-white text-xs font-extrabold transition-all duration-200 flex items-center gap-2 shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-            Masuk / Daftar
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- VIEW 1: PORTAL UTAMA (GAYA BRIGHT PATH ELITE) -->
-  <section id="viewPortal" class="fade-in bg-slate-50 min-h-screen">
-    <!-- Banner Khusus Admin (Otomatis muncul jika login sebagai Admin Waka Sarpras) -->
-    <div id="portalAdminBanner" class="hidden bg-gradient-to-r from-amber-400 via-gold to-amber-400 text-navy-dark border-b border-amber-500/30 shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 font-extrabold">
-          <span class="px-2 py-0.5 rounded-md bg-navy-dark text-gold text-[10px] tracking-wider uppercase">ADMIN AKTIF</span>
-          <span>Anda login sebagai <strong>Admin Waka Sarpras</strong> (Bpk. Miswak).</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="switchAppMode('desktop')" class="px-3 py-1 rounded-lg bg-navy text-white font-bold hover:bg-navy-dark transition-all">Buka Dashboard Waka →</button>
-          <button onclick="switchAppMode('desktop'); setTimeout(() => scrollToSection('secUsers'), 150);" class="px-3 py-1 rounded-lg bg-white/80 text-navy font-bold hover:bg-white transition-all">Kelola User</button>
-          <button onclick="openExportModal()" class="px-3 py-1 rounded-lg bg-white/80 text-navy font-bold hover:bg-white transition-all">Ekspor CSV</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Hero Section Split Diagonal -->
-    <div class="relative bg-navy text-white overflow-hidden">
-      <div class="absolute -top-24 -right-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 left-1/3 w-80 h-80 bg-blue-400/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="hidden lg:block absolute inset-y-0 right-0 w-[44%] bg-navy-dark border-l-[6px] border-gold transform -skew-x-6 origin-bottom translate-x-10 shadow-2xl pointer-events-none"></div>
-
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2.5">
-            <span class="w-8 h-[3px] bg-gold rounded-full"></span>
-            <span class="text-gold text-xs font-extrabold uppercase tracking-[0.18em]">SRT 1 Sampang · Portal Resmi Sarpras</span>
           </div>
-          <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-black leading-[1.08] tracking-tight">
-            Kelola Fasilitas.<br />
-            Pantau Kondisi.<br />
-            <span class="text-gold">Wujudkan Sekolah Unggul.</span>
-          </h1>
-          <p class="text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed">
-            Satu ekosistem digital terpadu untuk pelaporan kerusakan, pengajuan kebutuhan, dan pemantauan aset di seluruh 7 unit <strong>Sekolah Rakyat Terintegrasi 1 Sampang</strong> secara <em>real-time</em>.
-          </p>
-          <div class="flex flex-wrap items-center gap-3.5 pt-2">
-            <button onclick="openPortalAction('damage')" class="px-6 py-3.5 rounded-xl bg-gold hover:bg-amber-400 text-navy-dark font-extrabold text-sm shadow-xl shadow-gold/20 transition-all flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-              Lapor Kerusakan →
-            </button>
-            <button onclick="openPortalAction('request')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm transition-all flex items-center gap-2">
-              <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-              Ajukan Kebutuhan
-            </button>
-          </div>
-          <div class="flex flex-wrap items-center gap-6 pt-3 text-xs text-slate-300 border-t border-white/10 max-w-xl">
-            <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersinkron Cloud Firestore</span>
-            <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-gold"></span> Transparansi 7 Unit</span>
-            <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Akses Mobile &amp; Desktop</span>
-          </div>
-        </div>
 
-        <div class="lg:col-span-5">
-          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-2xl">
-            <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
+          <form id="mobTabDamage" onsubmit="submitMobileDamage(event)" class="hidden bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3.5">
+            <div>
+              <h3 class="text-base font-black text-navy">Lapor Kerusakan Fasilitas</h3>
+              <p class="text-[11px] text-slate-500">Sertakan foto agar tim sarpras lebih cepat menindaklanjuti.</p>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+              <select id="mobDmgUnit" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
+                <option>SRD</option><option>SRMP</option><option>SRMA</option>
+                <option>Asrama Guru & Tendik</option><option>Asrama Siswa Putra & Putri</option>
+                <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
+              <input id="mobDmgTitle" type="text" required placeholder="Contoh: Keran kamar mandi bocor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi</label>
+              <textarea id="mobDmgDesc" rows="3" required placeholder="Jelaskan lokasi dan kondisi kerusakan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Lampiran Foto (Opsional)</label>
+              <input type="file" accept="image/*" onchange="handleDamagePhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white cursor-pointer" />
+              <img id="mobDmgPhotoPreview" alt="Preview" class="hidden w-full max-h-44 object-cover rounded-2xl mt-2.5 border border-slate-200" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-md shadow-rose-600/20 transition-all">Kirim Laporan Kerusakan</button>
+          </form>
+
+          <form id="mobTabRequest" onsubmit="submitMobileRequest(event)" class="hidden bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3.5">
+            <div>
+              <h3 class="text-base font-black text-navy">Ajukan Kebutuhan Sarpras</h3>
+              <p class="text-[11px] text-slate-500">Usulan akan diteruskan langsung ke Waka Sarpras.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <p class="text-[10px] font-bold text-gold uppercase tracking-wider">Transparansi Data</p>
-                <h2 class="text-base font-black text-white">Ringkasan Live Sarpras</h2>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+                <select id="mobReqUnit" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white">
+                  <option>SRD</option><option>SRMP</option><option>SRMA</option>
+                  <option>Asrama Guru & Tendik</option><option>Asrama Siswa Putra & Putri</option>
+                  <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
+                </select>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold">● Real-time</span>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Prioritas</label>
+                <select id="mobReqPriority" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white">
+                  <option>Normal</option><option>Mendesak</option><option>Sangat Mendesak</option>
+                </select>
+              </div>
             </div>
-            <div id="portalHeroStats" class="grid grid-cols-2 gap-3 mb-5"></div>
-            <button onclick="openAuthModal()" class="w-full py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold transition-all">
-              Masuk ke Akun SIM Sarpras →
-            </button>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Barang / Kebutuhan</label>
+              <input id="mobReqTitle" type="text" required placeholder="Contoh: Lampu LED 18W" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
+              <input id="mobReqQty" type="text" required placeholder="Contoh: 10 buah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
+              <textarea id="mobReqDesc" rows="3" required placeholder="Jelaskan urgensi pengajuan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-dark text-xs font-extrabold shadow-md shadow-amber-500/20 transition-all">Kirim Pengajuan</button>
+          </form>
+
+          <div id="mobTabHistory" class="hidden bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <h3 class="text-sm font-black text-navy">Riwayat &amp; Catatan Admin</h3>
+            <div id="mobileHistoryList" class="space-y-2.5"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Seksi 7 Unit & Feed Transparansi -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
-      <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <p class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Cakupan Layanan</p>
-            <h2 class="text-2xl font-black text-navy">7 Unit Sekolah Rakyat Terintegrasi 1 Sampang</h2>
-          </div>
-          <button onclick="filterPortalUnit('Semua Unit')" class="text-xs font-bold text-navy hover:underline text-left sm:text-right">Tampilkan Semua Unit</button>
-        </div>
-        <div id="portalUnitsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
+    <!-- Bottom Nav Modern (Fixed di layar HP) -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-3 py-2 shadow-[0_-8px_25px_-12px_rgba(11,42,91,0.18)]">
+      <div class="max-w-md mx-auto grid grid-cols-4 gap-1.5">
+        <button id="mobNavHome" onclick="switchMobileTab('home')" class="py-2 rounded-2xl text-[10px] font-extrabold text-white bg-navy shadow-sm transition-all">Beranda</button>
+        <button id="mobNavDamage" onclick="switchMobileTab('damage')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Rusak</button>
+        <button id="mobNavRequest" onclick="switchMobileTab('request')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Ajukan</button>
+        <button id="mobNavHistory" onclick="switchMobileTab('history')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Riwayat</button>
       </div>
-
-      <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Pemantauan Publik</p>
-            <h2 class="text-2xl font-black text-navy">Feed Laporan, Pengajuan &amp; Aset Terbaru</h2>
-          </div>
-          <div class="inline-flex bg-slate-200/70 p-1 rounded-xl gap-1 flex-wrap">
-            <button id="portalTabAll" onclick="setPortalTab('all')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all">Semua</button>
-            <button id="portalTabAsset" onclick="setPortalTab('asset')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Aset</button>
-            <button id="portalTabDamage" onclick="setPortalTab('damage')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Kerusakan</button>
-            <button id="portalTabRequest" onclick="setPortalTab('request')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Pengajuan</button>
-          </div>
-        </div>
-        <div id="portalFeedList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </div>
+    </nav>
   </section>
 
   <!-- VIEW 2: DASHBOARD DESKTOP ADMIN WAKA SARPRAS -->
@@ -1065,9 +1065,11 @@
       const vPortal = document.getElementById('viewPortal');
       const vDesktop = document.getElementById('viewDesktop');
       const vMobile = document.getElementById('viewMobile');
+      const globalHeader = document.querySelector('header');
       if (vPortal) vPortal.classList.toggle('hidden', mode !== 'portal');
       if (vDesktop) vDesktop.classList.toggle('hidden', mode !== 'desktop');
       if (vMobile) vMobile.classList.toggle('hidden', mode !== 'mobile');
+      if (globalHeader) globalHeader.classList.toggle('hidden', mode === 'mobile');
       setHeaderActiveTab(mode);
       renderAll();
     }
@@ -1119,8 +1121,8 @@
         const el = document.getElementById(id);
         if (!el) return;
         el.className = k === tab
-          ? 'py-1.5 rounded-xl text-[10px] font-bold text-navy bg-slate-100'
-          : 'py-1.5 rounded-xl text-[10px] font-semibold text-slate-500';
+          ? 'py-2 rounded-2xl text-[10px] font-extrabold text-white bg-navy shadow-sm transition-all'
+          : 'py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all';
       });
       renderMobile();
     }
@@ -1700,23 +1702,47 @@
       }
     }
 
-    let pendingEditAssetId = null;
-    function openEditAssetModal(id) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat mengedit aset.', 'info');
-        return;
+    async function renamePhotoInGoogleDrive(photoUrl, newFileName) {
+      if (!photoUrl || !photoUrl.includes('googleusercontent.com/d/')) return;
+      const match = photoUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (!match) return;
+      try {
+        await fetch(DRIVE_UPLOAD_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'rename',
+            fileId: match[1],
+            newFileName: newFileName
+          })
+        });
+      } catch (err) {
+        console.warn('Gagal mengubah nama foto di Google Drive:', err.message);
       }
-      const item = appState.assets.find(a => a.id === id);
-      if (!item) return;
-      pendingEditAssetId = id;
-      document.getElementById('editAssetUnit').value = item.unit || 'SRD';
-      document.getElementById('editAssetCondition').value = item.condition || 'Baik';
-      document.getElementById('editAssetRoom').value = item.room || '';
-      document.getElementById('editAssetName').value = item.name || '';
-      document.getElementById('editAssetQty').value = item.qty || 1;
-      document.getElementById('editAssetModal').classList.remove('hidden');
     }
-
+    async function confirmEditDamage(e) {
+      e.preventDefault();
+      if (!pendingEditDamageId) return;
+      const unit = document.getElementById('editDmgUnit').value;
+      const title = document.getElementById('editDmgTitle').value.trim();
+      const existing = appState.damages.find(d => d.id === pendingEditDamageId);
+      try {
+        await updateDoc(doc(db, 'laporan_kerusakan', pendingEditDamageId), {
+          unit,
+          status: document.getElementById('editDmgStatus').value,
+          title,
+          desc: document.getElementById('editDmgDesc').value.trim(),
+          adminNote: document.getElementById('editDmgNote').value.trim(),
+          updatedAt: serverTimestamp()
+        });
+        if (existing?.photoUrl) {
+          await renamePhotoInGoogleDrive(existing.photoUrl, `kerusakan_${unit}_${title}.jpg`);
+        }
+        closeModal('editDamageModal');
+        showToast('Laporan & nama file di Google Drive berhasil diperbarui.');
+      } catch (err) {
+        showToast('Gagal mengedit laporan: ' + err.message, 'info');
+      }
+    }
     async function confirmEditAsset(e) {
       e.preventDefault();
       if (!pendingEditAssetId || !isAdminUser()) return;
@@ -1725,6 +1751,7 @@
       const room = document.getElementById('editAssetRoom').value.trim();
       const name = document.getElementById('editAssetName').value.trim();
       const qty = parseInt(document.getElementById('editAssetQty').value, 10) || 1;
+      const existing = appState.assets.find(a => a.id === pendingEditAssetId);
       const btn = document.getElementById('btnConfirmEditAsset');
       if (btn) btn.disabled = true;
       try {
@@ -1734,43 +1761,21 @@
             updatedAt: serverTimestamp(),
             updatedBy: currentUser.email || ''
           });
+          if (existing?.photoUrl) {
+            await renamePhotoInGoogleDrive(existing.photoUrl, `aset_${unit}_${name}.jpg`);
+          }
         } else {
           const idx = appState.assets.findIndex(a => a.id === pendingEditAssetId);
           if (idx > -1) appState.assets[idx] = { ...appState.assets[idx], unit, condition, room, name, qty };
           renderAll();
         }
         closeModal('editAssetModal');
-        showToast(`Aset "${name}" berhasil diperbarui!`);
+        showToast(`Aset "${name}" & file di Google Drive berhasil diperbarui!`);
       } catch (err) {
         showToast('Gagal mengedit aset: ' + (err.message || err), 'info');
       } finally {
         if (btn) btn.disabled = false;
         pendingEditAssetId = null;
-      }
-    }
-
-    async function handleGoogleSignIn() {
-      if (!auth) return showToast('Firebase Auth belum terkonfigurasi.', 'info');
-      const errEl = document.getElementById('authErrorMsg');
-      errEl.classList.add('hidden');
-      try {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-        closeModal('authModal');
-        showToast('Berhasil masuk dengan Google!');
-      } catch (err) {
-        errEl.textContent = err.message || 'Gagal masuk dengan Google.';
-        errEl.classList.remove('hidden');
-      }
-    }
-
-    async function handleSignOut() {
-      if (!auth) return;
-      try {
-        await signOut(auth);
-        showToast('Anda telah keluar dari akun.', 'info');
-      } catch (err) {
-        showToast('Gagal keluar: ' + err.message, 'info');
       }
     }
 
