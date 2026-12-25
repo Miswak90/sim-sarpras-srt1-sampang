@@ -996,6 +996,46 @@
       }
     }
 
+    async function adminRegisterUser(e) {
+      e.preventDefault();
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat mendaftarkan user baru.', 'info');
+        return;
+      }
+      const nameInput = document.getElementById('adminUserName');
+      const passInput = document.getElementById('adminUserPass');
+      const msgEl = document.getElementById('adminUserMsg');
+      const name = nameInput.value.trim();
+      const password = passInput.value;
+
+      if (!name || password.length < 6) {
+        msgEl.textContent = 'Nama wajib diisi dan password minimal 6 karakter.';
+        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'user';
+      const email = `${slug}@srt1sampang.co.id`;
+
+      msgEl.textContent = 'Mendaftarkan user ke Firebase...';
+      msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200';
+      msgEl.classList.remove('hidden');
+
+      try {
+        await registerSingleUser(name, email, password);
+        window._lastCreatedUser = { name, email, password, unit: '-' };
+        msgEl.textContent = `Berhasil mendaftarkan ${name} (Login: ${email}).`;
+        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200';
+        nameInput.value = '';
+        passInput.value = '';
+        showToast(`User "${name}" berhasil didaftarkan!`);
+      } catch (err) {
+        msgEl.textContent = `Gagal mendaftarkan: ${err.code || err.message}`;
+        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
+      }
+    }
+
     function downloadUserTemplate() {
       const csv = '\uFEFFNama,Password\r\nIbu Siti Aminah,Sarpras2026\r\nBapak Ahmad Fauzi,Sarpras2026\r\n';
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
