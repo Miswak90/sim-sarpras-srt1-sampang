@@ -2087,15 +2087,24 @@
       if (unsubUnits) unsubUnits();
       try {
         unsubUnits = onSnapshot(collection(db, 'units'), (snapshot) => {
-          if (!snapshot.empty) {
-            appState.unitsData = snapshot.docs.map(d => ({
-              id: d.id,
-              name: d.data().name || 'Unit',
-              rooms: Array.isArray(d.data().rooms) ? d.data().rooms : []
-            }));
-          } else {
-            appState.unitsData = DEFAULT_UNITS.map((name, i) => ({ id: 'default-' + i, name, rooms: [] }));
-          }
+          const fsUnits = snapshot.docs.map(d => ({
+            id: d.id,
+            name: d.data().name || 'Unit',
+            rooms: Array.isArray(d.data().rooms) ? d.data().rooms : []
+          }));
+          // Gabungkan (merge) unit bawaan (DEFAULT_UNITS) dengan data dari Firestore
+          // agar saat menambah 1 ruang pada salah satu unit, unit lain tidak ikut hilang
+          const merged = DEFAULT_UNITS.map((defName, i) => {
+            const match = fsUnits.find(u => u.name.trim().toLowerCase() === defName.trim().toLowerCase());
+            return match ? match : { id: 'default-' + i, name: defName, rooms: [] };
+          });
+          // Tambahkan unit baru yang dibuat manual oleh Admin (di luar DEFAULT_UNITS)
+          fsUnits.forEach(u => {
+            if (!merged.some(m => m.id === u.id || m.name.trim().toLowerCase() === u.name.trim().toLowerCase())) {
+              merged.push(u);
+            }
+          });
+          appState.unitsData = merged;
           renderAll();
         }, err => console.warn('Firestore units error:', err.message));
 
