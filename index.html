@@ -530,6 +530,120 @@
     </div>
   </div>
 
+  <!-- MODAL: EDIT LAPORAN KERUSAKAN -->
+  <div id="editDamageModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-navy">Edit Laporan Kerusakan</h3>
+        <button onclick="closeModal('editDamageModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+      </div>
+      <form onsubmit="confirmEditDamage(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+            <select id="editDmgUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              <option value="SRD">SRD</option>
+              <option value="SRMP">SRMP</option>
+              <option value="SRMA">SRMA</option>
+              <option value="Asrama Guru & Tendik">Asrama Guru &amp; Tendik</option>
+              <option value="Asrama Siswa Putra & Putri">Asrama Siswa Putra &amp; Putri</option>
+              <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
+              <option value="Area Bersama">Area Bersama</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
+            <select id="editDmgStatus" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              <option value="Menunggu Cek">Menunggu Cek</option>
+              <option value="Sedang Diperbaiki">Sedang Diperbaiki</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
+          <input id="editDmgTitle" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi</label>
+          <textarea id="editDmgDesc" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Admin (Opsional)</label>
+          <input id="editDmgNote" type="text" placeholder="Catatan tindak lanjut..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('editDamageModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+          <button id="btnConfirmEditDmg" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT PENGAJUAN KEBUTUHAN -->
+  <div id="editRequestModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-navy">Edit Pengajuan Kebutuhan</h3>
+        <button onclick="closeModal('editRequestModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+      </div>
+      <form onsubmit="confirmEditRequest(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+            <select id="editReqUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              <option value="SRD">SRD</option>
+              <option value="SRMP">SRMP</option>
+              <option value="SRMA">SRMA</option>
+              <option value="Asrama Guru & Tendik">Asrama Guru &amp; Tendik</option>
+              <option value="Asrama Siswa Putra & Putri">Asrama Siswa Putra &amp; Putri</option>
+              <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
+              <option value="Area Bersama">Area Bersama</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Prioritas</label>
+            <select id="editReqPriority" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              <option value="Normal">Normal</option>
+              <option value="Mendesak">Mendesak</option>
+              <option value="Sangat Mendesak">Sangat Mendesak</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Barang</label>
+            <input id="editReqTitle" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
+            <input id="editReqQty" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
+          <select id="editReqStatus" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <option value="Menunggu ACC">Menunggu ACC</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Ditunda">Ditunda</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
+          <textarea id="editReqReason" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Admin (Opsional)</label>
+          <input id="editReqNote" type="text" placeholder="Catatan Waka Sarpras..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('editRequestModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+          <button id="btnConfirmEditReq" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: KONFIRMASI HAPUS USER -->
   <div id="deleteUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
@@ -767,12 +881,10 @@
       const totalAssets = Object.values(appState.assetSummary).reduce((acc, u) => acc + u.total, 0);
       const activeDamages = appState.damages.filter(d => d.status !== 'Selesai').length;
       const pendingReqs = appState.requests.filter(r => r.status === 'Menunggu ACC').length;
-      const activeUnitSet = new Set([
+      const totalUnits = new Set([
         ...appState.damages.map(d => d.unit),
-        ...appState.requests.map(r => r.unit),
-        ...Object.entries(appState.assetSummary).filter(([, v]) => v.total > 0).map(([k]) => k)
-      ]);
-      const totalUnits = activeUnitSet.size;
+        ...appState.requests.map(r => r.unit)
+      ]).size;
 
       heroStatsEl.innerHTML = `
         <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
@@ -866,10 +978,7 @@
       const pendingReq = requests.filter(r => r.status === 'Menunggu ACC').length;
       const activeUnitsDesktop = new Set([
         ...damages.map(d => d.unit),
-        ...requests.map(r => r.unit),
-        ...Object.entries(appState.assetSummary)
-          .filter(([k, v]) => (appState.currentFilter === 'Semua Unit' || k === appState.currentFilter) && v.total > 0)
-          .map(([k]) => k)
+        ...requests.map(r => r.unit)
       ]).size;
       document.getElementById('badgeDamagesCount').textContent = `${activeDmg} Aktif`;
       document.getElementById('badgeRequestsCount').textContent = `${pendingReq} Menunggu`;
@@ -890,6 +999,7 @@
               <p class="text-[11px] text-slate-500">${d.reporter}</p>
             </div>
             <button onclick="openDetailModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-navy hover:bg-slate-100">Detail</button>
+            <button onclick="openEditDamageModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
           </div>
           <div class="flex items-center gap-2">
             <select onchange="updateDamageStatus('${d.id}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-bold bg-white">
@@ -915,6 +1025,7 @@
           <div class="flex gap-2">
             <button onclick="openApprovalModal('${r.id}', 'Disetujui')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">Setujui</button>
             <button onclick="openApprovalModal('${r.id}', 'Ditunda')" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold">Tunda</button>
+            <button onclick="openEditRequestModal('${r.id}')" class="px-3 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
           </div>
         </div>
       `).join('') || '<p class="text-xs text-slate-400 text-center py-6">Tidak ada pengajuan kebutuhan.</p>';
@@ -964,6 +1075,108 @@
       renderDesktop();
       renderMobile();
       renderUsersList();
+    }
+
+    let pendingEditDamageId = null;
+    function openEditDamageModal(id) {
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat mengedit laporan.', 'info');
+        return;
+      }
+      const item = appState.damages.find(d => d.id === id);
+      if (!item) return;
+      pendingEditDamageId = id;
+      document.getElementById('editDmgUnit').value = item.unit || 'SRMP';
+      document.getElementById('editDmgStatus').value = item.status || 'Menunggu Cek';
+      document.getElementById('editDmgTitle').value = item.title || '';
+      document.getElementById('editDmgDesc').value = item.desc || '';
+      document.getElementById('editDmgNote').value = item.adminNote || '';
+      document.getElementById('editDamageModal').classList.remove('hidden');
+    }
+
+    async function confirmEditDamage(e) {
+      e.preventDefault();
+      if (!pendingEditDamageId || !isAdminUser()) return;
+      const unit = document.getElementById('editDmgUnit').value;
+      const status = document.getElementById('editDmgStatus').value;
+      const title = document.getElementById('editDmgTitle').value.trim();
+      const desc = document.getElementById('editDmgDesc').value.trim();
+      const adminNote = document.getElementById('editDmgNote').value.trim();
+      const btn = document.getElementById('btnConfirmEditDmg');
+      if (btn) btn.disabled = true;
+      try {
+        if (db && !String(pendingEditDamageId).startsWith('DMG-')) {
+          await updateDoc(doc(db, 'laporan_kerusakan', pendingEditDamageId), {
+            unit, status, title, desc, adminNote,
+            updatedAt: serverTimestamp(),
+            updatedBy: currentUser.email || currentUser.uid
+          });
+        } else {
+          const idx = appState.damages.findIndex(d => d.id === pendingEditDamageId);
+          if (idx > -1) appState.damages[idx] = { ...appState.damages[idx], unit, status, title, desc, adminNote };
+          renderAll();
+        }
+        closeModal('editDamageModal');
+        showToast(`Laporan "${title}" berhasil diperbarui & tersinkron!`);
+      } catch (err) {
+        showToast('Gagal mengedit laporan: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+        pendingEditDamageId = null;
+      }
+    }
+
+    let pendingEditRequestId = null;
+    function openEditRequestModal(id) {
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat mengedit pengajuan.', 'info');
+        return;
+      }
+      const item = appState.requests.find(r => r.id === id);
+      if (!item) return;
+      pendingEditRequestId = id;
+      document.getElementById('editReqUnit').value = item.unit || 'SRMP';
+      document.getElementById('editReqPriority').value = item.priority || 'Normal';
+      document.getElementById('editReqTitle').value = item.title || '';
+      document.getElementById('editReqQty').value = item.qty || '';
+      document.getElementById('editReqStatus').value = item.status || 'Menunggu ACC';
+      document.getElementById('editReqReason').value = item.reason || '';
+      document.getElementById('editReqNote').value = item.adminNote || '';
+      document.getElementById('editRequestModal').classList.remove('hidden');
+    }
+
+    async function confirmEditRequest(e) {
+      e.preventDefault();
+      if (!pendingEditRequestId || !isAdminUser()) return;
+      const unit = document.getElementById('editReqUnit').value;
+      const priority = document.getElementById('editReqPriority').value;
+      const title = document.getElementById('editReqTitle').value.trim();
+      const qty = document.getElementById('editReqQty').value.trim();
+      const status = document.getElementById('editReqStatus').value;
+      const reason = document.getElementById('editReqReason').value.trim();
+      const adminNote = document.getElementById('editReqNote').value.trim();
+      const btn = document.getElementById('btnConfirmEditReq');
+      if (btn) btn.disabled = true;
+      try {
+        if (db && !String(pendingEditRequestId).startsWith('REQ-')) {
+          await updateDoc(doc(db, 'pengajuan_kebutuhan', pendingEditRequestId), {
+            unit, priority, title, qty, status, reason, adminNote,
+            updatedAt: serverTimestamp(),
+            updatedBy: currentUser.email || currentUser.uid
+          });
+        } else {
+          const idx = appState.requests.findIndex(r => r.id === pendingEditRequestId);
+          if (idx > -1) appState.requests[idx] = { ...appState.requests[idx], unit, priority, title, qty, status, reason, adminNote };
+          renderAll();
+        }
+        closeModal('editRequestModal');
+        showToast(`Pengajuan "${title}" berhasil diperbarui & tersinkron!`);
+      } catch (err) {
+        showToast('Gagal mengedit pengajuan: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+        pendingEditRequestId = null;
+      }
     }
 
     function renderUsersList() {
@@ -1594,7 +1807,9 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser,
-      openDeleteUserModal, confirmDeleteUser
+      openDeleteUserModal, confirmDeleteUser,
+      openEditDamageModal, confirmEditDamage,
+      openEditRequestModal, confirmEditRequest
     });
 
     window.onload = function () {
