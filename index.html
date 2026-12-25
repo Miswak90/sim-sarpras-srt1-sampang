@@ -200,28 +200,28 @@
           </div>
           <nav class="space-y-1.5 text-xs font-bold">
             <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Monitoring</p>
-            <button onclick="scrollToSection('secDamages')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all">
+            <button id="sideBtnDamages" onclick="setActiveSidebar('sideBtnDamages'); scrollToSection('secDamages')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl bg-white/15 text-white shadow-sm ring-1 ring-white/20 transition-all">
               <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
               Laporan Kerusakan
             </button>
-            <button onclick="scrollToSection('secRequests')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
+            <button id="sideBtnRequests" onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
               <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               Pengajuan Kebutuhan
             </button>
-            <button onclick="scrollToSection('secAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
+            <button id="sideBtnAssets" onclick="setActiveSidebar('sideBtnAssets'); scrollToSection('secAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
               <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
               Kondisi Aset Unit
             </button>
             <p class="px-3 pt-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Kelola Data</p>
-            <button onclick="scrollToSection('secManageAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-300 transition-all">
+            <button id="sideBtnManageAssets" onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
               Menu Aset
             </button>
-            <button onclick="scrollToSection('secUsers')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">
+            <button id="sideBtnUsers" onclick="openUsersMenu()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
               Kelola &amp; Daftar User
             </button>
-            <button onclick="openExportModal()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
+            <button id="sideBtnExport" onclick="openExportModal()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Ekspor Rekap CSV
             </button>
@@ -967,1019 +967,69 @@
       const adminBtn = document.getElementById('btnModeDesktop');
       if (adminBtn) adminBtn.classList.toggle('hidden', !isAdminUser());
 
-      const activeCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm';
-      const idleCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white';
-      const portalBtn = document.getElementById('btnModePortal');
-      if (portalBtn) portalBtn.className = mode === 'portal' ? activeCls : idleCls;
-      if (adminBtn) adminBtn.className = (isAdminUser() ? '' : 'hidden ') + (mode === 'desktop' ? activeCls : idleCls);
-      const mobBtn = document.getElementById('btnModeMobile');
-      if (mobBtn) mobBtn.className = mode === 'mobile' ? activeCls : idleCls;
+      setHeaderActiveTab(mode);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openPortalAction(kind) {
-      switchAppMode('mobile');
-      switchMobileTab(kind === 'damage' ? 'damage' : 'request');
+    function setHeaderActiveTab(activeTab) {
+      const activeCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm';
+      const idleCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white';
+      const idleUsersCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-sky-300 hover:text-white';
+
+      const portalBtn = document.getElementById('btnModePortal');
+      const adminBtn = document.getElementById('btnModeDesktop');
+      const usersBtn = document.getElementById('btnModeUsers');
+      const exportBtn = document.getElementById('btnModeExport');
+      const mobBtn = document.getElementById('btnModeMobile');
+
+      const idleExportCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-amber-300 hover:text-white';
+
+      if (portalBtn) portalBtn.className = activeTab === 'portal' ? activeCls : idleCls;
+      if (adminBtn) adminBtn.className = (isAdminUser() ? '' : 'hidden ') + (activeTab === 'desktop' ? activeCls : idleCls);
+      if (usersBtn) usersBtn.className = (isAdminUser() ? '' : 'hidden ') + (activeTab === 'users' ? activeCls : idleUsersCls);
+      if (exportBtn) exportBtn.className = (isAdminUser() ? '' : 'hidden ') + (activeTab === 'export' ? activeCls : idleExportCls);
+      if (mobBtn) mobBtn.className = activeTab === 'mobile' ? activeCls : idleCls;
     }
 
-    function filterPortalUnit(unit) {
-      appState.currentFilter = unit;
-      const sel = document.getElementById('desktopUnitFilter');
-      if (sel) sel.value = unit;
-      renderAll();
-    }
+    let lastHeaderTabBeforeExport = 'desktop';
+    let lastSidebarBeforeExport = 'sideBtnDamages';
 
-    function handleUnitFilter(unit) {
-      appState.currentFilter = unit;
-      renderAll();
-    }
-
-    function setPortalTab(tab) {
-      appState.portalTab = tab;
-      const active = 'px-4 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all';
-      const idle = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all';
-      document.getElementById('portalTabAll').className = tab === 'all' ? active : idle;
-      const assetBtn = document.getElementById('portalTabAsset');
-      if (assetBtn) assetBtn.className = tab === 'asset' ? active : idle;
-      document.getElementById('portalTabDamage').className = tab === 'damage' ? active : idle;
-      document.getElementById('portalTabRequest').className = tab === 'request' ? active : idle;
-      renderPortal();
-    }
-
-    function setActiveSidebar() {}
-    function scrollToSection(id) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function switchMobileTab(tab) {
-      ['home', 'damage', 'request', 'history'].forEach(t => {
-        const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById('mobTab' + cap).classList.toggle('hidden', t !== tab);
-        document.getElementById('mobNav' + cap).className = t === tab
-          ? 'py-1.5 rounded-xl text-[10px] font-bold text-navy bg-slate-100'
-          : 'py-1.5 rounded-xl text-[10px] font-semibold text-slate-500';
-      });
-    }
-
-    function formatRelativeTime(ts) {
-      if (!ts) return 'Baru saja';
-      const date = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts);
-      const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
-      if (diffSec < 60) return 'Baru saja';
-      if (diffSec < 3600) return `${Math.floor(diffSec / 60)} mnt lalu`;
-      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
-      return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-    }
-
-    function renderHeaderAuth() {
-      const area = document.getElementById('headerAuthArea');
-      const roleNav = document.getElementById('headerRoleNav');
-      if (!area || !roleNav) return;
-
-      if (isAdminUser()) {
-        roleNav.innerHTML = `
-          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-gold text-navy-dark transition-all">Portal</button>
-          <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white transition-all">Dashboard Waka</button>
-          <button onclick="switchAppMode('desktop'); setTimeout(() => scrollToSection('secUsers'), 150);" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-300 hover:text-white transition-all">Kelola User</button>
-          <button onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:text-white transition-all">Ekspor CSV</button>
-        `;
-      } else if (currentUser) {
-        roleNav.innerHTML = `
-          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-gold text-navy-dark transition-all">Portal</button>
-          <button onclick="openPortalAction('damage')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-200 hover:text-white transition-all">Lapor Kerusakan</button>
-          <button onclick="openPortalAction('request')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:text-white transition-all">Ajukan Kebutuhan</button>
-          <button onclick="switchAppMode('mobile'); switchMobileTab('history');" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white transition-all">Riwayat Saya</button>
-        `;
-      } else {
-        roleNav.innerHTML = `
-          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-navy-dark transition-all">Portal Utama</button>
-        `;
-      }
-
-      if (currentUser) {
-        const displayName = currentUser.displayName || currentUser.email || 'Pengguna';
-        const roleLabel = isAdminUser() ? 'ADMIN WAKA' : 'USER';
-        const initials = displayName.substring(0, 2).toUpperCase();
-        const avatarHtml = currentUser.photoURL
-          ? `<img src="${currentUser.photoURL}" alt="${displayName}" class="w-6 h-6 rounded-full object-cover border border-gold" />`
-          : `<span class="w-6 h-6 rounded-full bg-gold text-navy-dark text-[10px] font-black flex items-center justify-center">${initials}</span>`;
-        area.innerHTML = `
-          <div class="flex items-center gap-2 bg-white/10 border border-white/15 px-2.5 py-1 rounded-xl">
-            ${avatarHtml}
-            <div class="hidden sm:block text-left leading-tight max-w-[140px]">
-              <p class="text-[11px] font-bold text-white truncate">${displayName}</p>
-              <p class="text-[9px] text-gold truncate">${roleLabel} · ${currentUser.email || ''}</p>
-            </div>
-            <button onclick="handleSignOut()" class="ml-1 px-2 py-1 rounded-lg bg-rose-500/80 hover:bg-rose-500 text-white text-[10px] font-bold transition-colors">Logout</button>
-          </div>
-        `;
-      } else {
-        area.innerHTML = `
-          <button onclick="openAuthModal()" class="px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold transition-all flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-            Masuk / Daftar
-          </button>
-        `;
-      }
-    }
-
-    function renderPortal() {
-      const adminBanner = document.getElementById('portalAdminBanner');
-      if (adminBanner) adminBanner.classList.toggle('hidden', !isAdminUser());
-      const heroStatsEl = document.getElementById('portalHeroStats');
-      const unitsGridEl = document.getElementById('portalUnitsGrid');
-      const feedListEl = document.getElementById('portalFeedList');
-      if (!heroStatsEl || !unitsGridEl || !feedListEl) return;
-
-      const totalAssets = Object.values(appState.assetSummary).reduce((acc, u) => acc + u.total, 0);
-      const activeDamages = appState.damages.filter(d => d.status !== 'Selesai').length;
-      const pendingReqs = appState.requests.filter(r => r.status === 'Menunggu ACC').length;
-      const totalUnits = new Set([
-        ...appState.damages.map(d => d.unit),
-        ...appState.requests.map(r => r.unit),
-        ...appState.assets.map(a => a.unit)
-      ]).size;
-
-      heroStatsEl.innerHTML = `
-        <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
-          <p class="text-[11px] text-slate-300 font-semibold">Total Aset</p>
-          <p class="text-2xl font-black text-white mt-0.5">${totalAssets.toLocaleString('id-ID')}</p>
-        </div>
-        <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
-          <p class="text-[11px] text-slate-300 font-semibold">Unit Terlayani</p>
-          <p class="text-2xl font-black text-gold mt-0.5">${totalUnits}</p>
-        </div>
-        <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
-          <p class="text-[11px] text-slate-300 font-semibold">Laporan Aktif</p>
-          <p class="text-2xl font-black text-rose-300 mt-0.5">${activeDamages}</p>
-        </div>
-        <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
-          <p class="text-[11px] text-slate-300 font-semibold">Usulan ACC</p>
-          <p class="text-2xl font-black text-emerald-300 mt-0.5">${pendingReqs}</p>
-        </div>
-      `;
-
-      unitsGridEl.innerHTML = appState.unitsMeta.map(u => {
-        const isActive = appState.currentFilter === u.key;
-        return `
-          <button onclick="filterPortalUnit('${u.key}')" class="p-3.5 rounded-2xl border text-center transition-all ${
-            isActive
-              ? 'bg-navy text-white border-navy shadow-md'
-              : 'bg-white text-navy border-slate-200 hover:border-navy hover:shadow-sm'
-          }">
-            <div class="text-2xl mb-1.5">${u.icon}</div>
-            <p class="text-[11px] font-black leading-tight">${u.label}</p>
-            <p class="text-[10px] mt-0.5 ${isActive ? 'text-gold' : 'text-slate-400'}">${u.desc}</p>
-          </button>
-        `;
-      }).join('');
-
-      const filterFn = item => appState.currentFilter === 'Semua Unit' || item.unit === appState.currentFilter;
-      let items = [];
-      if (appState.portalTab === 'all' || appState.portalTab === 'asset') {
-        items = items.concat(appState.assets.filter(filterFn).map(a => ({ ...a, kind: 'asset' })));
-      }
-      if (appState.portalTab === 'all' || appState.portalTab === 'damage') {
-        items = items.concat(appState.damages.filter(filterFn).map(d => ({ ...d, kind: 'damage' })));
-      }
-      if (appState.portalTab === 'all' || appState.portalTab === 'request') {
-        items = items.concat(appState.requests.filter(filterFn).map(r => ({ ...r, kind: 'request' })));
-      }
-
-      if (items.length === 0) {
-        feedListEl.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-xs font-semibold bg-white rounded-2xl border border-dashed border-slate-200">Belum ada data untuk filter <strong>${appState.currentFilter}</strong>.</div>`;
-        return;
-      }
-
-      feedListEl.innerHTML = items.map(item => {
-        if (item.kind === 'asset') {
-          const condCls = item.condition === 'Baik'
-            ? 'bg-emerald-50 text-emerald-700'
-            : (item.condition === 'Rusak Ringan' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700');
-          const photoHtml = item.photoUrl
-            ? `<img src="${item.photoUrl}" alt="${item.name || 'Aset'}" class="w-full h-36 object-cover rounded-xl border border-slate-100 mb-2.5" />`
-            : '';
-          return `
-            <div class="p-4 rounded-2xl border border-slate-200 bg-white hover:shadow-md transition-all flex flex-col justify-between gap-3">
-              <div>
-                ${photoHtml}
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold bg-emerald-50 text-emerald-700 border-emerald-200">Aset · ${item.qty || 1} unit</span>
-                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${condCls}">${item.condition || 'Baik'}</span>
-                </div>
-                <h4 class="text-sm font-black text-navy leading-snug">${item.name || 'Aset Sekolah'}</h4>
-                ${item.room ? `<p class="text-[11px] text-slate-500 mt-0.5">Ruang/Kelas: <span class="font-semibold text-navy">${item.room}</span></p>` : ''}
-              </div>
-              <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
-                <span class="font-bold text-navy">${item.unit || '-'}</span>
-                <span>${formatRelativeTime(item.createdAt)}</span>
-              </div>
-            </div>
-          `;
-        }
-        const isDmg = item.kind === 'damage';
-        const badgeCls = isDmg ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200';
-        const badgeText = isDmg ? 'Kerusakan' : `Pengajuan · ${item.qty}`;
-        const statusCls = item.status === 'Selesai' || item.status === 'Disetujui'
-          ? 'bg-emerald-50 text-emerald-700'
-          : 'bg-slate-100 text-slate-700';
-        return `
-          <div class="p-4 rounded-2xl border border-slate-200 bg-white hover:shadow-md transition-all flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold ${badgeCls}">${badgeText}</span>
-                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${statusCls}">${item.status}</span>
-              </div>
-              <h4 class="text-sm font-black text-navy leading-snug">${item.title}</h4>
-              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${isDmg ? item.desc : item.reason}</p>
-            </div>
-            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
-              <span class="font-bold text-navy">${item.unit}</span>
-              <span>${item.time}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderDesktop() {
-      const kpiEl = document.getElementById('desktopKpis');
-      const dmgEl = document.getElementById('desktopDamagesList');
-      const reqEl = document.getElementById('desktopRequestsList');
-      const chartEl = document.getElementById('desktopAssetChart');
-      if (!kpiEl) return;
-
-      const filterFn = item => appState.currentFilter === 'Semua Unit' || item.unit === appState.currentFilter;
-      const damages = appState.damages.filter(filterFn);
-      const requests = appState.requests.filter(filterFn);
-      const totalAssets = Object.entries(appState.assetSummary)
-        .filter(([k]) => appState.currentFilter === 'Semua Unit' || k === appState.currentFilter)
-        .reduce((sum, [, v]) => sum + v.total, 0);
-
-      const activeDmg = damages.filter(d => d.status !== 'Selesai').length;
-      const pendingReq = requests.filter(r => r.status === 'Menunggu ACC').length;
-      const activeUnitsDesktop = new Set([
-        ...damages.map(d => d.unit),
-        ...requests.map(r => r.unit),
-        ...appState.assets.filter(filterFn).map(a => a.unit)
-      ]).size;
-      document.getElementById('badgeDamagesCount').textContent = `${activeDmg} Aktif`;
-      document.getElementById('badgeRequestsCount').textContent = `${pendingReq} Menunggu`;
-
-      kpiEl.innerHTML = `
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Total Aset</p>
-            <p class="text-2xl font-black text-navy mt-1">${totalAssets.toLocaleString('id-ID')}</p>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-navy/10 text-navy flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-          </div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Laporan Aktif</p>
-            <p class="text-2xl font-black text-rose-600 mt-1">${activeDmg}</p>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-          </div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Usulan ACC</p>
-            <p class="text-2xl font-black text-amber-600 mt-1">${pendingReq}</p>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          </div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Unit Terlayani</p>
-            <p class="text-2xl font-black text-emerald-600 mt-1">${activeUnitsDesktop}</p>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-          </div>
-        </div>
-      `;
-
-      if (dmgEl) {
-        if (damages.length === 0) {
-          dmgEl.innerHTML = `<div class="col-span-full p-6 text-center rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada laporan kerusakan masuk.</div>`;
-        } else {
-          dmgEl.innerHTML = damages.map(d => {
-            const safeTitle = String(d.title || '').replace(/'/g, "\\'");
-            return `
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5 flex flex-col justify-between">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${d.unit}</span>
-                    <span class="text-[10px] text-slate-400 font-semibold">${d.time}</span>
-                  </div>
-                  <h4 class="text-sm font-black text-navy leading-snug">${d.title}</h4>
-                  <p class="text-[11px] text-slate-600 line-clamp-2">${d.desc}</p>
-                  <p class="text-[10px] text-slate-500">Pelapor: <strong>${d.reporter}</strong></p>
-                  ${d.adminNote ? `<p class="text-[10px] text-navy bg-white border border-slate-200 rounded-lg px-2 py-1"><strong>Catatan:</strong> ${d.adminNote}</p>` : ''}
-                </div>
-                <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-1.5">
-                  <select onchange="updateDamageStatus('${d.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-navy">
-                    <option value="Menunggu Cek" ${d.status === 'Menunggu Cek' ? 'selected' : ''}>Menunggu Cek</option>
-                    <option value="Sedang Diperbaiki" ${d.status === 'Sedang Diperbaiki' ? 'selected' : ''}>Sedang Diperbaiki</option>
-                    <option value="Selesai" ${d.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
-                  </select>
-                  <button type="button" onclick="openDetailModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700">Detail</button>
-                  <button type="button" onclick="openEditDamageModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 border border-amber-200 text-[10px] font-bold text-amber-700 hover:text-white transition-all">Edit</button>
-                  <button type="button" onclick="openDeleteItemModal('damage', '${d.id}', '${safeTitle}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 border border-rose-200 text-[10px] font-bold text-rose-700 hover:text-white transition-all">Hapus</button>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-      }
-
-      if (reqEl) {
-        if (requests.length === 0) {
-          reqEl.innerHTML = `<div class="col-span-full p-6 text-center rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada pengajuan kebutuhan masuk.</div>`;
-        } else {
-          reqEl.innerHTML = requests.map(r => {
-            const safeTitle = String(r.title || '').replace(/'/g, "\\'");
-            const stCls = r.status === 'Disetujui'
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-              : (r.status === 'Ditunda' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-amber-50 text-amber-700 border-amber-200');
-            return `
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5 flex flex-col justify-between">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded-lg bg-navy/10 text-navy text-[10px] font-bold">${r.unit} · ${r.qty}</span>
-                    <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold ${stCls}">${r.status}</span>
-                  </div>
-                  <h4 class="text-sm font-black text-navy leading-snug">${r.title}</h4>
-                  <p class="text-[11px] text-slate-600 line-clamp-2">${r.reason}</p>
-                  <p class="text-[10px] text-slate-500">Prioritas: <strong>${r.priority}</strong> · Pelapor: <strong>${r.reporter}</strong></p>
-                  ${r.adminNote ? `<p class="text-[10px] text-navy bg-white border border-slate-200 rounded-lg px-2 py-1"><strong>Catatan:</strong> ${r.adminNote}</p>` : ''}
-                </div>
-                <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-1.5">
-                  <button type="button" onclick="openApprovalModal('${r.id}', 'Disetujui')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition-all">ACC</button>
-                  <button type="button" onclick="openApprovalModal('${r.id}', 'Ditunda')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition-all">Tunda</button>
-                  <button type="button" onclick="openEditRequestModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 border border-amber-200 text-[10px] font-bold text-amber-700 hover:text-white transition-all">Edit</button>
-                  <button type="button" onclick="openDeleteItemModal('request', '${r.id}', '${safeTitle}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 border border-rose-200 text-[10px] font-bold text-rose-700 hover:text-white transition-all">Hapus</button>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-      }
-
-      if (chartEl) {
-        const entries = Object.entries(appState.assetSummary);
-        chartEl.innerHTML = entries.map(([unit, s]) => `
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold text-navy">${unit}</span>
-              <span class="text-slate-500 font-semibold">${s.total} unit · ${s.baik}% Baik</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-              <div class="bg-emerald-500 h-full" style="width:${s.baik}%"></div>
-              <div class="bg-amber-400 h-full" style="width:${s.ringan}%"></div>
-              <div class="bg-rose-500 h-full" style="width:${s.berat}%"></div>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    function renderMobile() {
-      const recentEl = document.getElementById('mobileRecentList');
-      const histEl = document.getElementById('mobileHistoryList');
-      if (!recentEl || !histEl) return;
-      const combined = [
-        ...appState.damages.map(d => ({ ...d, kind: 'damage' })),
-        ...appState.requests.map(r => ({ ...r, kind: 'request' }))
+    function setActiveSidebar(activeId) {
+      const items = [
+        { id: 'sideBtnDamages', idleText: 'text-slate-200' },
+        { id: 'sideBtnRequests', idleText: 'text-slate-200' },
+        { id: 'sideBtnAssets', idleText: 'text-slate-200' },
+        { id: 'sideBtnManageAssets', idleText: 'text-emerald-300' },
+        { id: 'sideBtnUsers', idleText: 'text-sky-300' },
+        { id: 'sideBtnExport', idleText: 'text-amber-300' }
       ];
-      if (combined.length === 0) {
-        const empty = `<div class="p-4 text-center rounded-xl border border-dashed border-slate-200 text-[11px] text-slate-400">Belum ada aktivitas.</div>`;
-        recentEl.innerHTML = empty;
-        histEl.innerHTML = empty;
-        return;
-      }
-      const renderCard = item => {
-        const isDmg = item.kind === 'damage';
-        return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded text-[9px] font-bold ${isDmg ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${isDmg ? 'Kerusakan' : 'Pengajuan'}</span>
-              <span class="text-[9px] font-bold text-slate-500">${item.status}</span>
-            </div>
-            <p class="text-xs font-black text-navy leading-snug">${item.title}</p>
-            <p class="text-[10px] text-slate-500">${item.unit} · ${item.time}</p>
-            ${item.adminNote ? `<p class="text-[10px] text-navy bg-white rounded-lg p-1.5 border border-slate-200"><strong>Admin:</strong> ${item.adminNote}</p>` : ''}
-          </div>
-        `;
-      };
-      recentEl.innerHTML = combined.slice(0, 4).map(renderCard).join('');
-      histEl.innerHTML = combined.map(renderCard).join('');
-    }
-
-    function renderUsersList() {
-      const listEl = document.getElementById('adminUsersList');
-      const badgeEl = document.getElementById('badgeUsersCount');
-      if (!listEl || !badgeEl) return;
-      badgeEl.textContent = `${appState.users.length} User`;
-      if (appState.users.length === 0) {
-        listEl.innerHTML = `<div class="p-5 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada user terdaftar di Firestore.</div>`;
-        return;
-      }
-      listEl.innerHTML = appState.users.map(u => {
-        const safeName = String(u.name || 'User').replace(/'/g, "\\'");
-        const safeEmail = String(u.email || '').replace(/'/g, "\\'");
-        const isAdm = (u.role || '').toLowerCase() === 'admin';
-        return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <p class="text-xs font-black text-navy truncate">${u.name || 'Tanpa Nama'}</p>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isAdm ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-700'}">${(u.role || 'user').toUpperCase()}</span>
-              </div>
-              <p class="text-[10px] text-slate-500 truncate">${u.email || '-'} · ${u.unit || '-'}</p>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
-              <button type="button" onclick="openDeleteUserModal('${u.id}', '${safeName}', '${safeEmail}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openAuthModal() {
-      setAuthTab('login');
-      document.getElementById('authErrorMsg').classList.add('hidden');
-      document.getElementById('authModal').classList.remove('hidden');
-    }
-
-    function setAuthTab(tab) {
-      authTabMode = tab;
-      const isReg = tab === 'register';
-      document.getElementById('authModalTitle').textContent = isReg ? 'Daftar Akun Baru' : 'Masuk ke SIM Sarpras';
-      document.getElementById('authNameWrapper').classList.toggle('hidden', !isReg);
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Daftar Sekarang' : 'Masuk dengan Email / Nama';
-      document.getElementById('tabAuthLogin').className = !isReg
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
-      document.getElementById('tabAuthRegister').className = isReg
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
-    }
-
-    async function handleEmailAuth(e) {
-      e.preventDefault();
-      if (!auth) return showToast('Firebase Auth belum terkonfigurasi.', 'info');
-      const errEl = document.getElementById('authErrorMsg');
-      errEl.classList.add('hidden');
-
-      let rawLogin = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const fullName = document.getElementById('authFullName').value.trim();
-
-      const email = rawLogin.includes('@')
-        ? rawLogin
-        : `${rawLogin.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '')}@srt1sampang.co.id`;
-
-      try {
-        if (authTabMode === 'register') {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          if (fullName) await updateProfile(cred.user, { displayName: fullName });
-          showToast('Akun berhasil dibuat!');
+      items.forEach(({ id, idleText }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === activeId) {
+          el.className = 'w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl bg-white/15 text-white shadow-sm ring-1 ring-white/20 transition-all';
         } else {
-          await signInWithEmailAndPassword(auth, email, password);
-          showToast('Berhasil masuk!');
-        }
-        closeModal('authModal');
-      } catch (err) {
-        errEl.textContent = err.message || 'Gagal autentikasi.';
-        errEl.classList.remove('hidden');
-      }
-    }
-
-    async function registerSingleUser(name, email, password) {
-      if (!secondaryAuth) {
-        const secApp = initializeApp(firebaseConfig, 'secondaryApp_' + Date.now());
-        secondaryAuth = getAuth(secApp);
-      }
-      const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
-      await updateProfile(cred.user, { displayName: name });
-      await signOut(secondaryAuth);
-      if (db) {
-        await addDoc(collection(db, 'users'), {
-          name, email, unit: '-', role: 'user',
-          uid: cred.user.uid,
-          createdAt: serverTimestamp(),
-          createdBy: currentUser?.email || ADMIN_EMAIL
-        });
-      }
-    }
-
-    function handleAssetPhotoSelect(event) {
-      const file = event.target.files?.[0];
-      const preview = document.getElementById('assetPhotoPreview');
-      if (!file) {
-        pendingAssetPhoto = '';
-        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 800;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingAssetPhoto = canvas.toDataURL('image/jpeg', 0.72);
-          if (preview) {
-            preview.src = pendingAssetPhoto;
-            preview.classList.remove('hidden');
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function submitNewAsset(e) {
-      e.preventDefault();
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat menambahkan aset.', 'info');
-        return;
-      }
-      const unit = document.getElementById('assetUnit').value;
-      const condition = document.getElementById('assetCondition').value;
-      const room = document.getElementById('assetRoom').value.trim();
-      const name = document.getElementById('assetName').value.trim();
-      const qty = parseInt(document.getElementById('assetQty').value, 10) || 1;
-      const btn = document.getElementById('btnSubmitAsset');
-      if (btn) btn.disabled = true;
-
-      try {
-        let photoUrl = '';
-        if (pendingAssetPhoto) {
-          showToast('Mengunggah foto aset ke Google Drive...', 'info');
-          photoUrl = await uploadPhotoToGoogleDrive(pendingAssetPhoto, `aset_${unit}_${name}.jpg`);
-        }
-        const newDoc = {
-          unit, condition, room, name, qty, photoUrl,
-          createdAt: serverTimestamp(),
-          createdBy: currentUser?.email || ADMIN_EMAIL
-        };
-        if (db) {
-          await addDoc(collection(db, 'aset'), newDoc);
-        } else {
-          appState.assets.unshift({ id: 'AST-' + Date.now(), ...newDoc });
-          renderAll();
-        }
-        e.target.reset();
-        pendingAssetPhoto = '';
-        const preview = document.getElementById('assetPhotoPreview');
-        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
-        showToast(`Aset "${name}" berhasil disimpan!`);
-      } catch (err) {
-        showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    function renderAll() {
-      recalculateAssetSummary();
-      renderPortal();
-      renderDesktop();
-      renderMobile();
-      renderUsersList();
-      renderAssetsList();
-    }
-
-    function recalculateAssetSummary() {
-      Object.keys(appState.assetSummary).forEach(unit => {
-        appState.assetSummary[unit] = { total: 0, baik: 0, ringan: 0, berat: 0 };
-      });
-      appState.assets.forEach(a => {
-        const unit = a.unit || 'Area Bersama';
-        if (!appState.assetSummary[unit]) {
-          appState.assetSummary[unit] = { total: 0, baik: 0, ringan: 0, berat: 0 };
-        }
-        const qty = parseInt(a.qty, 10) || 1;
-        appState.assetSummary[unit].total += qty;
-        if (a.condition === 'Rusak Ringan') appState.assetSummary[unit].ringan += qty;
-        else if (a.condition === 'Rusak Berat') appState.assetSummary[unit].berat += qty;
-        else appState.assetSummary[unit].baik += qty;
-      });
-      Object.values(appState.assetSummary).forEach(s => {
-        if (s.total > 0) {
-          s.baik = Math.round((s.baik / s.total) * 100);
-          s.ringan = Math.round((s.ringan / s.total) * 100);
-          s.berat = Math.max(0, 100 - s.baik - s.ringan);
+          el.className = `w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 ${idleText} transition-all`;
         }
       });
+      if (activeId !== 'sideBtnExport') lastSidebarBeforeExport = activeId;
     }
 
-    function renderAssetsList() {
-      const listEl = document.getElementById('adminAssetsList');
-      const badgeEl = document.getElementById('badgeAssetsCount');
-      if (!listEl || !badgeEl) return;
-      const totalQty = appState.assets.reduce((sum, a) => sum + (parseInt(a.qty, 10) || 1), 0);
-      badgeEl.textContent = `${totalQty} Aset`;
-      if (appState.assets.length === 0) {
-        listEl.innerHTML = `<div class="col-span-full p-6 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada aset terdaftar. Gunakan form di samping untuk menambahkan aset + foto.</div>`;
-        return;
-      }
-      listEl.innerHTML = appState.assets.map(a => {
-        const condCls = a.condition === 'Baik'
-          ? 'bg-emerald-50 text-emerald-700'
-          : (a.condition === 'Rusak Ringan' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700');
-        const photoHtml = a.photoUrl
-          ? `<img src="${a.photoUrl}" alt="${a.name || 'Aset'}" class="w-full h-28 object-cover rounded-lg border border-slate-200 mb-2" />`
-          : '';
-        return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
-            <div>
-              ${photoHtml}
-              <div class="flex items-center justify-between gap-1 mb-1">
-                <span class="px-2 py-0.5 rounded text-[9px] font-bold ${condCls}">${a.condition || 'Baik'}</span>
-                <span class="text-[10px] font-bold text-slate-500">${a.qty || 1} unit</span>
-              </div>
-              <p class="text-xs font-black text-navy leading-snug">${a.name || 'Aset'}</p>
-              <p class="text-[10px] text-slate-500">${a.unit || '-'}${a.room ? ` · ${a.room}` : ''}</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="openEditAssetModal('${a.id}')" class="flex-1 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
-              <button type="button" onclick="deleteAssetItem('${a.id}')" class="flex-1 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    let pendingEditUserId = null;
-    function openEditUserModal(docId) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat mengedit user.', 'info');
-        return;
-      }
-      const user = appState.users.find(u => u.id === docId);
-      if (!user) return;
-      pendingEditUserId = docId;
-      document.getElementById('editUserEmail').value = user.email || '';
-      document.getElementById('editUserName').value = user.name || '';
-      document.getElementById('editUserUnit').value = user.unit || '-';
-      document.getElementById('editUserRole').value = (user.role || 'user').toLowerCase();
-      document.getElementById('editUserModal').classList.remove('hidden');
-    }
-
-    async function confirmEditUser(e) {
-      e.preventDefault();
-      if (!pendingEditUserId || !isAdminUser()) return;
-      const name = document.getElementById('editUserName').value.trim();
-      const unit = document.getElementById('editUserUnit').value;
-      const role = document.getElementById('editUserRole').value;
-      const btn = document.getElementById('btnConfirmEditUser');
-      if (btn) btn.disabled = true;
-      try {
-        if (db) {
-          await updateDoc(doc(db, 'users', pendingEditUserId), {
-            name, unit, role,
-            updatedAt: serverTimestamp(),
-            updatedBy: currentUser.email || ''
-          });
-        } else {
-          const idx = appState.users.findIndex(u => u.id === pendingEditUserId);
-          if (idx > -1) appState.users[idx] = { ...appState.users[idx], name, unit, role };
-          renderUsersList();
-        }
-        closeModal('editUserModal');
-        showToast(`Data user "${name}" berhasil diperbarui!`);
-      } catch (err) {
-        showToast('Gagal mengedit user: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
-        pendingEditUserId = null;
-      }
-    }
-
-    let pendingDeleteUser = null;
-    function openDeleteUserModal(docId, name, email) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat menghapus user.', 'info');
-        return;
-      }
-      pendingDeleteUser = { docId, name, email };
-      document.getElementById('deleteUserSummary').innerHTML = `Anda yakin ingin menghapus user <strong>${name}</strong> (${email}) dari sistem dan Firebase Firestore?`;
-      document.getElementById('deleteUserModal').classList.remove('hidden');
-    }
-
-    async function confirmDeleteUser() {
-      if (!pendingDeleteUser || !isAdminUser()) return;
-      const { docId, name } = pendingDeleteUser;
-      const btn = document.getElementById('btnConfirmDeleteUser');
-      if (btn) btn.disabled = true;
-      try {
-        if (db) {
-          await deleteDoc(doc(db, 'users', docId));
-        } else {
-          appState.users = appState.users.filter(u => u.id !== docId);
-          renderUsersList();
-        }
-        closeModal('deleteUserModal');
-        showToast(`User "${name}" berhasil dihapus dari Firebase Firestore!`);
-      } catch (err) {
-        showToast('Gagal menghapus user: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
-        pendingDeleteUser = null;
-      }
-    }
-
-    let pendingEditDamageId = null;
-    function openEditDamageModal(id) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat mengedit laporan.', 'info');
-        return;
-      }
-      const item = appState.damages.find(d => d.id === id);
-      if (!item) return;
-      pendingEditDamageId = id;
-      document.getElementById('editDmgUnit').value = item.unit || 'SRD';
-      document.getElementById('editDmgStatus').value = item.status || 'Menunggu Cek';
-      document.getElementById('editDmgTitle').value = item.title || '';
-      document.getElementById('editDmgDesc').value = item.desc || '';
-      document.getElementById('editDmgNote').value = item.adminNote || '';
-      document.getElementById('editDamageModal').classList.remove('hidden');
-    }
-
-    async function confirmEditDamage(e) {
-      e.preventDefault();
-      if (!pendingEditDamageId || !isAdminUser()) return;
-      const unit = document.getElementById('editDmgUnit').value;
-      const status = document.getElementById('editDmgStatus').value;
-      const title = document.getElementById('editDmgTitle').value.trim();
-      const desc = document.getElementById('editDmgDesc').value.trim();
-      const adminNote = document.getElementById('editDmgNote').value.trim();
-      const btn = document.getElementById('btnConfirmEditDmg');
-      if (btn) btn.disabled = true;
-      try {
-        if (db && !String(pendingEditDamageId).startsWith('DMG-')) {
-          await updateDoc(doc(db, 'laporan_kerusakan', pendingEditDamageId), {
-            unit, status, title, desc, adminNote,
-            updatedAt: serverTimestamp(),
-            updatedBy: currentUser.email || ''
-          });
-        } else {
-          const idx = appState.damages.findIndex(d => d.id === pendingEditDamageId);
-          if (idx > -1) appState.damages[idx] = { ...appState.damages[idx], unit, status, title, desc, adminNote };
-          renderAll();
-        }
-        closeModal('editDamageModal');
-        showToast(`Laporan "${title}" berhasil diperbarui!`);
-      } catch (err) {
-        showToast('Gagal mengedit laporan: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
-        pendingEditDamageId = null;
-      }
-    }
-
-    let pendingEditRequestId = null;
-    function openEditRequestModal(id) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat mengedit pengajuan.', 'info');
-        return;
-      }
-      const item = appState.requests.find(r => r.id === id);
-      if (!item) return;
-      pendingEditRequestId = id;
-      document.getElementById('editReqUnit').value = item.unit || 'SRD';
-      document.getElementById('editReqPriority').value = item.priority || 'Normal';
-      document.getElementById('editReqTitle').value = item.title || '';
-      document.getElementById('editReqQty').value = item.qty || '';
-      document.getElementById('editReqStatus').value = item.status || 'Menunggu ACC';
-      document.getElementById('editReqReason').value = item.reason || '';
-      document.getElementById('editReqNote').value = item.adminNote || '';
-      document.getElementById('editRequestModal').classList.remove('hidden');
-    }
-
-    async function confirmEditRequest(e) {
-      e.preventDefault();
-      if (!pendingEditRequestId || !isAdminUser()) return;
-      const unit = document.getElementById('editReqUnit').value;
-      const priority = document.getElementById('editReqPriority').value;
-      const title = document.getElementById('editReqTitle').value.trim();
-      const qty = document.getElementById('editReqQty').value.trim();
-      const status = document.getElementById('editReqStatus').value;
-      const reason = document.getElementById('editReqReason').value.trim();
-      const adminNote = document.getElementById('editReqNote').value.trim();
-      const btn = document.getElementById('btnConfirmEditReq');
-      if (btn) btn.disabled = true;
-      try {
-        if (db && !String(pendingEditRequestId).startsWith('REQ-')) {
-          await updateDoc(doc(db, 'pengajuan_kebutuhan', pendingEditRequestId), {
-            unit, priority, title, qty, status, reason, adminNote,
-            updatedAt: serverTimestamp(),
-            updatedBy: currentUser.email || ''
-          });
-        } else {
-          const idx = appState.requests.findIndex(r => r.id === pendingEditRequestId);
-          if (idx > -1) appState.requests[idx] = { ...appState.requests[idx], unit, priority, title, qty, status, reason, adminNote };
-          renderAll();
-        }
-        closeModal('editRequestModal');
-        showToast(`Pengajuan "${title}" berhasil diperbarui!`);
-      } catch (err) {
-        showToast('Gagal mengedit pengajuan: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
-        pendingEditRequestId = null;
-      }
-    }
-
-    let pendingDeleteItem = null;
-    function openDeleteItemModal(kind, id, title) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat menghapus data.', 'info');
-        return;
-      }
-      pendingDeleteItem = { kind, id, title };
-      document.getElementById('deleteItemModalTitle').textContent = kind === 'damage' ? 'Hapus Laporan Kerusakan?' : 'Hapus Pengajuan Kebutuhan?';
-      document.getElementById('deleteItemSummary').innerHTML = `Anda yakin ingin menghapus <strong>${title}</strong> dari sistem?`;
-      document.getElementById('deleteItemModal').classList.remove('hidden');
-    }
-
-    async function confirmDeleteItem() {
-      if (!pendingDeleteItem || !isAdminUser()) return;
-      const { kind, id, title } = pendingDeleteItem;
-      const btn = document.getElementById('btnConfirmDeleteItem');
-      if (btn) btn.disabled = true;
-      try {
-        const colName = kind === 'damage' ? 'laporan_kerusakan' : 'pengajuan_kebutuhan';
-        const isLocal = String(id).startsWith('DMG-') || String(id).startsWith('REQ-');
-        if (db && !isLocal) {
-          await deleteDoc(doc(db, colName, id));
-        } else {
-          if (kind === 'damage') appState.damages = appState.damages.filter(d => d.id !== id);
-          else appState.requests = appState.requests.filter(r => r.id !== id);
-          renderAll();
-        }
-        closeModal('deleteItemModal');
-        showToast(`"${title}" berhasil dihapus.`);
-      } catch (err) {
-        showToast('Gagal menghapus data: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
-        pendingDeleteItem = null;
-      }
-    }
-
-    async function adminRegisterUser(e) {
-      e.preventDefault();
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat mendaftarkan user baru.', 'info');
-        return;
-      }
-      const nameInput = document.getElementById('adminUserName');
-      const passInput = document.getElementById('adminUserPass');
-      const msgEl = document.getElementById('adminUserMsg');
-      const name = nameInput.value.trim();
-      const password = passInput.value;
-
-      if (!name || password.length < 6) {
-        msgEl.textContent = 'Nama wajib diisi dan password minimal 6 karakter.';
-        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
-        msgEl.classList.remove('hidden');
-        return;
-      }
-
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'user';
-      const email = `${slug}@srt1sampang.co.id`;
-
-      msgEl.textContent = 'Mendaftarkan user ke Firebase...';
-      msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200';
-      msgEl.classList.remove('hidden');
-
-      try {
-        await registerSingleUser(name, email, password);
-        window._lastCreatedUser = { name, email, password, unit: '-' };
-        msgEl.textContent = `Berhasil mendaftarkan ${name} (Login: ${email}).`;
-        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200';
-        nameInput.value = '';
-        passInput.value = '';
-        showToast(`User "${name}" berhasil didaftarkan!`);
-      } catch (err) {
-        msgEl.textContent = `Gagal mendaftarkan: ${err.code || err.message}`;
-        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
-      }
-    }
-
-    function downloadUserTemplate() {
-      const csv = '\uFEFFNama,Password\r\nIbu Siti Aminah,Sarpras2026\r\nBapak Ahmad Fauzi,Sarpras2026\r\n';
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'template_pendaftaran_user_srt1.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Template CSV berhasil diunduh! Isi di Excel lalu unggah kembali.');
-    }
-
-    async function handleBulkUserUpload(event) {
-      const file = event.target.files?.[0];
-      const statusEl = document.getElementById('bulkUserStatus');
-      if (!file || !isAdminUser()) return;
-      statusEl.classList.remove('hidden');
-      statusEl.textContent = 'Membaca file...';
-
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const text = String(e.target.result || '');
-        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        let success = 0, failed = 0;
-        const errors = [];
-
-        for (let i = 0; i < lines.length; i++) {
-          const cols = lines[i].split(/[;,]/).map(c => c.replace(/^"|"$/g, '').trim());
-          if (i === 0 && cols[0].toLowerCase() === 'nama') continue;
-          const [name, password] = cols;
-          if (!name || !password || password.length < 6) {
-            failed++;
-            errors.push(`${name || 'Baris ' + (i + 1)}: password < 6 karakter`);
-            continue;
-          }
-          const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || `user${i}`;
-          const email = `${slug}@srt1sampang.co.id`;
-          try {
-            await registerSingleUser(name, email, password);
-            success++;
-          } catch (err) {
-            failed++;
-            errors.push(`${name}: ${err.code || err.message}`);
-          }
-        }
-        statusEl.textContent = `Selesai: ${success} berhasil, ${failed} gagal.` + (errors.length ? ` Detail: ${errors.join(' | ')}` : '');
-        showToast(`Unggah massal selesai (${success} berhasil).`);
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    function copyInviteTemplate() {
-      const info = window._lastCreatedUser;
-      const text = info
-        ? `Assalamu'alaikum ${info.name},\n\nAkun *SIM Sarpras SRT 1 Sampang* Anda telah aktif:\n• Link: https://sim-sarpras-srt1-sampang.vercel.app\n• Email: ${info.email}\n• Password: ${info.password}\n• Unit: ${info.unit}\n\nSilakan login sebagai User untuk melapor kerusakan atau mengajukan kebutuhan.`
-        : `Assalamu'alaikum,\n\nSilakan akses *SIM Sarpras SRT 1 Sampang* melalui:\nhttps://sim-sarpras-srt1-sampang.vercel.app\n\nGunakan Email & Password yang telah didaftarkan Admin.`;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Template undangan WhatsApp berhasil disalin!');
-    }
-
-    function handleDamagePhotoSelect(event) {
-      const file = event.target.files?.[0];
-      const preview = document.getElementById('mobDmgPhotoPreview');
-      if (!file) {
-        pendingDamagePhoto = '';
-        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 800;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingDamagePhoto = canvas.toDataURL('image/jpeg', 0.72);
-          if (preview) {
-            preview.src = pendingDamagePhoto;
-            preview.classList.remove('hidden');
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+    function openUsersMenu() {
+      switchAppMode('desktop');
+      setHeaderActiveTab('users');
+      setActiveSidebar('sideBtnUsers');
+      setTimeout(() => scrollToSection('secUsers'), 120);
     }
 
     function openExportModal() {
+      const portalVisible = !document.getElementById('viewPortal').classList.contains('hidden');
+      const desktopVisible = !document.getElementById('viewDesktop').classList.contains('hidden');
+      const usersBtn = document.getElementById('btnModeUsers');
+      const isUsersActive = usersBtn && usersBtn.className.includes('bg-gold');
+      lastHeaderTabBeforeExport = portalVisible ? 'portal' : (isUsersActive ? 'users' : (desktopVisible ? 'desktop' : 'mobile'));
+      setHeaderActiveTab('export');
+      setActiveSidebar('sideBtnExport');
       document.getElementById('exportModal').classList.remove('hidden');
     }
 
@@ -2197,36 +1247,18 @@
         currentUser = user;
         renderHeaderAuth();
         if (isAdminUser()) {
-          switchAppMode('desktop');
-        } else if (user) {
-          switchAppMode('mobile');
-        } else {
-          switchAppMode('portal');
-        }
-      });
-    }
-
-    async function updateDamageStatus(id, newStatus) {
-      if (!requireAuth('mengubah status laporan kerusakan')) {
-        renderAll();
-        return;
-      }
-      const target = appState.damages.find(d => d.id === id);
-      if (target) {
-        target.status = newStatus;
-        renderAll();
-        if (db && !String(id).startsWith('DMG-')) {
-          try {
-            await updateDoc(doc(db, 'laporan_kerusakan', id), {
-              status: newStatus,
-              updatedAt: serverTimestamp(),
-              updatedBy: currentUser.email || currentUser.uid
-            });
-          } catch (err) {
-            console.warn('Gagal update Firestore:', err.message);
-          }
-        }
-        showToast(`Status "${target.title}" diubah menjadi ${newStatus}.`);
+        roleNav.innerHTML = `
+          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-gold text-navy-dark transition-all">Portal</button>
+          <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white transition-all">Dashboard Waka</button>
+          <button id="btnModeUsers" onclick="openUsersMenu()" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-300 hover:text-white transition-all">Kelola User</button>
+          <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:text-white transition-all">Ekspor CSV</button>
+        `;
+      } else if (currentUser) {
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'exportModal') {
+        setHeaderActiveTab(lastHeaderTabBeforeExport);
+        setActiveSidebar(lastSidebarBeforeExport);
       }
     }
 
@@ -2378,7 +1410,7 @@
     }
 
     Object.assign(window, {
-      switchAppMode, openPortalAction, filterPortalUnit, setPortalTab,
+      switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest,
