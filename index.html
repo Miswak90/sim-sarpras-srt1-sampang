@@ -246,7 +246,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-black text-navy">Kelola &amp; Template Pendaftaran User</h2>
-              <p class="text-xs text-slate-500">Daftarkan akun Guru / Wali Asrama agar mereka dapat login sebagai User tanpa melihat Dashboard Waka.</p>
+              <p class="text-xs text-slate-500">Daftar user yang tersimpan di Firebase Firestore. Admin dapat menambah, mengedit, dan menghapus user.</p>
             </div>
             <span id="badgeUsersCount" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold self-start sm:self-auto">0 User</span>
           </div>
@@ -279,13 +279,13 @@
               </div>
             </div>
 
-            <!-- Daftar User Terdaftar & Salin Template WA -->
+            <!-- Daftar User Terdaftar (Edit & Hapus) -->
             <div class="lg:col-span-7 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar User Terdaftar</h3>
+                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar User Terdaftar (Firebase)</h3>
                 <button type="button" onclick="copyInviteTemplate()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-all">Salin Template WA</button>
               </div>
-              <div id="adminUsersList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+              <div id="adminUsersList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
             </div>
           </div>
         </div>
@@ -486,6 +486,50 @@
     </div>
   </div>
 
+  <!-- MODAL: EDIT USER -->
+  <div id="editUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-navy">Edit Data User</h3>
+        <button onclick="closeModal('editUserModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+      </div>
+      <form onsubmit="confirmEditUser(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Email (Login)</label>
+          <input id="editUserEmail" type="text" disabled class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama</label>
+          <input id="editUserName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+          <select id="editUserUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <option value="-">-</option>
+            <option value="SRD">SRD</option>
+            <option value="SRMP">SRMP</option>
+            <option value="SRMA">SRMA</option>
+            <option value="Asrama Guru & Tendik">Asrama Guru &amp; Tendik</option>
+            <option value="Asrama Siswa Putra & Putri">Asrama Siswa Putra &amp; Putri</option>
+            <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
+            <option value="Area Bersama">Area Bersama</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Role</label>
+          <select id="editUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <option value="user">USER (Guru / Wali Asrama)</option>
+            <option value="admin">ADMIN</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('editUserModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+          <button id="btnConfirmEditUser" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: KONFIRMASI HAPUS USER -->
   <div id="deleteUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
@@ -599,9 +643,11 @@
 
       const activeCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm';
       const idleCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white';
-      document.getElementById('btnModePortal').className = mode === 'portal' ? activeCls : idleCls;
+      const portalBtn = document.getElementById('btnModePortal');
+      if (portalBtn) portalBtn.className = mode === 'portal' ? activeCls : idleCls;
       if (adminBtn) adminBtn.className = (isAdminUser() ? '' : 'hidden ') + (mode === 'desktop' ? activeCls : idleCls);
-      document.getElementById('btnModeMobile').className = mode === 'mobile' ? activeCls : idleCls;
+      const mobBtn = document.getElementById('btnModeMobile');
+      if (mobBtn) mobBtn.className = mode === 'mobile' ? activeCls : idleCls;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -663,7 +709,6 @@
       const roleNav = document.getElementById('headerRoleNav');
       if (!area || !roleNav) return;
 
-      // Render menu utama dinamis sesuai role (Umum / User / Admin)
       if (isAdminUser()) {
         roleNav.innerHTML = `
           <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-gold text-navy-dark transition-all">Portal</button>
@@ -927,21 +972,72 @@
       if (!listEl || !badgeEl) return;
       badgeEl.textContent = `${appState.users.length} User`;
       if (appState.users.length === 0) {
-        listEl.innerHTML = `<div class="p-6 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada user terdaftar. Gunakan form di samping untuk mendaftarkan guru/wali asrama.</div>`;
+        listEl.innerHTML = `<div class="p-6 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada user terdaftar di Firebase Firestore. Gunakan form di samping untuk mendaftarkan guru/wali asrama.</div>`;
         return;
       }
-      listEl.innerHTML = appState.users.map(u => `
+      listEl.innerHTML = appState.users.map(u => {
+        const safeRole = (u.role || 'user').toUpperCase();
+        const roleCls = safeRole === 'ADMIN' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-700';
+        return `
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="text-xs font-black text-navy truncate">${u.name || 'User'} <span class="text-[10px] font-bold text-slate-500">(${u.unit || '-'})</span></p>
-            <p class="text-[11px] text-slate-600 truncate">${u.email}</p>
+            <p class="text-[11px] text-slate-600 truncate">${u.email || '-'}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-700 text-[10px] font-bold">USER</span>
+            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${roleCls}">${safeRole}</span>
+            <button type="button" onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
             <button type="button" onclick="openDeleteUserModal('${u.id}', '${String(u.name || 'User').replace(/'/g, "\\'")}', '${String(u.email || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+    }
+
+    let pendingEditUserId = null;
+    function openEditUserModal(docId) {
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat mengedit user.', 'info');
+        return;
+      }
+      const user = appState.users.find(u => u.id === docId);
+      if (!user) return;
+      pendingEditUserId = docId;
+      document.getElementById('editUserEmail').value = user.email || '';
+      document.getElementById('editUserName').value = user.name || '';
+      document.getElementById('editUserUnit').value = user.unit || '-';
+      document.getElementById('editUserRole').value = (user.role || 'user').toLowerCase();
+      document.getElementById('editUserModal').classList.remove('hidden');
+    }
+
+    async function confirmEditUser(e) {
+      e.preventDefault();
+      if (!pendingEditUserId || !isAdminUser()) return;
+      const name = document.getElementById('editUserName').value.trim();
+      const unit = document.getElementById('editUserUnit').value;
+      const role = document.getElementById('editUserRole').value;
+      const btn = document.getElementById('btnConfirmEditUser');
+      if (btn) btn.disabled = true;
+      try {
+        if (db) {
+          await updateDoc(doc(db, 'users', pendingEditUserId), {
+            name, unit, role,
+            updatedAt: serverTimestamp(),
+            updatedBy: currentUser.email || ''
+          });
+        } else {
+          const idx = appState.users.findIndex(u => u.id === pendingEditUserId);
+          if (idx > -1) appState.users[idx] = { ...appState.users[idx], name, unit, role };
+          renderUsersList();
+        }
+        closeModal('editUserModal');
+        showToast(`Data user "${name}" berhasil diperbarui!`);
+      } catch (err) {
+        showToast('Gagal mengedit user: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+        pendingEditUserId = null;
+      }
     }
 
     let pendingDeleteUser = null;
@@ -989,7 +1085,7 @@
       if (db) {
         await addDoc(collection(db, 'users'), {
           uid: cred.user.uid,
-          name, email, role: 'user',
+          name, email, unit: '-', role: 'user',
           createdBy: currentUser.email,
           createdAt: serverTimestamp()
         });
@@ -1181,7 +1277,7 @@
       authTabMode = mode;
       const isReg = mode === 'register';
       document.getElementById('authModalTitle').textContent = isReg ? 'Daftar Akun Baru' : 'Masuk ke SIM Sarpras';
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Daftar & Masuk' : 'Masuk dengan Email';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Daftar & Masuk' : 'Masuk dengan Email / Nama';
       document.getElementById('authNameWrapper').classList.toggle('hidden', !isReg);
       document.getElementById('tabAuthLogin').className = !isReg
         ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
@@ -1497,6 +1593,7 @@
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
+      openEditUserModal, confirmEditUser,
       openDeleteUserModal, confirmDeleteUser
     });
 
