@@ -160,10 +160,11 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Pemantauan Publik</p>
-            <h2 class="text-2xl font-black text-navy">Feed Laporan &amp; Pengajuan Terbaru</h2>
+            <h2 class="text-2xl font-black text-navy">Feed Laporan, Pengajuan &amp; Aset Terbaru</h2>
           </div>
-          <div class="inline-flex bg-slate-200/70 p-1 rounded-xl gap-1">
+          <div class="inline-flex bg-slate-200/70 p-1 rounded-xl gap-1 flex-wrap">
             <button id="portalTabAll" onclick="setPortalTab('all')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all">Semua</button>
+            <button id="portalTabAsset" onclick="setPortalTab('asset')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Aset</button>
             <button id="portalTabDamage" onclick="setPortalTab('damage')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Kerusakan</button>
             <button id="portalTabRequest" onclick="setPortalTab('request')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Pengajuan</button>
           </div>
@@ -890,6 +891,8 @@
       const active = 'px-4 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all';
       const idle = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all';
       document.getElementById('portalTabAll').className = tab === 'all' ? active : idle;
+      const assetBtn = document.getElementById('portalTabAsset');
+      if (assetBtn) assetBtn.className = tab === 'asset' ? active : idle;
       document.getElementById('portalTabDamage').className = tab === 'damage' ? active : idle;
       document.getElementById('portalTabRequest').className = tab === 'request' ? active : idle;
       renderPortal();
@@ -986,7 +989,8 @@
       const pendingReqs = appState.requests.filter(r => r.status === 'Menunggu ACC').length;
       const totalUnits = new Set([
         ...appState.damages.map(d => d.unit),
-        ...appState.requests.map(r => r.unit)
+        ...appState.requests.map(r => r.unit),
+        ...appState.assets.map(a => a.unit)
       ]).size;
 
       heroStatsEl.innerHTML = `
@@ -1025,6 +1029,9 @@
 
       const filterFn = item => appState.currentFilter === 'Semua Unit' || item.unit === appState.currentFilter;
       let items = [];
+      if (appState.portalTab === 'all' || appState.portalTab === 'asset') {
+        items = items.concat(appState.assets.filter(filterFn).map(a => ({ ...a, kind: 'asset' })));
+      }
       if (appState.portalTab === 'all' || appState.portalTab === 'damage') {
         items = items.concat(appState.damages.filter(filterFn).map(d => ({ ...d, kind: 'damage' })));
       }
@@ -1038,6 +1045,30 @@
       }
 
       feedListEl.innerHTML = items.map(item => {
+        if (item.kind === 'asset') {
+          const condCls = item.condition === 'Baik'
+            ? 'bg-emerald-50 text-emerald-700'
+            : (item.condition === 'Rusak Ringan' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700');
+          const photoHtml = item.photoUrl
+            ? `<img src="${item.photoUrl}" alt="${item.name || 'Aset'}" class="w-full h-36 object-cover rounded-xl border border-slate-100 mb-2.5" />`
+            : '';
+          return `
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white hover:shadow-md transition-all flex flex-col justify-between gap-3">
+              <div>
+                ${photoHtml}
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold bg-emerald-50 text-emerald-700 border-emerald-200">Aset · ${item.qty || 1} unit</span>
+                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${condCls}">${item.condition || 'Baik'}</span>
+                </div>
+                <h4 class="text-sm font-black text-navy leading-snug">${item.name || 'Aset Sekolah'}</h4>
+              </div>
+              <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
+                <span class="font-bold text-navy">${item.unit || '-'}</span>
+                <span>${formatRelativeTime(item.createdAt)}</span>
+              </div>
+            </div>
+          `;
+        }
         const isDmg = item.kind === 'damage';
         const badgeCls = isDmg ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200';
         const badgeText = isDmg ? 'Kerusakan' : `Pengajuan · ${item.qty}`;
@@ -1081,7 +1112,8 @@
       const pendingReq = requests.filter(r => r.status === 'Menunggu ACC').length;
       const activeUnitsDesktop = new Set([
         ...damages.map(d => d.unit),
-        ...requests.map(r => r.unit)
+        ...requests.map(r => r.unit),
+        ...appState.assets.filter(filterFn).map(a => a.unit)
       ]).size;
       document.getElementById('badgeDamagesCount').textContent = `${activeDmg} Aktif`;
       document.getElementById('badgeRequestsCount').textContent = `${pendingReq} Menunggu`;
