@@ -38,35 +38,47 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
-  <!-- GLOBAL TOP HEADER & 3-MODE SWITCHER -->
-  <header class="sticky top-0 z-50 bg-navy-dark/95 backdrop-blur-md border-b border-white/10 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col md:flex-row items-center justify-between gap-2.5">
-      <!-- Brand -->
-      <div class="flex items-center gap-2.5 w-full md:w-auto justify-between md:justify-start">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gold text-navy-dark flex items-center justify-center font-black text-sm shadow-sm">
-            SR
-          </div>
-          <div class="leading-tight">
-            <p class="text-white font-extrabold text-sm tracking-tight">SIM SARPRAS <span class="text-gold">SRT 1 SAMPANG</span></p>
-            <p class="text-[10px] text-slate-300 font-medium">Sistem Informasi Manajemen Sarana &amp; Prasarana</p>
-          </div>
+  <!-- GLOBAL TOP HEADER & 3-MODE SWITCHER (MODERN & ELIT) -->
+  <header class="sticky top-0 z-50 bg-gradient-to-r from-[#061835]/95 via-navy-dark/95 to-[#0B2A5B]/95 backdrop-blur-xl border-b border-gold/20 shadow-[0_10px_30px_-10px_rgba(7,29,64,0.55)]">
+    <!-- Garis aksen emas tipis di bagian paling atas -->
+    <div class="h-[2px] w-full bg-gradient-to-r from-transparent via-gold to-transparent opacity-80"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+        <!-- Brand & Auth (Compact row di mobile) -->
+        <div class="flex items-center justify-between w-full md:w-auto gap-3">
+          <button type="button" onclick="switchAppMode('portal')" class="flex items-center gap-3 text-left group">
+            <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 via-gold to-amber-500 text-navy-dark flex items-center justify-center font-black text-sm shadow-lg shadow-gold/20 ring-2 ring-white/20 group-hover:scale-105 transition-transform">
+              SR
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-navy-dark"></span>
+            </div>
+            <div class="leading-tight">
+              <div class="flex items-center gap-1.5">
+                <p class="text-white font-black text-sm sm:text-base tracking-tight">SIM SARPRAS</p>
+                <span class="px-1.5 py-0.5 rounded-md bg-gold/15 border border-gold/30 text-gold text-[10px] font-extrabold tracking-wide">SRT 1 SAMPANG</span>
+              </div>
+              <p class="text-[10px] sm:text-[11px] text-slate-300/90 font-medium">Sistem Informasi Manajemen Sarana &amp; Prasarana</p>
+            </div>
+          </button>
+
+          <!-- Mobile placeholder untuk area auth yang dipindahkan via flex order di desktop -->
         </div>
-      </div>
 
-      <!-- Menu Navigasi Dinamis (Berubah sesuai Status Login: Umum / User / Admin) -->
-      <div id="headerRoleNav" class="flex items-center bg-white/10 p-1 rounded-xl border border-white/10 w-full md:w-auto overflow-x-auto">
-        <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm">
-          Portal Utama
-        </button>
-      </div>
+        <!-- Menu Navigasi Dinamis (Kapsul Kaca Elegan) -->
+        <nav id="headerRoleNav" class="flex items-center gap-1 bg-white/[0.07] p-1 rounded-2xl border border-white/10 shadow-inner w-full md:w-auto overflow-x-auto">
+          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-amber-300 to-gold text-navy-dark shadow-md shadow-gold/20">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            Portal Utama
+          </button>
+        </nav>
 
-      <!-- Firebase Auth Status in Header -->
-      <div id="headerAuthArea" class="flex items-center gap-2">
-        <button onclick="openAuthModal()" class="px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold transition-all flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-          Masuk / Daftar
-        </button>
+        <!-- Firebase Auth Status in Header -->
+        <div id="headerAuthArea" class="flex items-center justify-end w-full md:w-auto gap-2">
+          <button onclick="openAuthModal()" class="w-full md:w-auto justify-center px-4 py-2 rounded-xl bg-white/10 hover:bg-gold hover:text-navy-dark border border-white/20 hover:border-gold text-white text-xs font-extrabold transition-all duration-200 flex items-center gap-2 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+            Masuk / Daftar
+          </button>
+        </div>
       </div>
     </div>
   </header>
