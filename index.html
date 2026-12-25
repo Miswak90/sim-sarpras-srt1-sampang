@@ -1186,6 +1186,176 @@
       renderAssetsList();
     }
 
+    function recalculateAssetSummary() {
+      Object.keys(appState.assetSummary).forEach(unit => {
+        appState.assetSummary[unit] = { total: 0, baik: 0, ringan: 0, berat: 0 };
+      });
+      appState.assets.forEach(a => {
+        const unit = a.unit || 'Area Bersama';
+        if (!appState.assetSummary[unit]) {
+          appState.assetSummary[unit] = { total: 0, baik: 0, ringan: 0, berat: 0 };
+        }
+        const qty = parseInt(a.qty, 10) || 1;
+        appState.assetSummary[unit].total += qty;
+        if (a.condition === 'Rusak Ringan') appState.assetSummary[unit].ringan += qty;
+        else if (a.condition === 'Rusak Berat') appState.assetSummary[unit].berat += qty;
+        else appState.assetSummary[unit].baik += qty;
+      });
+      Object.values(appState.assetSummary).forEach(s => {
+        if (s.total > 0) {
+          s.baik = Math.round((s.baik / s.total) * 100);
+          s.ringan = Math.round((s.ringan / s.total) * 100);
+          s.berat = Math.max(0, 100 - s.baik - s.ringan);
+        }
+      });
+    }
+
+    function renderAssetsList() {
+      const listEl = document.getElementById('adminAssetsList');
+      const badgeEl = document.getElementById('badgeAssetsCount');
+      if (!listEl || !badgeEl) return;
+      const totalQty = appState.assets.reduce((sum, a) => sum + (parseInt(a.qty, 10) || 1), 0);
+      badgeEl.textContent = `${totalQty} Aset`;
+      if (appState.assets.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full p-6 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada aset terdaftar. Gunakan form di samping untuk menambahkan aset + foto.</div>`;
+        return;
+      }
+      listEl.innerHTML = appState.assets.map(a => {
+        const condCls = a.condition === 'Baik'
+          ? 'bg-emerald-50 text-emerald-700'
+          : (a.condition === 'Rusak Ringan' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700');
+        const photoHtml = a.photoUrl
+          ? `<img src="${a.photoUrl}" alt="${a.name || 'Aset'}" class="w-full h-28 object-cover rounded-lg border border-slate-200 mb-2" />`
+          : '';
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
+            <div>
+              ${photoHtml}
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="px-2 py-0.5 rounded text-[9px] font-bold ${condCls}">${a.condition || 'Baik'}</span>
+                <span class="text-[10px] font-bold text-slate-500">${a.qty || 1} unit</span>
+              </div>
+              <p class="text-xs font-black text-navy leading-snug">${a.name || 'Aset'}</p>
+              <p class="text-[10px] text-slate-500">${a.unit || '-'}</p>
+            </div>
+            <button type="button" onclick="deleteAssetItem('${a.id}')" class="w-full py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus Aset</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAssetPhotoSelect(event) {
+      const file = event.target.files?.[0];
+      const preview = document.getElementById('assetPhotoPreview');
+      if (!file) {
+        pendingAssetPhoto = '';
+        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingAssetPhoto = canvas.toDataURL('image/jpeg', 0.72);
+          if (preview) {
+            preview.src = pendingAssetPhoto;
+            preview.classList.remove('hidden');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitNewAsset(e) {
+      e.preventDefault();
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat menambahkan aset.', 'info');
+        return;
+      }
+      const unit = document.getElementById('assetUnit').value;
+      const condition = document.getElementById('assetCondition').value;
+      const name = document.getElementById('assetName').value.trim();
+      const qty = parseInt(document.getElementById('assetQty').value, 10) || 1;
+      const btn = document.getElementById('btnSubmitAsset');
+      if (btn) btn.disabled = true;
+
+      let photoUrl = '';
+      try {
+        if (pendingAssetPhoto) {
+          showToast('Mengunggah foto aset ke Google Drive...', 'info');
+          photoUrl = await uploadPhotoToGoogleDrive(pendingAssetPhoto, `aset_${unit}_${name}.jpg`);
+        }
+        const newDoc = {
+          unit, condition, name, qty, photoUrl,
+          createdAt: serverTimestamp(),
+          createdBy: currentUser.email || ''
+        };
+        if (db) {
+          await addDoc(collection(db, 'aset'), newDoc);
+        } else {
+          appState.assets.unshift({ id: 'AST-' + Date.now(), ...newDoc });
+          renderAll();
+        }
+        e.target.reset();
+        pendingAssetPhoto = '';
+        const preview = document.getElementById('assetPhotoPreview');
+        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+        showToast(`Aset "${name}" berhasil disimpan!`);
+      } catch (err) {
+        showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function deleteAssetItem(id) {
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat menghapus aset.', 'info');
+        return;
+      }
+      try {
+        if (db && !String(id).startsWith('AST-')) {
+          await deleteDoc(doc(db, 'aset', id));
+        } else {
+          appState.assets = appState.assets.filter(a => a.id !== id);
+          renderAll();
+        }
+        showToast('Aset berhasil dihapus.');
+      } catch (err) {
+        showToast('Gagal menghapus aset: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function registerSingleUser(name, email, password) {
+      if (!firebaseApp) throw new Error('Firebase belum terinisialisasi.');
+      if (!secondaryAuth) {
+        const secondaryApp = initializeApp(firebaseConfig, 'SecondaryAuthApp');
+        secondaryAuth = getAuth(secondaryApp);
+      }
+      const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+      await updateProfile(cred.user, { displayName: name });
+      if (db) {
+        await addDoc(collection(db, 'users'), {
+          uid: cred.user.uid,
+          name,
+          email,
+          unit: '-',
+          role: 'user',
+          createdAt: serverTimestamp(),
+          createdBy: currentUser?.email || ''
+        });
+      }
+      await signOut(secondaryAuth);
+    }
+
     function renderUsersList() {
       const listEl = document.getElementById('adminUsersList');
       const badgeEl = document.getElementById('badgeUsersCount');
