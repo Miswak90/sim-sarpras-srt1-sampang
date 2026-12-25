@@ -918,6 +918,85 @@
       pendingApproval: { id: null, action: '' }
     };
 
+    function isAdminUser() {
+      return !!(currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return 'Baru saja';
+      const ms = ts.toMillis ? ts.toMillis() : (typeof ts === 'number' ? ts : Date.parse(ts));
+      if (!ms || Number.isNaN(ms)) return 'Baru saja';
+      const diffSec = Math.floor((Date.now() - ms) / 1000);
+      if (diffSec < 60) return 'Baru saja';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} menit lalu`;
+      const diffHour = Math.floor(diffMin / 60);
+      if (diffHour < 24) return `${diffHour} jam lalu`;
+      const diffDay = Math.floor(diffHour / 24);
+      if (diffDay < 7) return `${diffDay} hari lalu`;
+      return new Date(ms).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function renderHeaderAuth() {
+      const nav = document.getElementById('headerRoleNav');
+      const authArea = document.getElementById('headerAuthArea');
+      const adminBanner = document.getElementById('portalAdminBanner');
+      const admin = isAdminUser();
+
+      if (adminBanner) {
+        adminBanner.classList.toggle('hidden', !admin);
+      }
+
+      if (nav) {
+        if (admin) {
+          nav.innerHTML = `
+            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
+            <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Dashboard Waka</button>
+            <button id="btnModeUsers" onclick="openUsersMenu()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-sky-300 hover:bg-white/10">Kelola User</button>
+            <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-amber-300 hover:bg-white/10">Ekspor CSV</button>
+          `;
+        } else if (currentUser) {
+          nav.innerHTML = `
+            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
+            <button id="btnModeMobile" onclick="switchAppMode('mobile')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Lapor / Ajukan</button>
+          `;
+        } else {
+          nav.innerHTML = `
+            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-amber-300 to-gold text-navy-dark shadow-md shadow-gold/20">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              Portal Utama
+            </button>
+          `;
+        }
+        setHeaderActiveTab(appState.currentMode || 'portal');
+      }
+
+      if (authArea) {
+        if (currentUser) {
+          const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
+          const roleLabel = admin ? 'ADMIN WAKA' : 'GURU / WALI';
+          const initials = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
+          authArea.innerHTML = `
+            <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1.5">
+              <div class="w-7 h-7 rounded-xl bg-gold text-navy-dark font-black text-[11px] flex items-center justify-center shrink-0">${initials}</div>
+              <div class="hidden sm:block leading-tight max-w-[140px]">
+                <p class="text-[11px] font-bold text-white truncate">${displayName}</p>
+                <p class="text-[9px] font-bold text-gold truncate">${roleLabel}</p>
+              </div>
+              <button onclick="handleSignOut()" class="px-2.5 py-1 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-[10px] font-extrabold transition-all">Logout</button>
+            </div>
+          `;
+        } else {
+          authArea.innerHTML = `
+            <button onclick="openAuthModal()" class="w-full md:w-auto justify-center px-4 py-2 rounded-xl bg-white/10 hover:bg-gold hover:text-navy-dark border border-white/20 hover:border-gold text-white text-xs font-extrabold transition-all duration-200 flex items-center gap-2 shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+              Masuk / Daftar
+            </button>
+          `;
+        }
+      }
+    }
+
     function showToast(msg, type = 'success') {
       const box = document.getElementById('toastBox');
       if (!box) return;
@@ -1176,9 +1255,13 @@
 
     async function deleteAssetItem(id) {
       if (!isAdminUser()) return;
+      const item = appState.assets.find(a => a.id === id);
       try {
+        if (item?.photoUrl) {
+          await deletePhotoFromGoogleDrive(item.photoUrl);
+        }
         await deleteDoc(doc(db, 'aset', id));
-        showToast('Aset berhasil dihapus.');
+        showToast('Aset & foto berhasil dihapus.');
       } catch (err) {
         showToast('Gagal menghapus aset: ' + (err.message || err), 'info');
       }
@@ -1270,6 +1353,12 @@
     async function confirmDeleteItem() {
       if (!pendingDeleteItem) return;
       try {
+        if (pendingDeleteItem.col === 'laporan_kerusakan') {
+          const dmg = appState.damages.find(d => d.id === pendingDeleteItem.id);
+          if (dmg?.photoUrl) {
+            await deletePhotoFromGoogleDrive(dmg.photoUrl);
+          }
+        }
         await deleteDoc(doc(db, pendingDeleteItem.col, pendingDeleteItem.id));
         closeModal('deleteItemModal');
         showToast(`"${pendingDeleteItem.title}" berhasil dihapus.`);
@@ -1584,6 +1673,7 @@
       const res = await fetch(DRIVE_UPLOAD_URL, {
         method: 'POST',
         body: JSON.stringify({
+          action: 'upload',
           base64: dataUrl,
           fileName: fileName || ('foto_' + Date.now() + '.jpg')
         })
@@ -1593,78 +1683,20 @@
       throw new Error(json.message || 'Gagal mengunggah ke Google Drive');
     }
 
-    function isAdminUser() {
-      return Boolean(currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
-    }
-
-    function formatRelativeTime(ts) {
-      if (!ts) return 'Baru saja';
-      const ms = ts.toMillis ? ts.toMillis() : (typeof ts === 'number' ? ts : Date.parse(ts));
-      if (!ms || Number.isNaN(ms)) return 'Baru saja';
-      const diffSec = Math.floor((Date.now() - ms) / 1000);
-      if (diffSec < 60) return 'Baru saja';
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return `${diffMin} menit lalu`;
-      const diffHour = Math.floor(diffMin / 60);
-      if (diffHour < 24) return `${diffHour} jam lalu`;
-      const diffDay = Math.floor(diffHour / 24);
-      return `${diffDay} hari lalu`;
-    }
-
-    function renderHeaderAuth() {
-      const authArea = document.getElementById('headerAuthArea');
-      const roleNav = document.getElementById('headerRoleNav');
-      const adminBanner = document.getElementById('portalAdminBanner');
-      if (!authArea || !roleNav) return;
-
-      if (adminBanner) {
-        adminBanner.classList.toggle('hidden', !isAdminUser());
-      }
-
-      if (isAdminUser()) {
-        roleNav.innerHTML = `
-          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white">Portal</button>
-          <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm">Dashboard Waka</button>
-          <button id="btnModeUsers" onclick="openUsersMenu()" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-sky-300 hover:text-white">Kelola User</button>
-          <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-amber-300 hover:text-white">Ekspor CSV</button>
-        `;
-      } else if (currentUser) {
-        roleNav.innerHTML = `
-          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white">Portal</button>
-          <button id="btnModeMobile" onclick="switchAppMode('mobile')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm">Menu Guru/Wali</button>
-        `;
-      } else {
-        roleNav.innerHTML = `
-          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-amber-300 to-gold text-navy-dark shadow-md shadow-gold/20">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-            Portal Utama
-          </button>
-        `;
-      }
-
-      if (currentUser) {
-        const displayName = currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User';
-        const roleLabel = isAdminUser() ? 'ADMIN WAKA' : 'USER';
-        const avatarHtml = currentUser.photoURL
-          ? `<img src="${currentUser.photoURL}" alt="${displayName}" class="w-7 h-7 rounded-full object-cover border border-gold/40" />`
-          : `<div class="w-7 h-7 rounded-full bg-gold text-navy-dark text-[10px] font-black flex items-center justify-center">${displayName.charAt(0).toUpperCase()}</div>`;
-        authArea.innerHTML = `
-          <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1">
-            ${avatarHtml}
-            <div class="hidden sm:block leading-tight max-w-[140px]">
-              <p class="text-[11px] font-bold text-white truncate">${displayName}</p>
-              <p class="text-[9px] text-gold font-bold truncate">${roleLabel} · ${currentUser.email || ''}</p>
-            </div>
-            <button onclick="handleSignOut()" class="ml-1 px-2.5 py-1 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-[10px] font-bold transition-all">Logout</button>
-          </div>
-        `;
-      } else {
-        authArea.innerHTML = `
-          <button onclick="openAuthModal()" class="w-full md:w-auto justify-center px-4 py-2 rounded-xl bg-white/10 hover:bg-gold hover:text-navy-dark border border-white/20 hover:border-gold text-white text-xs font-extrabold transition-all duration-200 flex items-center gap-2 shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-            Masuk / Daftar
-          </button>
-        `;
+    async function deletePhotoFromGoogleDrive(photoUrl) {
+      if (!photoUrl || !photoUrl.includes('googleusercontent.com/d/')) return;
+      const match = photoUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (!match) return;
+      try {
+        await fetch(DRIVE_UPLOAD_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'delete',
+            fileId: match[1]
+          })
+        });
+      } catch (err) {
+        console.warn('Gagal menghapus foto di Google Drive:', err.message);
       }
     }
 
