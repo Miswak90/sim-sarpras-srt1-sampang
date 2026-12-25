@@ -453,38 +453,37 @@
           </div>
 
           <div class="grid lg:grid-cols-12 gap-5">
-            <!-- Form Template Registrasi User -->
-            <form onsubmit="adminRegisterUser(event)" class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-              <h3 class="text-xs font-black text-navy uppercase tracking-wider">Form Daftarkan User Baru</h3>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Lengkap</label>
-                <input id="adminUserName" type="text" required placeholder="Contoh: Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+            <!-- Form Template Registrasi User (Nama & Password) + Unggah Massal -->
+            <div class="lg:col-span-5 space-y-4">
+              <form onsubmit="adminRegisterUser(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftarkan User Baru</h3>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama</label>
+                  <input id="adminUserName" type="text" required placeholder="Contoh: Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
+                  <input id="adminUserPass" type="text" required minlength="6" placeholder="Minimal 6 karakter (mis: Sarpras2026)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">
+                  Daftarkan User
+                </button>
+                <p id="adminUserMsg" class="hidden text-[11px] font-semibold p-2.5 rounded-xl"></p>
+              </form>
+
+              <!-- Unggah Template Excel / CSV Massal -->
+              <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-black text-emerald-900 uppercase tracking-wider">Unggah Template Excel</h3>
+                  <button type="button" onclick="downloadUserTemplate()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold transition-all">
+                    Unduh Template
+                  </button>
+                </div>
+                <p class="text-[11px] text-emerald-800/80 leading-snug">Unggah file <strong>.csv / .xlsx</strong> dengan kolom <strong>Nama, Password</strong> untuk mendaftarkan banyak user sekaligus.</p>
+                <input id="bulkUserFile" type="file" accept=".csv,.xlsx,.xls" onchange="handleBulkUserUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-bold" />
+                <p id="bulkUserStatus" class="hidden text-[11px] font-semibold p-2 rounded-xl bg-white border border-emerald-200 text-emerald-800"></p>
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit Tugas</label>
-                <select id="adminUserUnit" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
-                  <option value="SRD">SRD</option>
-                  <option value="SRMP">SRMP</option>
-                  <option value="SRMA">SRMA</option>
-                  <option value="Asrama Guru & Tendik">Asrama Guru &amp; Tendik</option>
-                  <option value="Asrama Siswa Putra & Putri">Asrama Siswa Putra &amp; Putri</option>
-                  <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
-                  <option value="Area Bersama">Area Bersama</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Email User</label>
-                <input id="adminUserEmail" type="email" required placeholder="guru@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Password Awal</label>
-                <input id="adminUserPass" type="text" required minlength="6" placeholder="Minimal 6 karakter (mis: Sarpras2026)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">
-                Daftarkan Akun User
-              </button>
-              <p id="adminUserMsg" class="hidden text-[11px] font-semibold p-2.5 rounded-xl"></p>
-            </form>
+            </div>
 
             <!-- Daftar User & Template Pesan WA -->
             <div class="lg:col-span-7 space-y-3">
@@ -1156,33 +1155,18 @@
         return;
       }
       const name = document.getElementById('adminUserName').value.trim();
-      const unit = document.getElementById('adminUserUnit').value;
-      const email = document.getElementById('adminUserEmail').value.trim();
       const password = document.getElementById('adminUserPass').value;
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'user';
+      const email = `${slug}@srt1sampang.co.id`;
       const msgEl = document.getElementById('adminUserMsg');
       msgEl.classList.add('hidden');
 
       try {
-        if (!secondaryAuth) {
-          const secApp = initializeApp(firebaseConfig, 'secondaryUserReg');
-          secondaryAuth = getAuth(secApp);
-        }
-        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
-        if (name) await updateProfile(cred.user, { displayName: name });
-        await signOut(secondaryAuth);
-
-        if (db) {
-          await addDoc(collection(db, 'users'), {
-            uid: cred.user.uid,
-            name, unit, email, role: 'user',
-            createdBy: currentUser.email,
-            createdAt: serverTimestamp()
-          });
-        }
-        msgEl.textContent = `Berhasil mendaftarkan ${name} (${email}).`;
+        await registerSingleUser(name, email, password);
+        msgEl.textContent = `Berhasil mendaftarkan ${name} (Login: ${email}).`;
         msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200';
         msgEl.classList.remove('hidden');
-        window._lastCreatedUser = { name, email, password, unit };
+        window._lastCreatedUser = { name, email, password, unit: '-' };
         e.target.reset();
         showToast(`User ${name} berhasil didaftarkan!`);
       } catch (err) {
@@ -1190,6 +1174,73 @@
         msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
         msgEl.classList.remove('hidden');
       }
+    }
+
+    async function registerSingleUser(name, email, password) {
+      if (!secondaryAuth) {
+        const secApp = initializeApp(firebaseConfig, 'secondaryUserReg');
+        secondaryAuth = getAuth(secApp);
+      }
+      const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+      if (name) await updateProfile(cred.user, { displayName: name });
+      await signOut(secondaryAuth);
+
+      if (db) {
+        await addDoc(collection(db, 'users'), {
+          uid: cred.user.uid,
+          name, email, role: 'user',
+          createdBy: currentUser.email,
+          createdAt: serverTimestamp()
+        });
+      }
+    }
+
+    function downloadUserTemplate() {
+      const csv = '\uFEFFNama,Password\r\nIbu Siti Aminah,Sarpras2026\r\nBapak Ahmad Fauzi,Sarpras2026\r\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'template_pendaftaran_user_srt1.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Template CSV berhasil diunduh! Isi di Excel lalu unggah kembali.');
+    }
+
+    async function handleBulkUserUpload(event) {
+      const file = event.target.files?.[0];
+      const statusEl = document.getElementById('bulkUserStatus');
+      if (!file || !isAdminUser()) return;
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = 'Membaca file...';
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const text = String(e.target.result || '');
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let success = 0, failed = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+          const cols = lines[i].split(/[;,]/).map(c => c.replace(/^"|"$/g, '').trim());
+          if (i === 0 && cols[0].toLowerCase() === 'nama') continue;
+          const [name, password] = cols;
+          if (!name || !password || password.length < 6) { failed++; continue; }
+          const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || `user${i}`;
+          const email = `${slug}@srt1sampang.co.id`;
+          try {
+            await registerSingleUser(name, email, password);
+            success++;
+          } catch (err) {
+            failed++;
+          }
+        }
+        statusEl.textContent = `Selesai: ${success} berhasil didaftarkan, ${failed} dilewati/gagal.`;
+        showToast(`Unggah massal selesai (${success} berhasil).`);
+        event.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
     function copyInviteTemplate() {
@@ -1595,7 +1646,7 @@
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
-      adminRegisterUser, copyInviteTemplate
+      adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate
     });
 
     window.onload = function () {
