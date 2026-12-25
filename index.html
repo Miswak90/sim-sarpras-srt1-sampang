@@ -1123,6 +1123,39 @@
       }
     }
 
+    function selectManageUnit(id) {
+      appState.selectedManageUnitId = id;
+      renderUnitsManager();
+    }
+
+    async function submitNewUnit(e) {
+      e.preventDefault();
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat menambah unit.', 'info');
+      const input = document.getElementById('newUnitName');
+      const name = input.value.trim();
+      if (!name) return;
+      try {
+        if (db) {
+          const ref = await addDoc(collection(db, 'units'), {
+            name,
+            rooms: [],
+            createdAt: serverTimestamp()
+          });
+          appState.selectedManageUnitId = ref.id;
+        } else {
+          const newId = 'local-' + Date.now();
+          appState.unitsData.push({ id: newId, name, rooms: [] });
+          appState.selectedManageUnitId = newId;
+          syncUnitDropdowns();
+          renderAll();
+        }
+        input.value = '';
+        showToast(`Unit "${name}" berhasil ditambahkan.`);
+      } catch (err) {
+        showToast('Gagal menambah unit: ' + err.message, 'info');
+      }
+    }
+
     async function editUnitItem(id) {
       const unit = appState.unitsData.find(u => u.id === id);
       if (!unit) return;
