@@ -187,6 +187,7 @@
             <button onclick="scrollToSection('secDamages')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all">Laporan Kerusakan</button>
             <button onclick="scrollToSection('secRequests')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">Pengajuan Kebutuhan</button>
             <button onclick="scrollToSection('secAssets')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">Kondisi Aset Unit</button>
+            <button onclick="scrollToSection('secManageAssets')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-300 transition-all">Menu Aset (+ Foto)</button>
             <button onclick="scrollToSection('secUsers')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">Kelola &amp; Daftar User</button>
             <button onclick="openExportModal()" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">Ekspor Rekap CSV</button>
           </nav>
@@ -239,6 +240,65 @@
         <div id="secAssets" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <h2 class="text-sm font-black text-navy">Kondisi Aset per Unit</h2>
           <div id="desktopAssetChart" class="space-y-3"></div>
+        </div>
+
+        <!-- Menu Aset (Tambah Aset + Foto) -->
+        <div id="secManageAssets" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-black text-navy">Menu Aset Sekolah (+ Foto)</h2>
+              <p class="text-xs text-slate-500">Tambahkan inventaris aset beserta fotonya. Angka Total Aset &amp; Kondisi Aset per Unit otomatis tersinkron real-time.</p>
+            </div>
+            <span id="badgeAssetsCount" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold self-start sm:self-auto">0 Aset</span>
+          </div>
+          <div class="grid lg:grid-cols-12 gap-5">
+            <form onsubmit="submitNewAsset(event)" class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-black text-navy uppercase tracking-wider">Tambah Aset Baru</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+                  <select id="assetUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                    <option value="SRD">SRD</option>
+                    <option value="SRMP">SRMP</option>
+                    <option value="SRMA">SRMA</option>
+                    <option value="Asrama Guru & Tendik">Asrama Guru &amp; Tendik</option>
+                    <option value="Asrama Siswa Putra & Putri">Asrama Siswa Putra &amp; Putri</option>
+                    <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
+                    <option value="Area Bersama">Area Bersama</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Kondisi</label>
+                  <select id="assetCondition" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                    <option value="Baik">Baik</option>
+                    <option value="Rusak Ringan">Rusak Ringan</option>
+                    <option value="Rusak Berat">Rusak Berat</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Aset</label>
+                  <input id="assetName" type="text" required placeholder="Contoh: Meja Belajar Siswa" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
+                  <input id="assetQty" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Aset (Opsional)</label>
+                <input id="assetPhotoInput" type="file" accept="image/*" onchange="handleAssetPhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white hover:file:bg-navy-dark cursor-pointer" />
+                <img id="assetPhotoPreview" alt="Preview Aset" class="hidden w-full max-h-40 object-cover rounded-xl mt-2 border border-slate-200" />
+              </div>
+              <button id="btnSubmitAsset" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-all">Simpan Aset</button>
+            </form>
+
+            <div class="lg:col-span-7 space-y-3">
+              <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar Aset Terdaftar</h3>
+              <div id="adminAssetsList" class="grid sm:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
         </div>
 
         <!-- Kelola & Template Pendaftaran User -->
@@ -717,6 +777,32 @@
     let secondaryAuth = null;
     let authTabMode = 'login';
     let pendingDamagePhoto = '';
+    let pendingAssetPhoto = '';
+
+    // Tempelkan URL Web App Google Apps Script Anda di bawah ini
+    const DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_URL_APPS_SCRIPT_ANDA/exec';
+
+    /**
+     * Mengunggah foto (dataURL base64) ke Google Drive melalui Google Apps Script Web App.
+     * Mengembalikan URL gambar publik Google Drive (direct view) atau string kosong jika gagal/belum diatur.
+     */
+    async function uploadPhotoToGoogleDrive(dataUrl, fileName) {
+      if (!dataUrl) return '';
+      if (!DRIVE_UPLOAD_URL || DRIVE_UPLOAD_URL.includes('GANTI_DENGAN_URL')) {
+        showToast('URL Google Drive belum diatur! Foto dilewati.', 'info');
+        return '';
+      }
+      const res = await fetch(DRIVE_UPLOAD_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          base64: dataUrl,
+          fileName: fileName || ('foto_' + Date.now() + '.jpg')
+        })
+      });
+      const json = await res.json();
+      if (json.status === 'ok' && json.url) return json.url;
+      throw new Error(json.message || 'Gagal mengunggah ke Google Drive');
+    }
 
     function isAdminUser() {
       return Boolean(currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
@@ -746,7 +832,8 @@
         'Area Bersama': { total: 0, baik: 0, ringan: 0, berat: 0 }
       },
       damages: [],
-      requests: []
+      requests: [],
+      assets: []
     };
 
     function showToast(msg, type = 'success') {
@@ -1091,180 +1178,179 @@
     }
 
     function renderAll() {
+      recalculateAssetSummary();
       renderPortal();
       renderDesktop();
       renderMobile();
       renderUsersList();
+      renderAssetsList();
     }
 
-    let pendingEditDamageId = null;
-    function openEditDamageModal(id) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat mengedit laporan.', 'info');
+    function recalculateAssetSummary() {
+      Object.keys(appState.assetSummary).forEach(k => {
+        appState.assetSummary[k] = { total: 0, baik: 0, ringan: 0, berat: 0 };
+      });
+      const counts = {};
+      appState.assets.forEach(a => {
+        const u = a.unit || 'Area Bersama';
+        if (!counts[u]) counts[u] = { total: 0, baik: 0, ringan: 0, berat: 0 };
+        const q = Math.max(1, parseInt(a.qty, 10) || 1);
+        counts[u].total += q;
+        if (a.condition === 'Rusak Ringan') counts[u].ringan += q;
+        else if (a.condition === 'Rusak Berat') counts[u].berat += q;
+        else counts[u].baik += q;
+      });
+      Object.entries(counts).forEach(([u, c]) => {
+        if (!appState.assetSummary[u]) appState.assetSummary[u] = { total: 0, baik: 0, ringan: 0, berat: 0 };
+        appState.assetSummary[u] = {
+          total: c.total,
+          baik: c.total ? Math.round((c.baik / c.total) * 100) : 0,
+          ringan: c.total ? Math.round((c.ringan / c.total) * 100) : 0,
+          berat: c.total ? Math.round((c.berat / c.total) * 100) : 0
+        };
+      });
+    }
+
+    function handleAssetPhotoSelect(event) {
+      const file = event.target.files?.[0];
+      const preview = document.getElementById('assetPhotoPreview');
+      if (!file) {
+        pendingAssetPhoto = '';
+        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
         return;
       }
-      const item = appState.damages.find(d => d.id === id);
-      if (!item) return;
-      pendingEditDamageId = id;
-      document.getElementById('editDmgUnit').value = item.unit || 'SRMP';
-      document.getElementById('editDmgStatus').value = item.status || 'Menunggu Cek';
-      document.getElementById('editDmgTitle').value = item.title || '';
-      document.getElementById('editDmgDesc').value = item.desc || '';
-      document.getElementById('editDmgNote').value = item.adminNote || '';
-      document.getElementById('editDamageModal').classList.remove('hidden');
-    }
-
-    async function confirmEditDamage(e) {
-      e.preventDefault();
-      if (!pendingEditDamageId || !isAdminUser()) return;
-      const unit = document.getElementById('editDmgUnit').value;
-      const status = document.getElementById('editDmgStatus').value;
-      const title = document.getElementById('editDmgTitle').value.trim();
-      const desc = document.getElementById('editDmgDesc').value.trim();
-      const adminNote = document.getElementById('editDmgNote').value.trim();
-      const btn = document.getElementById('btnConfirmEditDmg');
-      if (btn) btn.disabled = true;
-      try {
-        if (db && !String(pendingEditDamageId).startsWith('DMG-')) {
-          await updateDoc(doc(db, 'laporan_kerusakan', pendingEditDamageId), {
-            unit, status, title, desc, adminNote,
-            updatedAt: serverTimestamp(),
-            updatedBy: currentUser.email || currentUser.uid
-          });
-        } else {
-          const idx = appState.damages.findIndex(d => d.id === pendingEditDamageId);
-          if (idx > -1) appState.damages[idx] = { ...appState.damages[idx], unit, status, title, desc, adminNote };
-          renderAll();
-        }
-        closeModal('editDamageModal');
-        showToast(`Laporan "${title}" berhasil diperbarui & tersinkron!`);
-      } catch (err) {
-        showToast('Gagal mengedit laporan: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
-        pendingEditDamageId = null;
-      }
-    }
-
-    let pendingEditRequestId = null;
-    function openEditRequestModal(id) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat mengedit pengajuan.', 'info');
-        return;
-      }
-      const item = appState.requests.find(r => r.id === id);
-      if (!item) return;
-      pendingEditRequestId = id;
-      document.getElementById('editReqUnit').value = item.unit || 'SRMP';
-      document.getElementById('editReqPriority').value = item.priority || 'Normal';
-      document.getElementById('editReqTitle').value = item.title || '';
-      document.getElementById('editReqQty').value = item.qty || '';
-      document.getElementById('editReqStatus').value = item.status || 'Menunggu ACC';
-      document.getElementById('editReqReason').value = item.reason || '';
-      document.getElementById('editReqNote').value = item.adminNote || '';
-      document.getElementById('editRequestModal').classList.remove('hidden');
-    }
-
-    async function confirmEditRequest(e) {
-      e.preventDefault();
-      if (!pendingEditRequestId || !isAdminUser()) return;
-      const unit = document.getElementById('editReqUnit').value;
-      const priority = document.getElementById('editReqPriority').value;
-      const title = document.getElementById('editReqTitle').value.trim();
-      const qty = document.getElementById('editReqQty').value.trim();
-      const status = document.getElementById('editReqStatus').value;
-      const reason = document.getElementById('editReqReason').value.trim();
-      const adminNote = document.getElementById('editReqNote').value.trim();
-      const btn = document.getElementById('btnConfirmEditReq');
-      if (btn) btn.disabled = true;
-      try {
-        if (db && !String(pendingEditRequestId).startsWith('REQ-')) {
-          await updateDoc(doc(db, 'pengajuan_kebutuhan', pendingEditRequestId), {
-            unit, priority, title, qty, status, reason, adminNote,
-            updatedAt: serverTimestamp(),
-            updatedBy: currentUser.email || currentUser.uid
-          });
-        } else {
-          const idx = appState.requests.findIndex(r => r.id === pendingEditRequestId);
-          if (idx > -1) appState.requests[idx] = { ...appState.requests[idx], unit, priority, title, qty, status, reason, adminNote };
-          renderAll();
-        }
-        closeModal('editRequestModal');
-        showToast(`Pengajuan "${title}" berhasil diperbarui & tersinkron!`);
-      } catch (err) {
-        showToast('Gagal mengedit pengajuan: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
-        pendingEditRequestId = null;
-      }
-    }
-
-    let pendingDeleteItem = null;
-    function openDeleteItemModal(kind, docId, title) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat menghapus data.', 'info');
-        return;
-      }
-      pendingDeleteItem = { kind, docId, title };
-      const label = kind === 'damage' ? 'Laporan Kerusakan' : 'Pengajuan Kebutuhan';
-      document.getElementById('deleteItemModalTitle').textContent = `Hapus ${label}?`;
-      document.getElementById('deleteItemSummary').innerHTML = `Anda yakin ingin menghapus <strong>${title}</strong> dari daftar ${label.toLowerCase()}?`;
-      document.getElementById('deleteItemModal').classList.remove('hidden');
-    }
-
-    async function confirmDeleteItem() {
-      if (!pendingDeleteItem || !isAdminUser()) return;
-      const { kind, docId, title } = pendingDeleteItem;
-      const btn = document.getElementById('btnConfirmDeleteItem');
-      if (btn) btn.disabled = true;
-      const colName = kind === 'damage' ? 'laporan_kerusakan' : 'pengajuan_kebutuhan';
-      const isLocal = String(docId).startsWith('DMG-') || String(docId).startsWith('REQ-');
-      try {
-        if (db && !isLocal) {
-          await deleteDoc(doc(db, colName, docId));
-        } else {
-          if (kind === 'damage') {
-            appState.damages = appState.damages.filter(d => d.id !== docId);
-          } else {
-            appState.requests = appState.requests.filter(r => r.id !== docId);
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingAssetPhoto = canvas.toDataURL('image/jpeg', 0.72);
+          if (preview) {
+            preview.src = pendingAssetPhoto;
+            preview.classList.remove('hidden');
           }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitNewAsset(e) {
+      e.preventDefault();
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat menambahkan aset.', 'info');
+        return;
+      }
+      const unit = document.getElementById('assetUnit').value;
+      const condition = document.getElementById('assetCondition').value;
+      const name = document.getElementById('assetName').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('assetQty').value, 10) || 1);
+      const btn = document.getElementById('btnSubmitAsset');
+      if (btn) btn.disabled = true;
+
+      const resetAssetPhoto = () => {
+        pendingAssetPhoto = '';
+        const prev = document.getElementById('assetPhotoPreview');
+        if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+        const inp = document.getElementById('assetPhotoInput');
+        if (inp) inp.value = '';
+      };
+
+      try {
+        let photoUrl = '';
+        if (pendingAssetPhoto) {
+          showToast('Mengunggah foto aset ke Google Drive...', 'info');
+          photoUrl = await uploadPhotoToGoogleDrive(pendingAssetPhoto, `aset_${unit}_${name}.jpg`);
+        }
+        if (db) {
+          await addDoc(collection(db, 'aset'), {
+            unit, name, qty, condition,
+            photoUrl,
+            createdBy: currentUser.email || currentUser.uid,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          appState.assets.unshift({
+            id: 'AST-' + Date.now(),
+            unit, name, qty, condition,
+            photoUrl
+          });
           renderAll();
         }
-        closeModal('deleteItemModal');
-        showToast(`"${title}" berhasil dihapus dari Firebase!`);
+        e.target.reset();
+        resetAssetPhoto();
+        showToast(`Aset "${name}" berhasil ditambahkan!`);
       } catch (err) {
-        showToast('Gagal menghapus data: ' + (err.message || err), 'info');
+        showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
       } finally {
         if (btn) btn.disabled = false;
-        pendingDeleteItem = null;
       }
     }
 
-    function renderUsersList() {
-      const listEl = document.getElementById('adminUsersList');
-      const badgeEl = document.getElementById('badgeUsersCount');
-      if (!listEl || !badgeEl) return;
-      badgeEl.textContent = `${appState.users.length} User`;
-      if (appState.users.length === 0) {
-        listEl.innerHTML = `<div class="p-6 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada user terdaftar di Firebase Firestore. Gunakan form di samping untuk mendaftarkan guru/wali asrama.</div>`;
+    async function deleteAssetItem(id, name) {
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat menghapus aset.', 'info');
         return;
       }
-      listEl.innerHTML = appState.users.map(u => {
-        const safeRole = (u.role || 'user').toUpperCase();
-        const roleCls = safeRole === 'ADMIN' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-700';
+      try {
+        if (db && !String(id).startsWith('AST-')) {
+          await deleteDoc(doc(db, 'aset', id));
+        } else {
+          appState.assets = appState.assets.filter(a => a.id !== id);
+          renderAll();
+        }
+        showToast(`Aset "${name}" berhasil dihapus.`);
+      } catch (err) {
+        showToast('Gagal menghapus aset: ' + (err.message || err), 'info');
+      }
+    }
+
+    function renderAssetsList() {
+      const listEl = document.getElementById('adminAssetsList');
+      const badgeEl = document.getElementById('badgeAssetsCount');
+      if (!listEl || !badgeEl) return;
+      const totalQty = appState.assets.reduce((s, a) => s + (parseInt(a.qty, 10) || 1), 0);
+      badgeEl.textContent = `${totalQty} Unit Aset`;
+
+      const filterFn = item => appState.currentFilter === 'Semua Unit' || item.unit === appState.currentFilter;
+      const filtered = appState.assets.filter(filterFn);
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full p-6 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada aset terdaftar. Gunakan form di samping untuk menambahkan aset beserta fotonya.</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(a => {
+        const condCls = a.condition === 'Baik'
+          ? 'bg-emerald-100 text-emerald-700'
+          : a.condition === 'Rusak Ringan'
+            ? 'bg-amber-100 text-amber-700'
+            : 'bg-rose-100 text-rose-700';
+        const imgHtml = a.photoUrl
+          ? `<img src="${a.photoUrl}" alt="${a.name}" class="w-full h-28 object-cover rounded-xl border border-slate-200" />`
+          : `<div class="w-full h-28 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[11px] text-slate-400 font-semibold">Tanpa Foto</div>`;
         return `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p class="text-xs font-black text-navy truncate">${u.name || 'User'} <span class="text-[10px] font-bold text-slate-500">(${u.unit || '-'})</span></p>
-            <p class="text-[11px] text-slate-600 truncate">${u.email || '-'}</p>
+          <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 flex flex-col justify-between">
+            <div class="space-y-2">
+              ${imgHtml}
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-bold text-slate-500 truncate">${a.unit}</p>
+                  <h4 class="text-xs font-black text-navy truncate">${a.name}</h4>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${condCls}">${a.condition}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+              <span class="text-[11px] font-extrabold text-navy">Jumlah: ${a.qty}</span>
+              <button type="button" onclick="deleteAssetItem('${a.id}', '${String(a.name || 'Aset').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${roleCls}">${safeRole}</span>
-            <button type="button" onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
-            <button type="button" onclick="openDeleteUserModal('${u.id}', '${String(u.name || 'User').replace(/'/g, "\\'")}', '${String(u.email || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
-          </div>
-        </div>
-      `;
+        `;
       }).join('');
     }
 
@@ -1627,11 +1713,13 @@
     let unsubDamages = null;
     let unsubRequests = null;
     let unsubUsers = null;
+    let unsubAssets = null;
     function startFirestoreListeners() {
       if (!db) return;
       if (unsubDamages) unsubDamages();
       if (unsubRequests) unsubRequests();
       if (unsubUsers) unsubUsers();
+      if (unsubAssets) unsubAssets();
       try {
         unsubDamages = onSnapshot(collection(db, 'laporan_kerusakan'), (snapshot) => {
           const items = snapshot.docs.map(d => {
@@ -1680,6 +1768,17 @@
           appState.users = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
           renderUsersList();
         }, err => console.warn('Firestore users error:', err.message));
+
+        unsubAssets = onSnapshot(collection(db, 'aset'), (snapshot) => {
+          const items = snapshot.docs.map(d => ({
+            id: d.id,
+            ...d.data(),
+            sortTime: d.data().createdAt?.toMillis ? d.data().createdAt.toMillis() : 0
+          }));
+          items.sort((a, b) => b.sortTime - a.sortTime);
+          appState.assets = items;
+          renderAll();
+        }, err => console.warn('Firestore aset error:', err.message));
       } catch (e) {
         console.warn('Firestore listeners setup error:', e);
       }
@@ -1785,8 +1884,19 @@
       const title = document.getElementById('mobDmgTitle').value.trim();
       const desc = document.getElementById('mobDmgDesc').value.trim();
       const reporterName = currentUser ? (currentUser.displayName || currentUser.email) : 'Ibu/Bpk. Guru (via HP)';
+
+      let photoUrl = '';
+      if (pendingDamagePhoto) {
+        try {
+          showToast('Mengunggah foto ke Google Drive...', 'info');
+          photoUrl = await uploadPhotoToGoogleDrive(pendingDamagePhoto, `kerusakan_${unit}_${title}.jpg`);
+        } catch (err) {
+          showToast('Gagal upload foto ke Drive: ' + err.message, 'info');
+        }
+      }
+
       const newDoc = {
-        unit, title, desc, photoUrl: pendingDamagePhoto || '',
+        unit, title, desc, photoUrl,
         reporterName, reporterEmail: currentUser?.email || '',
         reporterUid: currentUser?.uid || 'anonymous',
         status: 'Menunggu Cek', adminNote: '', createdAt: serverTimestamp()
@@ -1813,7 +1923,7 @@
 
       appState.damages.unshift({
         id: 'DMG-' + (105 + appState.damages.length),
-        unit, title, reporter: reporterName, time: 'Baru saja', status: 'Menunggu Cek', desc, photoUrl: pendingDamagePhoto || '', adminNote: ''
+        unit, title, reporter: reporterName, time: 'Baru saja', status: 'Menunggu Cek', desc, photoUrl, adminNote: ''
       });
       e.target.reset();
       resetPhoto();
@@ -1871,7 +1981,8 @@
       openDeleteUserModal, confirmDeleteUser,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
-      openDeleteItemModal, confirmDeleteItem
+      openDeleteItemModal, confirmDeleteItem,
+      handleAssetPhotoSelect, submitNewAsset, deleteAssetItem
     });
 
     window.onload = function () {
