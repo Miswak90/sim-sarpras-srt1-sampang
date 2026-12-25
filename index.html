@@ -492,6 +492,13 @@
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
                   <input id="adminUserPass" type="text" required minlength="6" placeholder="Minimal 6 karakter (mis: Sarpras2026)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Peran (Role)</label>
+                  <select id="adminUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                    <option value="user">USER (Guru / Wali Asrama)</option>
+                    <option value="admin">ADMIN (Waka / Pengelola Sarpras)</option>
+                  </select>
+                </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Daftarkan User</button>
                 <p id="adminUserMsg" class="hidden text-[11px] font-semibold p-2.5 rounded-xl"></p>
               </form>
@@ -882,16 +889,9 @@
       measurementId: "G-G1FKL31TRE"
     };
 
-    let firebaseApp = null;
-    let auth = null;
-    let db = null;
-    try {
-      firebaseApp = initializeApp(firebaseConfig);
-      auth = getAuth(firebaseApp);
-      db = getFirestore(firebaseApp);
-    } catch (err) {
-      console.warn('Firebase init fallback:', err.message);
-    }
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
     let currentUser = null;
     const ADMIN_EMAIL = 'sagauteam@gmail.com';
@@ -933,8 +933,16 @@
       pendingApproval: { id: null, action: '' }
     };
 
-    function isAdminUser() {
+    function isPrimaryAdmin() {
       return !!(currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    function isAdminUser() {
+      if (isPrimaryAdmin()) return true;
+      if (!currentUser || !currentUser.email) return false;
+      const email = currentUser.email.toLowerCase();
+      const matched = appState.users.find(u => (u.email || '').toLowerCase() === email);
+      return !!(matched && matched.role === 'admin');
     }
 
     function formatRelativeTime(ts) {
@@ -989,7 +997,7 @@
       if (authArea) {
         if (currentUser) {
           const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
-          const roleLabel = admin ? 'ADMIN WAKA' : 'GURU / WALI';
+          const roleLabel = isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : 'GURU / WALI');
           const initials = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
           authArea.innerHTML = `
             <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1.5">
@@ -1222,7 +1230,6 @@
         if (db && !String(unit.id).startsWith('default-') && !String(unit.id).startsWith('local-')) {
           await updateDoc(doc(db, 'units', unit.id), { rooms: updatedRooms, updatedAt: serverTimestamp() });
         } else if (db) {
-          // Unit bawaan (default-*) belum ada di Firestore: buat dokumen baru agar permanen!
           const ref = await addDoc(collection(db, 'units'), {
             name: unit.name,
             rooms: updatedRooms,
@@ -1677,13 +1684,17 @@
 
     async function adminRegisterUser(e) {
       e.preventDefault();
+      if (!isPrimaryAdmin()) {
+        return showToast('Hanya Admin Utama (sagauteam@gmail.com) yang dapat menetapkan peran Admin/User.', 'info');
+      }
       const name = document.getElementById('adminUserName').value.trim();
       const password = document.getElementById('adminUserPass').value.trim();
+      const role = document.getElementById('adminUserRole')?.value || 'user';
       const email = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}@srt1sampang.sch.id`;
       try {
-        await addDoc(collection(db, 'users'), { name, email, password, role: 'user', unit: '-', createdAt: serverTimestamp() });
+        await addDoc(collection(db, 'users'), { name, email, password, role, unit: '-', createdAt: serverTimestamp() });
         e.target.reset();
-        showToast(`User "${name}" berhasil ditambahkan.`);
+        showToast(`${role === 'admin' ? 'Admin' : 'User'} "${name}" berhasil ditambahkan.`);
       } catch (err) {
         showToast('Gagal mendaftarkan user: ' + err.message, 'info');
       }
@@ -1749,9 +1760,27 @@
       }
     }
 
+    function copyInviteTemplate() {
+      const text = `Assalamu'alaikum Bapak/Ibu,\nBerikut akses login SIM Sarpras SRT 1 Sampang:\nLink: ${window.location.origin}\nSilakan masuk menggunakan Nama/Email dan Password yang telah didaftarkan Admin.`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Template undangan WA berhasil disalin!')).catch(() => showToast('Gagal menyalin teks.', 'info'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Template undangan WA berhasil disalin!');
+      }
+    }
+
     function openDeleteUserModal(id) {
       const u = appState.users.find(x => x.id === id);
       if (!u) return;
+      if ((u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        return showToast('Admin Utama (sagauteam@gmail.com) tidak dapat dihapus.', 'info');
+      }
       pendingDeleteUserId = id;
       document.getElementById('deleteUserSummary').textContent = `Hapus akun "${u.name || u.email}"?`;
       document.getElementById('deleteUserModal').classList.remove('hidden');
@@ -1774,23 +1803,29 @@
       const u = appState.users.find(x => x.id === id);
       if (!u) return;
       pendingEditUserId = id;
+      const isMain = (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
       document.getElementById('editUserEmail').value = u.email || '';
       document.getElementById('editUserName').value = u.name || '';
       document.getElementById('editUserUnit').value = u.unit || '-';
-      document.getElementById('editUserRole').value = u.role || 'user';
+      const roleEl = document.getElementById('editUserRole');
+      roleEl.value = isMain ? 'admin' : (u.role || 'user');
+      roleEl.disabled = isMain || !isPrimaryAdmin();
       document.getElementById('editUserModal').classList.remove('hidden');
     }
 
     async function confirmEditUser(e) {
       e.preventDefault();
       if (!pendingEditUserId) return;
+      const existing = appState.users.find(x => x.id === pendingEditUserId);
+      const isMain = existing && (existing.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
       const btn = document.getElementById('btnConfirmEditUser');
       if (btn) btn.disabled = true;
       try {
+        const nextRole = isMain ? 'admin' : (isPrimaryAdmin() ? document.getElementById('editUserRole').value : (existing?.role || 'user'));
         await updateDoc(doc(db, 'users', pendingEditUserId), {
           name: document.getElementById('editUserName').value.trim(),
           unit: document.getElementById('editUserUnit').value,
-          role: document.getElementById('editUserRole').value,
+          role: nextRole,
           updatedAt: serverTimestamp()
         });
         closeModal('editUserModal');
@@ -1803,21 +1838,6 @@
       }
     }
 
-    function copyInviteTemplate() {
-      const text = `Assalamu'alaikum Wr. Wb.\nBerikut tautan *SIM Sarpras SRT 1 Sampang*:\n${window.location.href}\n\nSilakan login menggunakan *Nama* & *Password* yang telah diberikan oleh Waka Sarpras. Terima kasih.`;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Template undangan WA berhasil disalin!');
-      } catch (err) {
-        showToast('Gagal menyalin template.', 'info');
-      }
-      document.body.removeChild(ta);
-    }
-
     function renderUsersList() {
       const el = document.getElementById('adminUsersList');
       const badge = document.getElementById('badgeUsersCount');
@@ -1827,18 +1847,28 @@
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Belum ada user terdaftar di Firestore.</p>`;
         return;
       }
-      el.innerHTML = appState.users.map(u => `
+      el.innerHTML = appState.users.map(u => {
+        const isMain = (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        const roleBadge = isMain
+          ? `<span class="px-2 py-0.5 rounded-full bg-gold/25 text-navy-dark text-[9px] font-black">ADMIN UTAMA</span>`
+          : (u.role === 'admin'
+            ? `<span class="px-2 py-0.5 rounded-full bg-navy text-gold text-[9px] font-bold">ADMIN</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold">USER</span>`);
+        return `
         <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
           <div class="min-w-0">
-            <p class="font-bold text-navy truncate">${u.name || '-'}</p>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <p class="font-bold text-navy truncate">${u.name || '-'}</p>
+              ${roleBadge}
+            </div>
             <p class="text-[11px] text-slate-500 truncate">${u.email || ''} · ${u.unit || '-'}</p>
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
-            <button onclick="openDeleteUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+            ${isMain ? '' : `<button onclick="openDeleteUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>`}
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     function renderPortal() {
@@ -2019,6 +2049,7 @@
         console.warn('Gagal mengubah nama foto di Google Drive:', err.message);
       }
     }
+
     async function confirmEditDamage(e) {
       e.preventDefault();
       if (!pendingEditDamageId) return;
@@ -2044,6 +2075,7 @@
         showToast('Gagal mengedit laporan: ' + err.message, 'info');
       }
     }
+
     async function confirmEditAsset(e) {
       e.preventDefault();
       if (!pendingEditAssetId || !isAdminUser()) return;
@@ -2108,13 +2140,10 @@
             name: d.data().name || 'Unit',
             rooms: Array.isArray(d.data().rooms) ? d.data().rooms : []
           }));
-          // Gabungkan (merge) unit bawaan (DEFAULT_UNITS) dengan data dari Firestore
-          // agar saat menambah 1 ruang pada salah satu unit, unit lain tidak ikut hilang
           const merged = DEFAULT_UNITS.map((defName, i) => {
             const match = fsUnits.find(u => u.name.trim().toLowerCase() === defName.trim().toLowerCase());
             return match ? match : { id: 'default-' + i, name: defName, rooms: [] };
           });
-          // Tambahkan unit baru yang dibuat manual oleh Admin (di luar DEFAULT_UNITS)
           fsUnits.forEach(u => {
             if (!merged.some(m => m.id === u.id || m.name.trim().toLowerCase() === u.name.trim().toLowerCase())) {
               merged.push(u);
@@ -2172,6 +2201,7 @@
         unsubUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
           appState.users = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
           renderUsersList();
+          renderHeaderAuth();
         }, err => console.warn('Firestore users error:', err.message));
 
         unsubAssets = onSnapshot(collection(db, 'aset'), (snapshot) => {
