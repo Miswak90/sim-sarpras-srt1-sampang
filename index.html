@@ -362,12 +362,12 @@
           <div id="desktopRequestsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
-        <!-- Menu Data Unit & Sub-Menu Nama Ruang/Kelas -->
+        <!-- Menu Data Unit & Nama ruang/kelas -->
         <div id="secManageUnits" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-black text-navy">Data Unit &amp; Sub-Menu Ruang / Kelas</h2>
-              <p class="text-xs text-slate-500">Tambah, edit, atau hapus Unit. Klik salah satu Unit untuk mengelola daftar Nama Ruang / Kelas yang otomatis tersinkron ke form User &amp; Dashboard.</p>
+              <h2 class="text-sm font-black text-navy">Data Unit &amp; Nama ruang/kelas</h2>
+              <p class="text-xs text-slate-500">Tambah, edit, atau hapus Unit. Klik salah satu Unit untuk mengelola daftar Nama ruang/kelas yang otomatis tersinkron ke form User &amp; Dashboard.</p>
             </div>
             <span id="badgeUnitsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold self-start sm:self-auto">7 Unit</span>
           </div>
@@ -381,17 +381,17 @@
               <div id="adminUnitsList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- Panel Kanan: Sub-Menu Ruang / Kelas untuk Unit terpilih -->
+            <!-- Panel Kanan: Nama ruang/kelas untuk Unit terpilih -->
             <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sub-Menu Ruang / Kelas</p>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Nama ruang/kelas</p>
                   <h3 id="selectedUnitTitle" class="text-sm font-black text-navy">Pilih Unit di sebelah kiri</h3>
                 </div>
                 <span id="badgeRoomsCount" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-navy">0 Ruang</span>
               </div>
               <form onsubmit="submitNewRoom(event)" class="flex gap-2">
-                <input id="newRoomName" type="text" required placeholder="Tambah Nama Ruang / Kelas (mis: Kelas 7A / Lab IPA)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="newRoomName" type="text" required placeholder="Tambah Nama ruang/kelas (mis: Kelas 7A / Lab IPA)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">+ Ruang</button>
               </form>
               <div id="adminRoomsList" class="grid sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
@@ -1119,7 +1119,7 @@
           return `<button type="button" onclick="document.getElementById('${cfg.inputId}').value='${safe}'" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy hover:text-white border border-slate-200 text-[10px] font-bold text-navy transition-all">${r}</button>`;
         }).join('');
       } else {
-        chipEl.innerHTML = `<span class="text-[10px] text-slate-400 italic">Belum ada ruang/kelas terdaftar untuk unit ${unitEl.value}.</span>`;
+        chipEl.innerHTML = `<span class="text-[10px] text-slate-500 italic">Belum ada Nama ruang/kelas terdaftar untuk unit ${unitEl.value}. Anda tetap bisa mengetik manual di kolom atas.</span>`;
       }
     }
 
