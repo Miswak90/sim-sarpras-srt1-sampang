@@ -660,6 +660,22 @@
     </div>
   </div>
 
+  <!-- MODAL: KONFIRMASI HAPUS LAPORAN / PENGAJUAN -->
+  <div id="deleteItemModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="deleteItemModalTitle" class="text-base font-black text-rose-700">Hapus Data?</h3>
+        <button onclick="closeModal('deleteItemModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+      </div>
+      <p id="deleteItemSummary" class="text-xs text-slate-600 bg-rose-50 border border-rose-200 rounded-xl p-3 leading-relaxed"></p>
+      <p class="text-[11px] text-slate-500">Data yang dihapus akan hilang secara permanen dari <strong>Firebase Firestore</strong>.</p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('deleteItemModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+        <button id="btnConfirmDeleteItem" type="button" onclick="confirmDeleteItem()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-navy border border-white/10"></div>
 
@@ -998,8 +1014,11 @@
               <h4 class="text-xs font-black text-navy">${d.title}</h4>
               <p class="text-[11px] text-slate-500">${d.reporter}</p>
             </div>
-            <button onclick="openDetailModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-navy hover:bg-slate-100">Detail</button>
-            <button onclick="openEditDamageModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openDetailModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-navy hover:bg-slate-100">Detail</button>
+              <button onclick="openEditDamageModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
+              <button onclick="openDeleteItemModal('damage', '${d.id}', '${String(d.title || 'Laporan').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
+            </div>
           </div>
           <div class="flex items-center gap-2">
             <select onchange="updateDamageStatus('${d.id}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-bold bg-white">
@@ -1022,10 +1041,11 @@
             <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${r.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}">${r.status}</span>
           </div>
           ${r.adminNote ? `<p class="text-[10px] text-slate-600 bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">Catatan: ${r.adminNote}</p>` : ''}
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <button onclick="openApprovalModal('${r.id}', 'Disetujui')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">Setujui</button>
             <button onclick="openApprovalModal('${r.id}', 'Ditunda')" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold">Tunda</button>
             <button onclick="openEditRequestModal('${r.id}')" class="px-3 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
+            <button onclick="openDeleteItemModal('request', '${r.id}', '${String(r.title || 'Pengajuan').replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
           </div>
         </div>
       `).join('') || '<p class="text-xs text-slate-400 text-center py-6">Tidak ada pengajuan kebutuhan.</p>';
@@ -1176,6 +1196,47 @@
       } finally {
         if (btn) btn.disabled = false;
         pendingEditRequestId = null;
+      }
+    }
+
+    let pendingDeleteItem = null;
+    function openDeleteItemModal(kind, docId, title) {
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat menghapus data.', 'info');
+        return;
+      }
+      pendingDeleteItem = { kind, docId, title };
+      const label = kind === 'damage' ? 'Laporan Kerusakan' : 'Pengajuan Kebutuhan';
+      document.getElementById('deleteItemModalTitle').textContent = `Hapus ${label}?`;
+      document.getElementById('deleteItemSummary').innerHTML = `Anda yakin ingin menghapus <strong>${title}</strong> dari daftar ${label.toLowerCase()}?`;
+      document.getElementById('deleteItemModal').classList.remove('hidden');
+    }
+
+    async function confirmDeleteItem() {
+      if (!pendingDeleteItem || !isAdminUser()) return;
+      const { kind, docId, title } = pendingDeleteItem;
+      const btn = document.getElementById('btnConfirmDeleteItem');
+      if (btn) btn.disabled = true;
+      const colName = kind === 'damage' ? 'laporan_kerusakan' : 'pengajuan_kebutuhan';
+      const isLocal = String(docId).startsWith('DMG-') || String(docId).startsWith('REQ-');
+      try {
+        if (db && !isLocal) {
+          await deleteDoc(doc(db, colName, docId));
+        } else {
+          if (kind === 'damage') {
+            appState.damages = appState.damages.filter(d => d.id !== docId);
+          } else {
+            appState.requests = appState.requests.filter(r => r.id !== docId);
+          }
+          renderAll();
+        }
+        closeModal('deleteItemModal');
+        showToast(`"${title}" berhasil dihapus dari Firebase!`);
+      } catch (err) {
+        showToast('Gagal menghapus data: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+        pendingDeleteItem = null;
       }
     }
 
@@ -1809,7 +1870,8 @@
       openEditUserModal, confirmEditUser,
       openDeleteUserModal, confirmDeleteUser,
       openEditDamageModal, confirmEditDamage,
-      openEditRequestModal, confirmEditRequest
+      openEditRequestModal, confirmEditRequest,
+      openDeleteItemModal, confirmDeleteItem
     });
 
     window.onload = function () {
