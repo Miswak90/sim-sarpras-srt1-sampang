@@ -188,7 +188,7 @@
             <button onclick="scrollToSection('secDamages')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all">Laporan Kerusakan</button>
             <button onclick="scrollToSection('secRequests')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">Pengajuan Kebutuhan</button>
             <button onclick="scrollToSection('secAssets')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">Kondisi Aset Unit</button>
-            <button onclick="scrollToSection('secManageAssets')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-300 transition-all">Menu Aset (+ Foto)</button>
+            <button onclick="scrollToSection('secManageAssets')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-300 transition-all">Menu Aset</button>
             <button onclick="scrollToSection('secUsers')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">Kelola &amp; Daftar User</button>
             <button onclick="openExportModal()" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">Ekspor Rekap CSV</button>
           </nav>
@@ -239,16 +239,12 @@
         </div>
 
         <div id="secAssets" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
-          <h2 class="text-sm font-black text-navy">Kondisi Aset per Unit</h2>
-          <div id="desktopAssetChart" class="space-y-3"></div>
-        </div>
-
-        <!-- Menu Aset (Tambah Aset + Foto) -->
+        <!-- Menu Aset -->
         <div id="secManageAssets" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-black text-navy">Menu Aset Sekolah (+ Foto)</h2>
-              <p class="text-xs text-slate-500">Tambahkan inventaris aset beserta fotonya. Angka Total Aset &amp; Kondisi Aset per Unit otomatis tersinkron real-time.</p>
+              <h2 class="text-sm font-black text-navy">Menu Aset Sekolah</h2>
+              <p class="text-xs text-slate-500">Tambahkan inventaris aset beserta ruang/kelas dan fotonya. Angka Total Aset &amp; Kondisi Aset per Unit otomatis tersinkron real-time.</p>
             </div>
             <span id="badgeAssetsCount" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold self-start sm:self-auto">0 Aset</span>
           </div>
@@ -276,6 +272,10 @@
                     <option value="Rusak Berat">Rusak Berat</option>
                   </select>
                 </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
+                <input id="assetRoom" type="text" required placeholder="Contoh: Kelas 7A / Lab IPA / Kamar 02" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
@@ -653,6 +653,18 @@
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
             <select id="editReqUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+  <!-- MODAL: EDIT ASET -->
+  <div id="editAssetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-navy">Edit Data Aset</h3>
+        <button onclick="closeModal('editAssetModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+      </div>
+      <form onsubmit="confirmEditAsset(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+            <select id="editAssetUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
               <option value="SRD">SRD</option>
               <option value="SRMP">SRMP</option>
               <option value="SRMA">SRMA</option>
@@ -663,43 +675,31 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Prioritas</label>
-            <select id="editReqPriority" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
-              <option value="Normal">Normal</option>
-              <option value="Mendesak">Mendesak</option>
-              <option value="Sangat Mendesak">Sangat Mendesak</option>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Kondisi</label>
+            <select id="editAssetCondition" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              <option value="Baik">Baik</option>
+              <option value="Rusak Ringan">Rusak Ringan</option>
+              <option value="Rusak Berat">Rusak Berat</option>
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Barang</label>
-            <input id="editReqTitle" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
+          <input id="editAssetRoom" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Aset</label>
+            <input id="editAssetName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
-            <input id="editReqQty" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+            <input id="editAssetQty" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
           </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
-          <select id="editReqStatus" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
-            <option value="Menunggu ACC">Menunggu ACC</option>
-            <option value="Disetujui">Disetujui</option>
-            <option value="Ditunda">Ditunda</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
-          <textarea id="editReqReason" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Admin (Opsional)</label>
-          <input id="editReqNote" type="text" placeholder="Catatan Waka Sarpras..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-        </div>
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeModal('editRequestModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-          <button id="btnConfirmEditReq" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
+          <button type="button" onclick="closeModal('editAssetModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+          <button id="btnConfirmEditAsset" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
         </div>
       </form>
     </div>
@@ -1061,6 +1061,7 @@
                   <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${condCls}">${item.condition || 'Baik'}</span>
                 </div>
                 <h4 class="text-sm font-black text-navy leading-snug">${item.name || 'Aset Sekolah'}</h4>
+                ${item.room ? `<p class="text-[11px] text-slate-500 mt-0.5">Ruang/Kelas: <span class="font-semibold text-navy">${item.room}</span></p>` : ''}
               </div>
               <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
                 <span class="font-bold text-navy">${item.unit || '-'}</span>
@@ -1268,153 +1269,11 @@
                 <span class="text-[10px] font-bold text-slate-500">${a.qty || 1} unit</span>
               </div>
               <p class="text-xs font-black text-navy leading-snug">${a.name || 'Aset'}</p>
-              <p class="text-[10px] text-slate-500">${a.unit || '-'}</p>
+              <p class="text-[10px] text-slate-500">${a.unit || '-'}${a.room ? ` · ${a.room}` : ''}</p>
             </div>
-            <button type="button" onclick="deleteAssetItem('${a.id}')" class="w-full py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus Aset</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function handleAssetPhotoSelect(event) {
-      const file = event.target.files?.[0];
-      const preview = document.getElementById('assetPhotoPreview');
-      if (!file) {
-        pendingAssetPhoto = '';
-        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement('canvas');
-          const maxW = 640;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingAssetPhoto = canvas.toDataURL('image/jpeg', 0.72);
-          if (preview) {
-            preview.src = pendingAssetPhoto;
-            preview.classList.remove('hidden');
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function submitNewAsset(e) {
-      e.preventDefault();
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat menambahkan aset.', 'info');
-        return;
-      }
-      const unit = document.getElementById('assetUnit').value;
-      const condition = document.getElementById('assetCondition').value;
-      const name = document.getElementById('assetName').value.trim();
-      const qty = parseInt(document.getElementById('assetQty').value, 10) || 1;
-      const btn = document.getElementById('btnSubmitAsset');
-      if (btn) btn.disabled = true;
-
-      let photoUrl = '';
-      try {
-        if (pendingAssetPhoto) {
-          showToast('Mengunggah foto aset ke Google Drive...', 'info');
-          photoUrl = await uploadPhotoToGoogleDrive(pendingAssetPhoto, `aset_${unit}_${name}.jpg`);
-        }
-        const newDoc = {
-          unit, condition, name, qty, photoUrl,
-          createdAt: serverTimestamp(),
-          createdBy: currentUser.email || ''
-        };
-        if (db) {
-          await addDoc(collection(db, 'aset'), newDoc);
-        } else {
-          appState.assets.unshift({ id: 'AST-' + Date.now(), ...newDoc });
-          renderAll();
-        }
-        e.target.reset();
-        pendingAssetPhoto = '';
-        const preview = document.getElementById('assetPhotoPreview');
-        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
-        showToast(`Aset "${name}" berhasil disimpan!`);
-      } catch (err) {
-        showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    async function deleteAssetItem(id) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat menghapus aset.', 'info');
-        return;
-      }
-      try {
-        if (db && !String(id).startsWith('AST-')) {
-          await deleteDoc(doc(db, 'aset', id));
-        } else {
-          appState.assets = appState.assets.filter(a => a.id !== id);
-          renderAll();
-        }
-        showToast('Aset berhasil dihapus.');
-      } catch (err) {
-        showToast('Gagal menghapus aset: ' + (err.message || err), 'info');
-      }
-    }
-
-    async function registerSingleUser(name, email, password) {
-      if (!firebaseApp) throw new Error('Firebase belum terinisialisasi.');
-      if (!secondaryAuth) {
-        const secondaryApp = initializeApp(firebaseConfig, 'SecondaryAuthApp');
-        secondaryAuth = getAuth(secondaryApp);
-      }
-      const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
-      await updateProfile(cred.user, { displayName: name });
-      if (db) {
-        await addDoc(collection(db, 'users'), {
-          uid: cred.user.uid,
-          name,
-          email,
-          unit: '-',
-          role: 'user',
-          createdAt: serverTimestamp(),
-          createdBy: currentUser?.email || ''
-        });
-      }
-      await signOut(secondaryAuth);
-    }
-
-    function renderUsersList() {
-      const listEl = document.getElementById('adminUsersList');
-      const badgeEl = document.getElementById('badgeUsersCount');
-      if (!listEl || !badgeEl) return;
-      badgeEl.textContent = `${appState.users.length} User`;
-      if (appState.users.length === 0) {
-        listEl.innerHTML = `<div class="p-6 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada user terdaftar. Gunakan form di samping untuk mendaftarkan guru/wali asrama.</div>`;
-        return;
-      }
-      listEl.innerHTML = appState.users.map(u => {
-        const safeName = String(u.name || '-').replace(/'/g, "\\'");
-        const safeEmail = String(u.email || '').replace(/'/g, "\\'");
-        const roleBadge = (u.role || 'user').toLowerCase() === 'admin'
-          ? 'bg-amber-100 text-amber-800'
-          : 'bg-sky-100 text-sky-800';
-        return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <p class="text-xs font-black text-navy truncate">${u.name || '-'}</p>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${roleBadge}">${u.role || 'user'}</span>
-              </div>
-              <p class="text-[11px] text-slate-500 truncate">${u.email || ''} · Unit: ${u.unit || '-'}</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
-              <button type="button" onclick="openDeleteUserModal('${u.id}', '${safeName}', '${safeEmail}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openEditAssetModal('${a.id}')" class="flex-1 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
+              <button type="button" onclick="deleteAssetItem('${a.id}')" class="flex-1 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
             </div>
           </div>
         `;
@@ -1753,24 +1612,24 @@
       if (!file) {
         pendingDamagePhoto = '';
         if (preview) { preview.src = ''; preview.classList.add('hidden'); }
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement('canvas');
-          const maxW = 640;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingDamagePhoto = canvas.toDataURL('image/jpeg', 0.72);
-          if (preview) {
-            preview.src = pendingDamagePhoto;
-            preview.classList.remove('hidden');
-          }
+      const unit = document.getElementById('assetUnit').value;
+      const condition = document.getElementById('assetCondition').value;
+      const room = document.getElementById('assetRoom').value.trim();
+      const name = document.getElementById('assetName').value.trim();
+      const qty = parseInt(document.getElementById('assetQty').value, 10) || 1;
+      const btn = document.getElementById('btnSubmitAsset');
+      if (btn) btn.disabled = true;
+
+      let photoUrl = '';
+      try {
+        if (pendingAssetPhoto) {
+          showToast('Mengunggah foto aset ke Google Drive...', 'info');
+          photoUrl = await uploadPhotoToGoogleDrive(pendingAssetPhoto, `aset_${unit}_${name}.jpg`);
+        }
+        const newDoc = {
+          unit, room, condition, name, qty, photoUrl,
+          createdAt: serverTimestamp(),
+          createdBy: currentUser.email || ''
         };
         img.src = e.target.result;
       };
@@ -1796,70 +1655,70 @@
         appState.requests.forEach(r => rows.push([r.id, r.unit, r.title, r.qty, r.priority, r.reporter, r.time, r.status, r.reason, r.adminNote]));
       } else {
         filename = 'rekap_lengkap_sim_sarpras_srt1_sampang.csv';
-        rows.push(['Jenis', 'ID', 'Unit', 'Judul', 'Jumlah/Prioritas', 'Pelapor', 'Waktu', 'Status', 'Keterangan', 'Catatan Admin']);
-        appState.damages.forEach(d => rows.push(['Laporan Kerusakan', d.id, d.unit, d.title, '-', d.reporter, d.time, d.status, d.desc, d.adminNote]));
-        appState.requests.forEach(r => rows.push(['Pengajuan Kebutuhan', r.id, r.unit, r.title, `${r.qty} / ${r.priority}`, r.reporter, r.time, r.status, r.reason, r.adminNote]));
+    async function deleteAssetItem(id) {
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat menghapus aset.', 'info');
+        return;
       }
-
-      const csvContent = '\uFEFF' + rows.map(r => r.map(escapeCSV).join(',')).join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      closeModal('exportModal');
-      showToast(`File "${filename}" berhasil diunduh!`);
-    }
-
-    function openAuthModal() {
-      document.getElementById('authErrorMsg').classList.add('hidden');
-      document.getElementById('authModal').classList.remove('hidden');
-    }
-
-    function setAuthTab(mode) {
-      authTabMode = mode;
-      const isReg = mode === 'register';
-      document.getElementById('authModalTitle').textContent = isReg ? 'Daftar Akun Baru' : 'Masuk ke SIM Sarpras';
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Daftar & Masuk' : 'Masuk dengan Email / Nama';
-      document.getElementById('authNameWrapper').classList.toggle('hidden', !isReg);
-      document.getElementById('tabAuthLogin').className = !isReg
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
-      document.getElementById('tabAuthRegister').className = isReg
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
-      document.getElementById('authErrorMsg').classList.add('hidden');
-    }
-
-    async function handleEmailAuth(e) {
-      e.preventDefault();
-      if (!auth) return showToast('Firebase Auth belum terkonfigurasi.', 'info');
-      let rawInput = document.getElementById('authEmail').value.trim();
-      const email = rawInput.includes('@')
-        ? rawInput
-        : `${rawInput.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '')}@srt1sampang.co.id`;
-      const password = document.getElementById('authPassword').value;
-      const fullName = document.getElementById('authFullName').value.trim();
-      const errEl = document.getElementById('authErrorMsg');
-      errEl.classList.add('hidden');
-
       try {
-        if (authTabMode === 'register') {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          if (fullName) await updateProfile(cred.user, { displayName: fullName });
-          showToast('Akun berhasil dibuat & login otomatis!');
+        if (db && !String(id).startsWith('AST-')) {
+          await deleteDoc(doc(db, 'aset', id));
         } else {
-          await signInWithEmailAndPassword(auth, email, password);
-          showToast('Berhasil masuk ke SIM Sarpras!');
+          appState.assets = appState.assets.filter(a => a.id !== id);
+          renderAll();
         }
-        closeModal('authModal');
+        showToast('Aset berhasil dihapus.');
       } catch (err) {
-        errEl.textContent = err.message || 'Gagal melakukan autentikasi.';
-        errEl.classList.remove('hidden');
+        showToast('Gagal menghapus aset: ' + (err.message || err), 'info');
+      }
+    }
+
+    let pendingEditAssetId = null;
+    function openEditAssetModal(id) {
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat mengedit aset.', 'info');
+        return;
+      }
+      const item = appState.assets.find(a => a.id === id);
+      if (!item) return;
+      pendingEditAssetId = id;
+      document.getElementById('editAssetUnit').value = item.unit || 'SRD';
+      document.getElementById('editAssetCondition').value = item.condition || 'Baik';
+      document.getElementById('editAssetRoom').value = item.room || '';
+      document.getElementById('editAssetName').value = item.name || '';
+      document.getElementById('editAssetQty').value = item.qty || 1;
+      document.getElementById('editAssetModal').classList.remove('hidden');
+    }
+
+    async function confirmEditAsset(e) {
+      e.preventDefault();
+      if (!pendingEditAssetId || !isAdminUser()) return;
+      const unit = document.getElementById('editAssetUnit').value;
+      const condition = document.getElementById('editAssetCondition').value;
+      const room = document.getElementById('editAssetRoom').value.trim();
+      const name = document.getElementById('editAssetName').value.trim();
+      const qty = parseInt(document.getElementById('editAssetQty').value, 10) || 1;
+      const btn = document.getElementById('btnConfirmEditAsset');
+      if (btn) btn.disabled = true;
+      try {
+        if (db && !String(pendingEditAssetId).startsWith('AST-')) {
+          await updateDoc(doc(db, 'aset', pendingEditAssetId), {
+            unit, condition, room, name, qty,
+            updatedAt: serverTimestamp(),
+            updatedBy: currentUser.email || ''
+          });
+        } else {
+          const idx = appState.assets.findIndex(a => a.id === pendingEditAssetId);
+          if (idx > -1) appState.assets[idx] = { ...appState.assets[idx], unit, condition, room, name, qty };
+          renderAll();
+        }
+        closeModal('editAssetModal');
+        showToast(`Aset "${name}" berhasil diperbarui!`);
+      } catch (err) {
+        showToast('Gagal mengedit aset: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+        pendingEditAssetId = null;
       }
     }
 
@@ -2169,7 +2028,8 @@
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
-      handleAssetPhotoSelect, submitNewAsset, deleteAssetItem
+      handleAssetPhotoSelect, submitNewAsset, deleteAssetItem,
+      openEditAssetModal, confirmEditAsset
     });
 
     window.onload = function () {
