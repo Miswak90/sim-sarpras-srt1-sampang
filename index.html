@@ -917,171 +917,74 @@
       return Boolean(currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
     }
 
-    const appState = {
-      currentFilter: 'Semua Unit',
-      portalTab: 'all',
-      pendingApproval: { id: null, action: null },
-      users: [],
-      unitsMeta: [
-        { key: 'SRD', label: 'SRD', icon: '🏫', desc: 'SD Terintegrasi' },
-        { key: 'SRMP', label: 'SRMP', icon: '📚', desc: 'SMP Terintegrasi' },
-        { key: 'SRMA', label: 'SRMA', icon: '🎓', desc: 'SMA Terintegrasi' },
-        { key: 'Asrama Guru & Tendik', label: 'Asrama Guru & Tendik', icon: '🏠', desc: 'Hunian Pendidik' },
-        { key: 'Asrama Siswa Putra & Putri', label: 'Asrama Siswa Pa/Pi', icon: '🛏️', desc: 'Hunian Siswa' },
-        { key: 'Dapur & Ruang Makan Siswa', label: 'Dapur & Ruang Makan', icon: '🍽️', desc: 'Dapur & Konsumsi' },
-        { key: 'Area Bersama', label: 'Area Bersama', icon: '🌳', desc: 'Halaman & Sanitasi' }
-      ],
-      assetSummary: {
-        'SRD': { total: 0, baik: 0, ringan: 0, berat: 0 },
-        'SRMP': { total: 0, baik: 0, ringan: 0, berat: 0 },
-        'SRMA': { total: 0, baik: 0, ringan: 0, berat: 0 },
-        'Asrama Guru & Tendik': { total: 0, baik: 0, ringan: 0, berat: 0 },
-        'Asrama Siswa Putra & Putri': { total: 0, baik: 0, ringan: 0, berat: 0 },
-        'Dapur & Ruang Makan Siswa': { total: 0, baik: 0, ringan: 0, berat: 0 },
-        'Area Bersama': { total: 0, baik: 0, ringan: 0, berat: 0 }
-      },
-      damages: [],
-      requests: [],
-      assets: []
-    };
-
-    function showToast(msg, type = 'success') {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.className = `fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white border border-white/10 ${type === 'info' ? 'bg-slate-800' : 'bg-navy'}`;
-      box.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    function formatRelativeTime(ts) {
+      if (!ts) return 'Baru saja';
+      const ms = ts.toMillis ? ts.toMillis() : (typeof ts === 'number' ? ts : Date.parse(ts));
+      if (!ms || Number.isNaN(ms)) return 'Baru saja';
+      const diffSec = Math.floor((Date.now() - ms) / 1000);
+      if (diffSec < 60) return 'Baru saja';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} menit lalu`;
+      const diffHour = Math.floor(diffMin / 60);
+      if (diffHour < 24) return `${diffHour} jam lalu`;
+      const diffDay = Math.floor(diffHour / 24);
+      return `${diffDay} hari lalu`;
     }
 
-    function switchAppMode(mode) {
-      if (mode === 'desktop' && !isAdminUser()) {
-        showToast('Akses ditolak: Dashboard Waka hanya untuk Admin (' + ADMIN_EMAIL + ').', 'info');
-        if (!currentUser) openAuthModal();
-        mode = 'portal';
+    function renderHeaderAuth() {
+      const authArea = document.getElementById('headerAuthArea');
+      const roleNav = document.getElementById('headerRoleNav');
+      const adminBanner = document.getElementById('portalAdminBanner');
+      if (!authArea || !roleNav) return;
+
+      if (adminBanner) {
+        adminBanner.classList.toggle('hidden', !isAdminUser());
       }
-      document.getElementById('viewPortal').classList.toggle('hidden', mode !== 'portal');
-      document.getElementById('viewDesktop').classList.toggle('hidden', mode !== 'desktop');
-      document.getElementById('viewMobile').classList.toggle('hidden', mode !== 'mobile');
 
-      const adminBtn = document.getElementById('btnModeDesktop');
-      if (adminBtn) adminBtn.classList.toggle('hidden', !isAdminUser());
-
-      setHeaderActiveTab(mode);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function setHeaderActiveTab(activeTab) {
-      const activeCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm';
-      const idleCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white';
-      const idleUsersCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-sky-300 hover:text-white';
-
-      const portalBtn = document.getElementById('btnModePortal');
-      const adminBtn = document.getElementById('btnModeDesktop');
-      const usersBtn = document.getElementById('btnModeUsers');
-      const exportBtn = document.getElementById('btnModeExport');
-      const mobBtn = document.getElementById('btnModeMobile');
-
-      const idleExportCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-amber-300 hover:text-white';
-
-      if (portalBtn) portalBtn.className = activeTab === 'portal' ? activeCls : idleCls;
-      if (adminBtn) adminBtn.className = (isAdminUser() ? '' : 'hidden ') + (activeTab === 'desktop' ? activeCls : idleCls);
-      if (usersBtn) usersBtn.className = (isAdminUser() ? '' : 'hidden ') + (activeTab === 'users' ? activeCls : idleUsersCls);
-      if (exportBtn) exportBtn.className = (isAdminUser() ? '' : 'hidden ') + (activeTab === 'export' ? activeCls : idleExportCls);
-      if (mobBtn) mobBtn.className = activeTab === 'mobile' ? activeCls : idleCls;
-    }
-
-    let lastHeaderTabBeforeExport = 'desktop';
-    let lastSidebarBeforeExport = 'sideBtnDamages';
-
-    function setActiveSidebar(activeId) {
-      const items = [
-        { id: 'sideBtnDamages', idleText: 'text-slate-200' },
-        { id: 'sideBtnRequests', idleText: 'text-slate-200' },
-        { id: 'sideBtnAssets', idleText: 'text-slate-200' },
-        { id: 'sideBtnManageAssets', idleText: 'text-emerald-300' },
-        { id: 'sideBtnUsers', idleText: 'text-sky-300' },
-        { id: 'sideBtnExport', idleText: 'text-amber-300' }
-      ];
-      items.forEach(({ id, idleText }) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (id === activeId) {
-          el.className = 'w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl bg-white/15 text-white shadow-sm ring-1 ring-white/20 transition-all';
-        } else {
-          el.className = `w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 ${idleText} transition-all`;
-        }
-      });
-      if (activeId !== 'sideBtnExport') lastSidebarBeforeExport = activeId;
-    }
-
-    function openUsersMenu() {
-      switchAppMode('desktop');
-      setHeaderActiveTab('users');
-      setActiveSidebar('sideBtnUsers');
-      setTimeout(() => scrollToSection('secUsers'), 120);
-    }
-
-    function openExportModal() {
-      const portalVisible = !document.getElementById('viewPortal').classList.contains('hidden');
-      const desktopVisible = !document.getElementById('viewDesktop').classList.contains('hidden');
-      const usersBtn = document.getElementById('btnModeUsers');
-      const isUsersActive = usersBtn && usersBtn.className.includes('bg-gold');
-      lastHeaderTabBeforeExport = portalVisible ? 'portal' : (isUsersActive ? 'users' : (desktopVisible ? 'desktop' : 'mobile'));
-      setHeaderActiveTab('export');
-      setActiveSidebar('sideBtnExport');
-      document.getElementById('exportModal').classList.remove('hidden');
-    }
-
-    function exportDataToCSV(type) {
-      const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-      let rows = [];
-      let filename = 'rekap_sim_sarpras.csv';
-
-      if (type === 'damages') {
-        filename = 'rekap_laporan_kerusakan_srt1_sampang.csv';
-        rows.push(['ID', 'Unit', 'Judul Kerusakan', 'Pelapor', 'Waktu', 'Status', 'Deskripsi', 'Catatan Admin']);
-        appState.damages.forEach(d => rows.push([d.id, d.unit, d.title, d.reporter, d.time, d.status, d.desc, d.adminNote]));
-      } else if (type === 'requests') {
-        filename = 'rekap_pengajuan_kebutuhan_srt1_sampang.csv';
-        rows.push(['ID', 'Unit', 'Kebutuhan', 'Jumlah', 'Prioritas', 'Pelapor', 'Waktu', 'Status', 'Alasan', 'Catatan Admin']);
-        appState.requests.forEach(r => rows.push([r.id, r.unit, r.title, r.qty, r.priority, r.reporter, r.time, r.status, r.reason, r.adminNote]));
+      if (isAdminUser()) {
+        roleNav.innerHTML = `
+          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white">Portal</button>
+          <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm">Dashboard Waka</button>
+          <button id="btnModeUsers" onclick="openUsersMenu()" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-sky-300 hover:text-white">Kelola User</button>
+          <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-amber-300 hover:text-white">Ekspor CSV</button>
+        `;
+      } else if (currentUser) {
+        roleNav.innerHTML = `
+          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white">Portal</button>
+          <button id="btnModeMobile" onclick="switchAppMode('mobile')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm">Menu Guru/Wali</button>
+        `;
       } else {
-        filename = 'rekap_lengkap_sim_sarpras_srt1_sampang.csv';
-        rows.push(['Jenis', 'ID', 'Unit', 'Judul', 'Jumlah', 'Prioritas', 'Pelapor', 'Waktu', 'Status', 'Keterangan', 'Catatan Admin']);
-        appState.damages.forEach(d => rows.push(['Laporan Kerusakan', d.id, d.unit, d.title, '-', '-', d.reporter, d.time, d.status, d.desc, d.adminNote]));
-        appState.requests.forEach(r => rows.push(['Pengajuan Kebutuhan', r.id, r.unit, r.title, r.qty, r.priority, r.reporter, r.time, r.status, r.reason, r.adminNote]));
+        roleNav.innerHTML = `
+          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-amber-300 to-gold text-navy-dark shadow-md shadow-gold/20">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            Portal Utama
+          </button>
+        `;
       }
 
-      const csvContent = '\uFEFF' + rows.map(r => r.map(escapeCSV).join(',')).join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      closeModal('exportModal');
-      showToast('File CSV berhasil diunduh!');
-    }
-
-    async function deleteAssetItem(id) {
-      if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat menghapus aset.', 'info');
-        return;
-      }
-      try {
-        if (db && !String(id).startsWith('AST-')) {
-          await deleteDoc(doc(db, 'aset', id));
-        } else {
-          appState.assets = appState.assets.filter(a => a.id !== id);
-          renderAll();
-        }
-        showToast('Aset berhasil dihapus.');
-      } catch (err) {
-        showToast('Gagal menghapus aset: ' + (err.message || err), 'info');
+      if (currentUser) {
+        const displayName = currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User';
+        const roleLabel = isAdminUser() ? 'ADMIN WAKA' : 'USER';
+        const avatarHtml = currentUser.photoURL
+          ? `<img src="${currentUser.photoURL}" alt="${displayName}" class="w-7 h-7 rounded-full object-cover border border-gold/40" />`
+          : `<div class="w-7 h-7 rounded-full bg-gold text-navy-dark text-[10px] font-black flex items-center justify-center">${displayName.charAt(0).toUpperCase()}</div>`;
+        authArea.innerHTML = `
+          <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1">
+            ${avatarHtml}
+            <div class="hidden sm:block leading-tight max-w-[140px]">
+              <p class="text-[11px] font-bold text-white truncate">${displayName}</p>
+              <p class="text-[9px] text-gold font-bold truncate">${roleLabel} · ${currentUser.email || ''}</p>
+            </div>
+            <button onclick="handleSignOut()" class="ml-1 px-2.5 py-1 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-[10px] font-bold transition-all">Logout</button>
+          </div>
+        `;
+      } else {
+        authArea.innerHTML = `
+          <button onclick="openAuthModal()" class="w-full md:w-auto justify-center px-4 py-2 rounded-xl bg-white/10 hover:bg-gold hover:text-navy-dark border border-white/20 hover:border-gold text-white text-xs font-extrabold transition-all duration-200 flex items-center gap-2 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+            Masuk / Daftar
+          </button>
+        `;
       }
     }
 
@@ -1247,13 +1150,15 @@
         currentUser = user;
         renderHeaderAuth();
         if (isAdminUser()) {
-        roleNav.innerHTML = `
-          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-gold text-navy-dark transition-all">Portal</button>
-          <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white transition-all">Dashboard Waka</button>
-          <button id="btnModeUsers" onclick="openUsersMenu()" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-300 hover:text-white transition-all">Kelola User</button>
-          <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:text-white transition-all">Ekspor CSV</button>
-        `;
-      } else if (currentUser) {
+          switchAppMode('desktop');
+        } else if (currentUser) {
+          switchAppMode('mobile');
+        } else {
+          switchAppMode('portal');
+        }
+      });
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
       if (id === 'exportModal') {
@@ -1315,8 +1220,6 @@
         showToast(`Pengajuan "${item.title}" ${action.toLowerCase()} & tersinkron ke Portal & HP.`);
       }
     }
-
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     async function submitMobileDamage(e) {
       e.preventDefault();
