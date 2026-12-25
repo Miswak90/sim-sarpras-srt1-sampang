@@ -1207,12 +1207,25 @@
       try {
         if (db && !String(unit.id).startsWith('default-') && !String(unit.id).startsWith('local-')) {
           await updateDoc(doc(db, 'units', unit.id), { rooms: updatedRooms, updatedAt: serverTimestamp() });
+        } else if (db) {
+          // Unit bawaan (default-*) belum ada di Firestore: buat dokumen baru agar permanen!
+          const ref = await addDoc(collection(db, 'units'), {
+            name: unit.name,
+            rooms: updatedRooms,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          unit.id = ref.id;
+          unit.rooms = updatedRooms;
+          appState.selectedManageUnitId = ref.id;
+          renderUnitsManager();
+          syncUnitDropdowns();
         } else {
           unit.rooms = updatedRooms;
           renderUnitsManager();
         }
         input.value = '';
-        showToast(`Ruang "${roomName}" ditambahkan ke ${unit.name}.`);
+        showToast(`Ruang "${roomName}" disimpan permanen ke ${unit.name}.`);
       } catch (err) {
         showToast('Gagal menambah ruang: ' + err.message, 'info');
       }
