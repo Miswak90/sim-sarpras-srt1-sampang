@@ -1221,12 +1221,17 @@
         const text = String(e.target.result || '');
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         let success = 0, failed = 0;
+        const errors = [];
 
         for (let i = 0; i < lines.length; i++) {
           const cols = lines[i].split(/[;,]/).map(c => c.replace(/^"|"$/g, '').trim());
           if (i === 0 && cols[0].toLowerCase() === 'nama') continue;
           const [name, password] = cols;
-          if (!name || !password || password.length < 6) { failed++; continue; }
+          if (!name || !password || password.length < 6) {
+            failed++;
+            errors.push(`${name || 'Baris ' + (i + 1)}: password < 6 karakter`);
+            continue;
+          }
           const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || `user${i}`;
           const email = `${slug}@srt1sampang.co.id`;
           try {
@@ -1234,9 +1239,10 @@
             success++;
           } catch (err) {
             failed++;
+            errors.push(`${name}: ${err.code || err.message}`);
           }
         }
-        statusEl.textContent = `Selesai: ${success} berhasil didaftarkan, ${failed} dilewati/gagal.`;
+        statusEl.textContent = `Selesai: ${success} berhasil, ${failed} gagal.` + (errors.length ? ` Detail: ${errors.join(' | ')}` : '');
         showToast(`Unggah massal selesai (${success} berhasil).`);
         event.target.value = '';
       };
