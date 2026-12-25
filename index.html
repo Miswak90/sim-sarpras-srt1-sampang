@@ -486,6 +486,22 @@
     </div>
   </div>
 
+  <!-- MODAL: KONFIRMASI HAPUS USER -->
+  <div id="deleteUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-rose-700">Hapus Akun User?</h3>
+        <button onclick="closeModal('deleteUserModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+      </div>
+      <p id="deleteUserSummary" class="text-xs text-slate-600 bg-rose-50 border border-rose-200 rounded-xl p-3 leading-relaxed"></p>
+      <p class="text-[11px] text-slate-500">Data user akan langsung dihapus dari <strong>Firestore Database</strong> dan daftar user terdaftar.</p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('deleteUserModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+        <button id="btnConfirmDeleteUser" type="button" onclick="confirmDeleteUser()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Ya, Hapus User</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-navy border border-white/10"></div>
 
@@ -497,7 +513,7 @@
       signInWithPopup, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, updateDoc, doc,
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
       onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -916,40 +932,48 @@
       }
       listEl.innerHTML = appState.users.map(u => `
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-black text-navy">${u.name || 'User'} <span class="text-[10px] font-bold text-slate-500">(${u.unit || '-'})</span></p>
-            <p class="text-[11px] text-slate-600">${u.email}</p>
+          <div class="min-w-0">
+            <p class="text-xs font-black text-navy truncate">${u.name || 'User'} <span class="text-[10px] font-bold text-slate-500">(${u.unit || '-'})</span></p>
+            <p class="text-[11px] text-slate-600 truncate">${u.email}</p>
           </div>
-          <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-700 text-[10px] font-bold">USER</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-700 text-[10px] font-bold">USER</span>
+            <button type="button" onclick="openDeleteUserModal('${u.id}', '${String(u.name || 'User').replace(/'/g, "\\'")}', '${String(u.email || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
+          </div>
         </div>
       `).join('');
     }
 
-    async function adminRegisterUser(e) {
-      e.preventDefault();
+    let pendingDeleteUser = null;
+    function openDeleteUserModal(docId, name, email) {
       if (!isAdminUser()) {
-        showToast('Hanya Admin yang dapat mendaftarkan user baru.', 'info');
+        showToast('Hanya Admin yang dapat menghapus user.', 'info');
         return;
       }
-      const name = document.getElementById('adminUserName').value.trim();
-      const password = document.getElementById('adminUserPass').value;
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'user';
-      const email = `${slug}@srt1sampang.co.id`;
-      const msgEl = document.getElementById('adminUserMsg');
-      msgEl.classList.add('hidden');
+      pendingDeleteUser = { docId, name, email };
+      document.getElementById('deleteUserSummary').innerHTML = `Anda yakin ingin menghapus user <strong>${name}</strong> (${email}) dari sistem dan Firebase Firestore?`;
+      document.getElementById('deleteUserModal').classList.remove('hidden');
+    }
 
+    async function confirmDeleteUser() {
+      if (!pendingDeleteUser || !isAdminUser()) return;
+      const { docId, name } = pendingDeleteUser;
+      const btn = document.getElementById('btnConfirmDeleteUser');
+      if (btn) btn.disabled = true;
       try {
-        await registerSingleUser(name, email, password);
-        msgEl.textContent = `Berhasil mendaftarkan ${name} (Login: ${email}).`;
-        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200';
-        msgEl.classList.remove('hidden');
-        window._lastCreatedUser = { name, email, password, unit: '-' };
-        e.target.reset();
-        showToast(`User ${name} berhasil didaftarkan!`);
+        if (db) {
+          await deleteDoc(doc(db, 'users', docId));
+        } else {
+          appState.users = appState.users.filter(u => u.id !== docId);
+          renderUsersList();
+        }
+        closeModal('deleteUserModal');
+        showToast(`User "${name}" berhasil dihapus dari Firebase Firestore!`);
       } catch (err) {
-        msgEl.textContent = 'Gagal mendaftarkan user: ' + (err.message || err);
-        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
-        msgEl.classList.remove('hidden');
+        showToast('Gagal menghapus user: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+        pendingDeleteUser = null;
       }
     }
 
@@ -1432,7 +1456,8 @@
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
-      adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate
+      adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
+      openDeleteUserModal, confirmDeleteUser
     });
 
     window.onload = function () {
