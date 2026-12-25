@@ -266,16 +266,125 @@
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Daftarkan User</button>
                 <p id="adminUserMsg" class="hidden text-[11px] font-semibold p-2.5 rounded-xl"></p>
               </form>
+
+              <!-- Unggah Template Excel / CSV Massal -->
+              <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-black text-emerald-900 uppercase tracking-wider">Unggah Template Excel</h3>
+                  <button type="button" onclick="downloadUserTemplate()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100 transition-all">Unduh Template</button>
+                </div>
+                <p class="text-[11px] text-emerald-800/80">Unggah file <strong>.csv</strong> dengan kolom <strong>Nama, Password</strong> untuk mendaftarkan banyak user sekaligus.</p>
+                <input id="bulkUserFile" type="file" accept=".csv" onchange="handleBulkUserUpload(event)" class="block w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
+                <p id="bulkUserStatus" class="hidden text-[11px] font-semibold text-emerald-900 bg-white border border-emerald-200 rounded-xl p-2"></p>
+              </div>
+            </div>
+
+            <!-- Daftar User Terdaftar & Salin Template WA -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar User Terdaftar</h3>
+                <button type="button" onclick="copyInviteTemplate()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-all">Salin Template WA</button>
+              </div>
+              <div id="adminUsersList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- VIEW 3: TAMPILAN HP GURU / WALI ASRAMA -->
+  <section id="viewMobile" class="hidden fade-in min-h-screen bg-slate-200 py-6 px-4 flex items-start justify-center">
+    <div class="phone-frame relative w-full max-w-[390px] min-h-[680px] bg-white rounded-[2.5rem] overflow-hidden flex flex-col">
+      <!-- Status Bar HP -->
+      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold text-gold uppercase tracking-wider">Portal Guru / Wali</p>
+          <h2 class="text-sm font-black">SIM Sarpras SRT 1</h2>
+        </div>
+        <button onclick="switchAppMode('portal')" class="px-2.5 py-1 rounded-lg bg-white/15 text-[10px] font-bold hover:bg-white/25">Portal</button>
+      </div>
+
+      <!-- Konten HP -->
+      <div class="flex-1 p-4 pb-20 space-y-4 overflow-y-auto">
+        <div id="mobTabHome" class="space-y-4">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="switchMobileTab('damage')" class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-left space-y-1">
+              <span class="text-lg">⚠️</span>
+              <p class="text-xs font-black text-rose-800">Lapor Kerusakan</p>
+              <p class="text-[10px] text-rose-600">Kirim keluhan + foto</p>
+            </button>
+            <button onclick="switchMobileTab('request')" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-left space-y-1">
+              <span class="text-lg">📝</span>
+              <p class="text-xs font-black text-amber-800">Ajukan Kebutuhan</p>
+              <p class="text-[10px] text-amber-700">Usulan barang/sarpras</p>
+            </button>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-xs font-black text-navy uppercase tracking-wider">Aktivitas Terbaru</h3>
+            <div id="mobileRecentList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <form id="mobTabDamage" onsubmit="submitMobileDamage(event)" class="hidden space-y-3">
+          <h3 class="text-sm font-black text-navy">Lapor Kerusakan Fasilitas</h3>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+            <select id="mobDmgUnit" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+              <option>SRD</option><option>SRMP</option><option>SRMA</option>
+              <option>Asrama Guru & Tendik</option><option>Asrama Siswa Putra & Putri</option>
+              <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
+            <input id="mobDmgTitle" type="text" required placeholder="Contoh: Keran kamar mandi bocor" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi</label>
+            <textarea id="mobDmgDesc" rows="3" required placeholder="Jelaskan lokasi dan kondisi kerusakan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Lampiran Foto (Opsional)</label>
+            <input type="file" accept="image/*" onchange="handleDamagePhotoSelect(event)" class="block w-full text-[11px] text-slate-500" />
+            <img id="mobDmgPhotoPreview" alt="Preview" class="hidden w-full max-h-36 object-cover rounded-xl mt-2 border border-slate-200" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Kirim Laporan Kerusakan</button>
+        </form>
+
+        <form id="mobTabRequest" onsubmit="submitMobileRequest(event)" class="hidden space-y-3">
+          <h3 class="text-sm font-black text-navy">Ajukan Kebutuhan Sarpras</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+              <select id="mobReqUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                <option>SRD</option><option>SRMP</option><option>SRMA</option>
+                <option>Asrama Guru & Tendik</option><option>Asrama Siswa Putra & Putri</option>
+                <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
+              </select>
             </div>
             <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Email atau Nama</label>
-          <input id="authEmail" type="text" required placeholder="nama@email.com atau Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
-          <input id="authPassword" type="password" required placeholder="Minimal 6 karakter" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-        </div>
-        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Masuk</button>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Prioritas</label>
+              <select id="mobReqPriority" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                <option>Normal</option><option>Mendesak</option><option>Sangat Mendesak</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Barang / Kebutuhan</label>
+            <input id="mobReqTitle" type="text" required placeholder="Contoh: Lampu LED 18W" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
+            <input id="mobReqQty" type="text" required placeholder="Contoh: 10 buah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
+            <textarea id="mobReqDesc" rows="3" required placeholder="Jelaskan urgensi pengajuan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-dark text-xs font-extrabold">Kirim Pengajuan</button>
+        </form>
+
         <div id="mobTabHistory" class="hidden space-y-2.5">
           <h3 class="text-sm font-black text-navy">Riwayat &amp; Catatan Admin</h3>
           <div id="mobileHistoryList" class="space-y-2.5"></div>
@@ -310,14 +419,14 @@
           <input id="authFullName" type="text" placeholder="Nama lengkap Anda" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Email</label>
-          <input id="authEmail" type="email" required placeholder="nama@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Email atau Nama</label>
+          <input id="authEmail" type="text" required placeholder="nama@email.com atau Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
           <input id="authPassword" type="password" required placeholder="Minimal 6 karakter" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
         </div>
-        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Masuk dengan Email</button>
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Masuk dengan Email / Nama</button>
       </form>
       <div class="relative text-center my-2">
         <span class="bg-white px-2 text-[10px] text-slate-400 font-bold uppercase">atau</span>
