@@ -175,11 +175,17 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-              <select id="mobDmgUnit" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
+              <select id="mobDmgUnit" onchange="syncRoomSuggestions('mobDmgUnit', 'mobDmgRoomList')" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
                 <option>SRD</option><option>SRMP</option><option>SRMA</option>
                 <option>Asrama Guru & Tendik</option><option>Asrama Siswa Putra & Putri</option>
                 <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
               </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
+              <input id="mobDmgRoom" list="mobDmgRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              <datalist id="mobDmgRoomList"></datalist>
+              <div id="mobDmgRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
@@ -680,6 +686,10 @@
           <input id="editDmgTitle" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
         </div>
         <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
+          <input id="editDmgRoom" type="text" placeholder="Contoh: Kelas 7A / Lab IPA" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        </div>
+        <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi</label>
           <textarea id="editDmgDesc" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
         </div>
@@ -1091,8 +1101,11 @@
         if (id === 'editUserUnit') opts += `<option value="-">-</option>`;
         opts += UNITS_LIST.map(name => `<option value="${name}">${name}</option>`).join('');
         el.innerHTML = opts;
-        if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+        if (prev && Array.from(el.options).some(o => o.value === prev)) {
+          el.value = prev;
+        }
       });
+      syncRoomSuggestions('mobDmgUnit', 'mobDmgRoomList');
       syncRoomSuggestions('mobReqUnit', 'mobReqRoomList');
       syncRoomSuggestions('assetUnit', 'assetRoomList');
     }
@@ -1106,6 +1119,7 @@
       listEl.innerHTML = rooms.map(r => `<option value="${r}"></option>`).join('');
 
       const chipMap = {
+        mobDmgRoomList: { inputId: 'mobDmgRoom', chipId: 'mobDmgRoomChips' },
         mobReqRoomList: { inputId: 'mobReqRoom', chipId: 'mobReqRoomChips' },
         assetRoomList: { inputId: 'assetRoom', chipId: 'assetRoomChips' }
       };
@@ -1591,6 +1605,7 @@
       pendingEditDamageId = id;
       document.getElementById('editDmgUnit').value = item.unit || 'SRD';
       document.getElementById('editDmgStatus').value = item.status || 'Menunggu Cek';
+      document.getElementById('editDmgRoom').value = item.room || '';
       document.getElementById('editDmgTitle').value = item.title || '';
       document.getElementById('editDmgDesc').value = item.desc || '';
       document.getElementById('editDmgNote').value = item.adminNote || '';
@@ -1853,7 +1868,7 @@
         items.push(...appState.assets.map(a => ({ type: 'Aset', unit: a.unit, title: a.name, meta: `${a.room || '-'} · ${a.qty} unit`, badge: a.condition, photoUrl: a.photoUrl || '' })));
       }
       if (appState.portalTab === 'all' || appState.portalTab === 'damage') {
-        items.push(...appState.damages.map(d => ({ type: 'Kerusakan', unit: d.unit, title: d.title, meta: d.time, badge: d.status, photoUrl: d.photoUrl || '' })));
+        items.push(...appState.damages.map(d => ({ type: 'Kerusakan', unit: d.unit, title: d.title, meta: `${d.room ? d.room + ' · ' : ''}${d.time}`, badge: d.status, photoUrl: d.photoUrl || '' })));
       }
       if (appState.portalTab === 'all' || appState.portalTab === 'request') {
         items.push(...appState.requests.map(r => ({ type: 'Pengajuan', unit: r.unit, title: r.title, meta: `${r.room ? r.room + ' · ' : ''}${r.qty} · ${r.time}`, badge: r.status, photoUrl: '' })));
@@ -1896,7 +1911,7 @@
         dmgList.innerHTML = damages.length ? damages.map(d => `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
             <div class="flex justify-between gap-2"><span class="font-bold text-navy">${d.title}</span><span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${d.status}</span></div>
-            <p class="text-[11px] text-slate-500">${d.unit} · ${d.time}</p>
+            <p class="text-[11px] text-slate-500">${d.unit}${d.room ? ' · ' + d.room : ''} · ${d.time}</p>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="openDetailModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold">Detail</button>
               <button onclick="openEditDamageModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
@@ -2013,6 +2028,7 @@
       try {
         await updateDoc(doc(db, 'laporan_kerusakan', pendingEditDamageId), {
           unit,
+          room: document.getElementById('editDmgRoom').value.trim(),
           status: document.getElementById('editDmgStatus').value,
           title,
           desc: document.getElementById('editDmgDesc').value.trim(),
@@ -2114,6 +2130,7 @@
             return {
               id: d.id,
               unit: data.unit || 'SRMP',
+              room: data.room || '',
               title: data.title || 'Laporan Kerusakan',
               desc: data.desc || '',
               photoUrl: data.photoUrl || '',
@@ -2201,7 +2218,7 @@
         ? `<img src="${item.photoUrl}" alt="Foto ${item.title}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200 mt-2" />`
         : `<p class="text-[11px] italic text-slate-400 mt-1">Tidak ada lampiran foto.</p>`;
       document.getElementById('detailModalBody').innerHTML = `
-        <p class="text-xs font-bold text-navy">${item.id} · ${item.unit} · ${item.time}</p>
+        <p class="text-xs font-bold text-navy">${item.id} · ${item.unit}${item.room ? ' · ' + item.room : ''} · ${item.time}</p>
         <h4 class="text-base font-black text-navy">${item.title}</h4>
         <p class="text-xs text-slate-600">${item.desc}</p>
         <p class="text-xs text-slate-500"><strong>Pelapor:</strong> ${item.reporter}</p>
@@ -2251,6 +2268,7 @@
     async function submitMobileDamage(e) {
       e.preventDefault();
       const unit = document.getElementById('mobDmgUnit').value;
+      const room = document.getElementById('mobDmgRoom').value.trim();
       const title = document.getElementById('mobDmgTitle').value.trim();
       const desc = document.getElementById('mobDmgDesc').value.trim();
       const reporterName = currentUser ? (currentUser.displayName || currentUser.email) : 'Ibu/Bpk. Guru (via HP)';
@@ -2266,7 +2284,7 @@
       }
 
       const newDoc = {
-        unit, title, desc, photoUrl,
+        unit, room, title, desc, photoUrl,
         reporterName, reporterEmail: currentUser?.email || '',
         reporterUid: currentUser?.uid || 'anonymous',
         status: 'Menunggu Cek', adminNote: '', createdAt: serverTimestamp()
@@ -2293,7 +2311,7 @@
 
       appState.damages.unshift({
         id: 'DMG-' + (105 + appState.damages.length),
-        unit, title, reporter: reporterName, time: 'Baru saja', status: 'Menunggu Cek', desc, photoUrl, adminNote: ''
+        unit, room, title, reporter: reporterName, time: 'Baru saja', status: 'Menunggu Cek', desc, photoUrl, adminNote: ''
       });
       e.target.reset();
       resetPhoto();
