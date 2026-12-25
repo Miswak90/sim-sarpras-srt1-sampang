@@ -219,6 +219,10 @@
               </div>
             </div>
             <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
+              <input id="mobReqRoom" type="text" required placeholder="Contoh: Kelas 7A / Lab IPA / Kamar 02" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+            </div>
+            <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Barang / Kebutuhan</label>
               <input id="mobReqTitle" type="text" required placeholder="Contoh: Lampu LED 18W" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
             </div>
@@ -694,6 +698,10 @@
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
             <input id="editReqQty" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
           </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
+          <input id="editReqRoom" type="text" placeholder="Contoh: Kelas 7A / Lab IPA" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
@@ -1289,6 +1297,7 @@
       pendingEditRequestId = id;
       document.getElementById('editReqUnit').value = item.unit || 'SRD';
       document.getElementById('editReqPriority').value = item.priority || 'Normal';
+      document.getElementById('editReqRoom').value = item.room || '';
       document.getElementById('editReqTitle').value = item.title || '';
       document.getElementById('editReqQty').value = item.qty || '';
       document.getElementById('editReqStatus').value = item.status || 'Menunggu ACC';
@@ -1304,6 +1313,7 @@
         await updateDoc(doc(db, 'pengajuan_kebutuhan', pendingEditRequestId), {
           unit: document.getElementById('editReqUnit').value,
           priority: document.getElementById('editReqPriority').value,
+          room: document.getElementById('editReqRoom').value.trim(),
           title: document.getElementById('editReqTitle').value.trim(),
           qty: document.getElementById('editReqQty').value.trim(),
           status: document.getElementById('editReqStatus').value,
@@ -1540,7 +1550,7 @@
         items.push(...appState.damages.map(d => ({ type: 'Kerusakan', unit: d.unit, title: d.title, meta: d.time, badge: d.status, photoUrl: d.photoUrl || '' })));
       }
       if (appState.portalTab === 'all' || appState.portalTab === 'request') {
-        items.push(...appState.requests.map(r => ({ type: 'Pengajuan', unit: r.unit, title: r.title, meta: `${r.qty} · ${r.time}`, badge: r.status, photoUrl: '' })));
+        items.push(...appState.requests.map(r => ({ type: 'Pengajuan', unit: r.unit, title: r.title, meta: `${r.room ? r.room + ' · ' : ''}${r.qty} · ${r.time}`, badge: r.status, photoUrl: '' })));
       }
       if (appState.portalUnit !== 'Semua Unit') items = items.filter(i => i.unit === appState.portalUnit);
       feed.innerHTML = items.length ? items.map(i => `
@@ -1595,7 +1605,7 @@
         reqList.innerHTML = requests.length ? requests.map(r => `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
             <div class="flex justify-between gap-2"><span class="font-bold text-navy">${r.title} (${r.qty})</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${r.status}</span></div>
-            <p class="text-[11px] text-slate-500">${r.unit} · ${r.priority}</p>
+            <p class="text-[11px] text-slate-500">${r.unit}${r.room ? ' · ' + r.room : ''} · ${r.priority}</p>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="openApprovalModal('${r.id}','Disetujui')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">ACC</button>
               <button onclick="openApprovalModal('${r.id}','Ditunda')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Tunda</button>
@@ -1799,6 +1809,7 @@
             return {
               id: d.id,
               unit: data.unit || 'SRMP',
+              room: data.room || '',
               title: data.title || 'Pengajuan Kebutuhan',
               qty: data.qty || '1 unit',
               priority: data.priority || 'Normal',
@@ -1969,12 +1980,13 @@
       e.preventDefault();
       const unit = document.getElementById('mobReqUnit').value;
       const priority = document.getElementById('mobReqPriority').value;
+      const room = document.getElementById('mobReqRoom').value.trim();
       const title = document.getElementById('mobReqTitle').value.trim();
       const qty = document.getElementById('mobReqQty').value.trim();
       const reason = document.getElementById('mobReqDesc').value.trim();
       const reporterName = currentUser ? (currentUser.displayName || currentUser.email) : 'Ibu/Bpk. Guru (via HP)';
       const newDoc = {
-        unit, priority, title, qty, reason,
+        unit, priority, room, title, qty, reason,
         reporterName, reporterEmail: currentUser?.email || '',
         reporterUid: currentUser?.uid || 'anonymous',
         status: 'Menunggu ACC', adminNote: '', createdAt: serverTimestamp()
@@ -1994,7 +2006,7 @@
 
       appState.requests.unshift({
         id: 'REQ-' + (205 + appState.requests.length),
-        unit, priority, title, qty, reporter: reporterName, time: 'Baru saja', status: 'Menunggu ACC', reason, adminNote: ''
+        unit, priority, room, title, qty, reporter: reporterName, time: 'Baru saja', status: 'Menunggu ACC', reason, adminNote: ''
       });
       e.target.reset();
       renderAll();
