@@ -235,10 +235,54 @@
           <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-2xl border border-slate-200 self-start sm:self-auto">
             <svg class="w-4 h-4 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
             <select id="desktopUnitFilter" onchange="handleUnitFilter(this.value)" class="bg-transparent text-xs font-bold text-navy focus:outline-none cursor-pointer">
+              <option value="Semua Unit">Semua Unit</option>
+              <option value="SRD">SRD</option>
+              <option value="SRMP">SRMP</option>
+              <option value="SRMA">SRMA</option>
+              <option value="Asrama Guru & Tendik">Asrama Guru &amp; Tendik</option>
+              <option value="Asrama Siswa Putra & Putri">Asrama Siswa Putra &amp; Putri</option>
+              <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
+              <option value="Area Bersama">Area Bersama</option>
+            </select>
           </div>
         </div>
 
+        <!-- Ringkasan KPI -->
+        <div id="desktopKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Daftar Laporan Kerusakan -->
+        <div id="secDamages" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-black text-navy">Laporan Kerusakan Masuk</h2>
+              <p class="text-xs text-slate-500">Ubah status pengerjaan, lihat foto bukti, edit, atau hapus laporan.</p>
+            </div>
+            <span id="badgeDamagesCount" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold self-start sm:self-auto">0 Aktif</span>
+          </div>
+          <div id="desktopDamagesList" class="grid md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Daftar Pengajuan Kebutuhan -->
+        <div id="secRequests" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-black text-navy">Pengajuan Kebutuhan Sarpras</h2>
+              <p class="text-xs text-slate-500">Setujui, tunda dengan catatan admin, edit, atau hapus usulan kebutuhan.</p>
+            </div>
+            <span id="badgeRequestsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold self-start sm:self-auto">0 Menunggu</span>
+          </div>
+          <div id="desktopRequestsList" class="grid md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Kondisi Aset per Unit -->
         <div id="secAssets" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-sm font-black text-navy">Kondisi Aset per Unit</h2>
+            <p class="text-xs text-slate-500">Persentase kondisi baik, rusak ringan, dan rusak berat berdasarkan data aset terdaftar.</p>
+          </div>
+          <div id="desktopAssetChart" class="space-y-3"></div>
+        </div>
+
         <!-- Menu Aset -->
         <div id="secManageAssets" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -653,6 +697,58 @@
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
             <select id="editReqUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              <option value="SRD">SRD</option>
+              <option value="SRMP">SRMP</option>
+              <option value="SRMA">SRMA</option>
+              <option value="Asrama Guru & Tendik">Asrama Guru &amp; Tendik</option>
+              <option value="Asrama Siswa Putra & Putri">Asrama Siswa Putra &amp; Putri</option>
+              <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
+              <option value="Area Bersama">Area Bersama</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Prioritas</label>
+            <select id="editReqPriority" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              <option value="Normal">Normal</option>
+              <option value="Mendesak">Mendesak</option>
+              <option value="Sangat Mendesak">Sangat Mendesak</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Kebutuhan</label>
+            <input id="editReqTitle" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
+            <input id="editReqQty" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
+          <select id="editReqStatus" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <option value="Menunggu ACC">Menunggu ACC</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Ditunda">Ditunda</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
+          <textarea id="editReqReason" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Admin (Opsional)</label>
+          <input id="editReqNote" type="text" placeholder="Catatan keputusan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('editRequestModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+          <button id="btnConfirmEditReq" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: EDIT ASET -->
   <div id="editAssetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
@@ -1158,8 +1254,292 @@
         </div>
       `;
 
+      if (dmgEl) {
+        if (damages.length === 0) {
+          dmgEl.innerHTML = `<div class="col-span-full p-6 text-center rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada laporan kerusakan masuk.</div>`;
+        } else {
+          dmgEl.innerHTML = damages.map(d => {
+            const safeTitle = String(d.title || '').replace(/'/g, "\\'");
+            return `
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5 flex flex-col justify-between">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${d.unit}</span>
+                    <span class="text-[10px] text-slate-400 font-semibold">${d.time}</span>
+                  </div>
+                  <h4 class="text-sm font-black text-navy leading-snug">${d.title}</h4>
+                  <p class="text-[11px] text-slate-600 line-clamp-2">${d.desc}</p>
+                  <p class="text-[10px] text-slate-500">Pelapor: <strong>${d.reporter}</strong></p>
+                  ${d.adminNote ? `<p class="text-[10px] text-navy bg-white border border-slate-200 rounded-lg px-2 py-1"><strong>Catatan:</strong> ${d.adminNote}</p>` : ''}
+                </div>
+                <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-1.5">
+                  <select onchange="updateDamageStatus('${d.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-navy">
+                    <option value="Menunggu Cek" ${d.status === 'Menunggu Cek' ? 'selected' : ''}>Menunggu Cek</option>
+                    <option value="Sedang Diperbaiki" ${d.status === 'Sedang Diperbaiki' ? 'selected' : ''}>Sedang Diperbaiki</option>
+                    <option value="Selesai" ${d.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                  </select>
+                  <button type="button" onclick="openDetailModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700">Detail</button>
+                  <button type="button" onclick="openEditDamageModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 border border-amber-200 text-[10px] font-bold text-amber-700 hover:text-white transition-all">Edit</button>
+                  <button type="button" onclick="openDeleteItemModal('damage', '${d.id}', '${safeTitle}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 border border-rose-200 text-[10px] font-bold text-rose-700 hover:text-white transition-all">Hapus</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      if (reqEl) {
+        if (requests.length === 0) {
+          reqEl.innerHTML = `<div class="col-span-full p-6 text-center rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada pengajuan kebutuhan masuk.</div>`;
+        } else {
+          reqEl.innerHTML = requests.map(r => {
+            const safeTitle = String(r.title || '').replace(/'/g, "\\'");
+            const stCls = r.status === 'Disetujui'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : (r.status === 'Ditunda' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+            return `
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5 flex flex-col justify-between">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-lg bg-navy/10 text-navy text-[10px] font-bold">${r.unit} · ${r.qty}</span>
+                    <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold ${stCls}">${r.status}</span>
+                  </div>
+                  <h4 class="text-sm font-black text-navy leading-snug">${r.title}</h4>
+                  <p class="text-[11px] text-slate-600 line-clamp-2">${r.reason}</p>
+                  <p class="text-[10px] text-slate-500">Prioritas: <strong>${r.priority}</strong> · Pelapor: <strong>${r.reporter}</strong></p>
+                  ${r.adminNote ? `<p class="text-[10px] text-navy bg-white border border-slate-200 rounded-lg px-2 py-1"><strong>Catatan:</strong> ${r.adminNote}</p>` : ''}
+                </div>
+                <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="openApprovalModal('${r.id}', 'Disetujui')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition-all">ACC</button>
+                  <button type="button" onclick="openApprovalModal('${r.id}', 'Ditunda')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition-all">Tunda</button>
+                  <button type="button" onclick="openEditRequestModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 border border-amber-200 text-[10px] font-bold text-amber-700 hover:text-white transition-all">Edit</button>
+                  <button type="button" onclick="openDeleteItemModal('request', '${r.id}', '${safeTitle}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 border border-rose-200 text-[10px] font-bold text-rose-700 hover:text-white transition-all">Hapus</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      if (chartEl) {
+        const entries = Object.entries(appState.assetSummary);
+        chartEl.innerHTML = entries.map(([unit, s]) => `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-navy">${unit}</span>
+              <span class="text-slate-500 font-semibold">${s.total} unit · ${s.baik}% Baik</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+              <div class="bg-emerald-500 h-full" style="width:${s.baik}%"></div>
+              <div class="bg-amber-400 h-full" style="width:${s.ringan}%"></div>
+              <div class="bg-rose-500 h-full" style="width:${s.berat}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderMobile() {
+      const recentEl = document.getElementById('mobileRecentList');
+      const histEl = document.getElementById('mobileHistoryList');
+      if (!recentEl || !histEl) return;
+      const combined = [
+        ...appState.damages.map(d => ({ ...d, kind: 'damage' })),
+        ...appState.requests.map(r => ({ ...r, kind: 'request' }))
+      ];
+      if (combined.length === 0) {
+        const empty = `<div class="p-4 text-center rounded-xl border border-dashed border-slate-200 text-[11px] text-slate-400">Belum ada aktivitas.</div>`;
+        recentEl.innerHTML = empty;
+        histEl.innerHTML = empty;
+        return;
+      }
+      const renderCard = item => {
+        const isDmg = item.kind === 'damage';
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded text-[9px] font-bold ${isDmg ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${isDmg ? 'Kerusakan' : 'Pengajuan'}</span>
+              <span class="text-[9px] font-bold text-slate-500">${item.status}</span>
+            </div>
+            <p class="text-xs font-black text-navy leading-snug">${item.title}</p>
+            <p class="text-[10px] text-slate-500">${item.unit} · ${item.time}</p>
+            ${item.adminNote ? `<p class="text-[10px] text-navy bg-white rounded-lg p-1.5 border border-slate-200"><strong>Admin:</strong> ${item.adminNote}</p>` : ''}
+          </div>
+        `;
+      };
       recentEl.innerHTML = combined.slice(0, 4).map(renderCard).join('');
       histEl.innerHTML = combined.map(renderCard).join('');
+    }
+
+    function renderUsersList() {
+      const listEl = document.getElementById('adminUsersList');
+      const badgeEl = document.getElementById('badgeUsersCount');
+      if (!listEl || !badgeEl) return;
+      badgeEl.textContent = `${appState.users.length} User`;
+      if (appState.users.length === 0) {
+        listEl.innerHTML = `<div class="p-5 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada user terdaftar di Firestore.</div>`;
+        return;
+      }
+      listEl.innerHTML = appState.users.map(u => {
+        const safeName = String(u.name || 'User').replace(/'/g, "\\'");
+        const safeEmail = String(u.email || '').replace(/'/g, "\\'");
+        const isAdm = (u.role || '').toLowerCase() === 'admin';
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p class="text-xs font-black text-navy truncate">${u.name || 'Tanpa Nama'}</p>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isAdm ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-700'}">${(u.role || 'user').toUpperCase()}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 truncate">${u.email || '-'} · ${u.unit || '-'}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[10px] font-bold transition-all">Edit</button>
+              <button type="button" onclick="openDeleteUserModal('${u.id}', '${safeName}', '${safeEmail}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-all">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAuthModal() {
+      setAuthTab('login');
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function setAuthTab(tab) {
+      authTabMode = tab;
+      const isReg = tab === 'register';
+      document.getElementById('authModalTitle').textContent = isReg ? 'Daftar Akun Baru' : 'Masuk ke SIM Sarpras';
+      document.getElementById('authNameWrapper').classList.toggle('hidden', !isReg);
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Daftar Sekarang' : 'Masuk dengan Email / Nama';
+      document.getElementById('tabAuthLogin').className = !isReg
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
+      document.getElementById('tabAuthRegister').className = isReg
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
+    }
+
+    async function handleEmailAuth(e) {
+      e.preventDefault();
+      if (!auth) return showToast('Firebase Auth belum terkonfigurasi.', 'info');
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.classList.add('hidden');
+
+      let rawLogin = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const fullName = document.getElementById('authFullName').value.trim();
+
+      const email = rawLogin.includes('@')
+        ? rawLogin
+        : `${rawLogin.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '')}@srt1sampang.co.id`;
+
+      try {
+        if (authTabMode === 'register') {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (fullName) await updateProfile(cred.user, { displayName: fullName });
+          showToast('Akun berhasil dibuat!');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast('Berhasil masuk!');
+        }
+        closeModal('authModal');
+      } catch (err) {
+        errEl.textContent = err.message || 'Gagal autentikasi.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function registerSingleUser(name, email, password) {
+      if (!secondaryAuth) {
+        const secApp = initializeApp(firebaseConfig, 'secondaryApp_' + Date.now());
+        secondaryAuth = getAuth(secApp);
+      }
+      const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+      await updateProfile(cred.user, { displayName: name });
+      await signOut(secondaryAuth);
+      if (db) {
+        await addDoc(collection(db, 'users'), {
+          name, email, unit: '-', role: 'user',
+          uid: cred.user.uid,
+          createdAt: serverTimestamp(),
+          createdBy: currentUser?.email || ADMIN_EMAIL
+        });
+      }
+    }
+
+    function handleAssetPhotoSelect(event) {
+      const file = event.target.files?.[0];
+      const preview = document.getElementById('assetPhotoPreview');
+      if (!file) {
+        pendingAssetPhoto = '';
+        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingAssetPhoto = canvas.toDataURL('image/jpeg', 0.72);
+          if (preview) {
+            preview.src = pendingAssetPhoto;
+            preview.classList.remove('hidden');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitNewAsset(e) {
+      e.preventDefault();
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat menambahkan aset.', 'info');
+        return;
+      }
+      const unit = document.getElementById('assetUnit').value;
+      const condition = document.getElementById('assetCondition').value;
+      const room = document.getElementById('assetRoom').value.trim();
+      const name = document.getElementById('assetName').value.trim();
+      const qty = parseInt(document.getElementById('assetQty').value, 10) || 1;
+      const btn = document.getElementById('btnSubmitAsset');
+      if (btn) btn.disabled = true;
+
+      try {
+        let photoUrl = '';
+        if (pendingAssetPhoto) {
+          showToast('Mengunggah foto aset ke Google Drive...', 'info');
+          photoUrl = await uploadPhotoToGoogleDrive(pendingAssetPhoto, `aset_${unit}_${name}.jpg`);
+        }
+        const newDoc = {
+          unit, condition, room, name, qty, photoUrl,
+          createdAt: serverTimestamp(),
+          createdBy: currentUser?.email || ADMIN_EMAIL
+        };
+        if (db) {
+          await addDoc(collection(db, 'aset'), newDoc);
+        } else {
+          appState.assets.unshift({ id: 'AST-' + Date.now(), ...newDoc });
+          renderAll();
+        }
+        e.target.reset();
+        pendingAssetPhoto = '';
+        const preview = document.getElementById('assetPhotoPreview');
+        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+        showToast(`Aset "${name}" berhasil disimpan!`);
+      } catch (err) {
+        showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function renderAll() {
