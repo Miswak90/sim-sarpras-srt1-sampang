@@ -54,19 +54,10 @@
         </div>
       </div>
 
-      <!-- 3 Mode Switcher Pills -->
-      <div class="flex items-center bg-white/10 p-1 rounded-xl border border-white/10 w-full md:w-auto overflow-x-auto">
+      <!-- Menu Navigasi Dinamis (Berubah sesuai Status Login: Umum / User / Admin) -->
+      <div id="headerRoleNav" class="flex items-center bg-white/10 p-1 rounded-xl border border-white/10 w-full md:w-auto overflow-x-auto">
         <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
           Portal Utama
-        </button>
-        <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          Dashboard Waka
-        </button>
-        <button id="btnModeMobile" onclick="switchAppMode('mobile')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          HP Guru / Wali
         </button>
       </div>
 
@@ -82,6 +73,21 @@
 
   <!-- VIEW 1: PORTAL UTAMA (GAYA BRIGHT PATH ELITE) -->
   <section id="viewPortal" class="fade-in bg-slate-50 min-h-screen">
+    <!-- Banner Khusus Admin (Otomatis muncul jika login sebagai Admin Waka Sarpras) -->
+    <div id="portalAdminBanner" class="hidden bg-gradient-to-r from-amber-400 via-gold to-amber-400 text-navy-dark border-b border-amber-500/30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 font-extrabold">
+          <span class="px-2 py-0.5 rounded-md bg-navy-dark text-gold text-[10px] tracking-wider uppercase">ADMIN AKTIF</span>
+          <span>Anda login sebagai <strong>Admin Waka Sarpras</strong> (Bpk. Miswak).</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="switchAppMode('desktop')" class="px-3 py-1 rounded-lg bg-navy text-white font-bold hover:bg-navy-dark transition-all">Buka Dashboard Waka →</button>
+          <button onclick="switchAppMode('desktop'); setTimeout(() => scrollToSection('secUsers'), 150);" class="px-3 py-1 rounded-lg bg-white/80 text-navy font-bold hover:bg-white transition-all">Kelola User</button>
+          <button onclick="openExportModal()" class="px-3 py-1 rounded-lg bg-white/80 text-navy font-bold hover:bg-white transition-all">Ekspor CSV</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Hero Section Split Diagonal -->
     <div class="relative bg-navy text-white overflow-hidden">
       <div class="absolute -top-24 -right-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -229,6 +235,71 @@
       <div id="portalFeedList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </div>
 
+    <!-- Seksi Alur Kerja (4 Langkah Cepat) -->
+    <div class="bg-white border-y border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <div class="inline-flex items-center gap-2 mb-2">
+            <span class="w-6 h-[3px] bg-gold rounded-full"></span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-navy">Cara Kerja Sistem</span>
+            <span class="w-6 h-[3px] bg-gold rounded-full"></span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-navy">Alur Penanganan Cepat &amp; Transparan</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-2">Setiap laporan kerusakan maupun pengajuan kebutuhan diproses melalui 4 tahapan terukur agar kondisi sekolah selalu prima.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 relative">
+            <span class="w-9 h-9 rounded-xl bg-navy text-gold font-black text-sm flex items-center justify-center mb-4">01</span>
+            <h3 class="text-sm font-black text-navy">Lapor / Ajukan</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Guru atau wali asrama mengirim laporan kerusakan beserta foto atau usulan kebutuhan melalui HP.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 relative">
+            <span class="w-9 h-9 rounded-xl bg-navy text-gold font-black text-sm flex items-center justify-center mb-4">02</span>
+            <h3 class="text-sm font-black text-navy">Verifikasi Waka</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Admin Waka Sarpras menerima notifikasi real-time di Dashboard untuk pengecekan dan penentuan prioritas.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 relative">
+            <span class="w-9 h-9 rounded-xl bg-navy text-gold font-black text-sm flex items-center justify-center mb-4">03</span>
+            <h3 class="text-sm font-black text-navy">Tindak Lanjut</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Tim teknis melakukan perbaikan atau pengadaan barang, dan status tiket diperbarui langsung di sistem.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 relative">
+            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center mb-4">04</span>
+            <h3 class="text-sm font-black text-navy">Selesai &amp; Arsip</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Pelapor menerima catatan balasan, dan seluruh data terekap rapi untuk kebutuhan laporan dinas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seksi FAQ / Pertanyaan Umum -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-[3px] bg-gold rounded-full"></span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-navy">Pertanyaan Umum</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-navy leading-tight">Informasi Seputar SIM Sarpras</h2>
+          <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">Panduan singkat bagi guru, tendik, dan wali asrama dalam memanfaatkan portal layanan sarana dan prasarana.</p>
+        </div>
+        <div class="lg:col-span-8 space-y-3">
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-black text-navy">Siapa saja yang bisa melapor kerusakan?</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Seluruh guru, tenaga kependidikan, dan wali asrama di 7 unit SRT 1 Sampang dapat melapor setelah login menggunakan akun yang telah didaftarkan Admin.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-black text-navy">Apakah laporan bisa disertai foto?</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Ya. Saat mengisi form di tampilan HP, Anda dapat langsung mengambil foto dari kamera atau galeri dan sistem akan mengompresnya secara otomatis agar ringan.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-black text-navy">Bagaimana cara memantau status pengajuan saya?</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Status dan catatan balasan dari Waka Sarpras tampil secara real-time di menu <strong>Riwayat Saya</strong> pada HP serta di feed transparansi Portal Utama.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Banner CTA Bawah -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
       <div class="bg-gradient-to-r from-navy via-navy to-navy-dark rounded-3xl p-7 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 border border-white/10 shadow-2xl relative overflow-hidden">
@@ -308,6 +379,7 @@
           <button onclick="scrollToSection('secDamages')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">Laporan Kerusakan</button>
           <button onclick="scrollToSection('secRequests')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">Pengajuan Kebutuhan</button>
           <button onclick="scrollToSection('secCharts')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">Kondisi Aset 7 Unit</button>
+          <button onclick="scrollToSection('secUsers')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">Kelola &amp; Daftar User</button>
           <button onclick="openExportModal()" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-gold transition-all">Ekspor Rekap CSV/Excel</button>
         </nav>
         <div class="pt-4 border-t border-white/10 text-[11px] text-slate-400">
@@ -368,6 +440,63 @@
         <div id="secCharts" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h2 class="text-base font-black text-navy mb-4">Kondisi Aset per Unit (7 Zona SRT 1 Sampang)</h2>
           <div id="desktopAssetChart" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Kelola & Template Pendaftaran User (Khusus Admin) -->
+        <div id="secUsers" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-black text-navy">Kelola &amp; Template Pendaftaran User</h2>
+              <p class="text-[11px] text-slate-500">Daftarkan akun Guru / Wali Asrama agar mereka dapat login sebagai User tanpa melihat Dashboard Waka.</p>
+            </div>
+            <span id="badgeUsersCount" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold">0 User</span>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-5">
+            <!-- Form Template Registrasi User -->
+            <form onsubmit="adminRegisterUser(event)" class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-black text-navy uppercase tracking-wider">Form Daftarkan User Baru</h3>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Lengkap</label>
+                <input id="adminUserName" type="text" required placeholder="Contoh: Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit Tugas</label>
+                <select id="adminUserUnit" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                  <option value="SRD">SRD</option>
+                  <option value="SRMP">SRMP</option>
+                  <option value="SRMA">SRMA</option>
+                  <option value="Asrama Guru & Tendik">Asrama Guru &amp; Tendik</option>
+                  <option value="Asrama Siswa Putra & Putri">Asrama Siswa Putra &amp; Putri</option>
+                  <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
+                  <option value="Area Bersama">Area Bersama</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Email User</label>
+                <input id="adminUserEmail" type="email" required placeholder="guru@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Password Awal</label>
+                <input id="adminUserPass" type="text" required minlength="6" placeholder="Minimal 6 karakter (mis: Sarpras2026)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">
+                Daftarkan Akun User
+              </button>
+              <p id="adminUserMsg" class="hidden text-[11px] font-semibold p-2.5 rounded-xl"></p>
+            </form>
+
+            <!-- Daftar User & Template Pesan WA -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar User Terdaftar</h3>
+                <button type="button" onclick="copyInviteTemplate()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition-all">
+                  Salin Template WA
+                </button>
+              </div>
+              <div id="adminUsersList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
         </div>
       </main>
     </div>
@@ -618,13 +747,20 @@
     }
 
     let currentUser = null;
+    const ADMIN_EMAIL = 'sagauteam@gmail.com';
+    let secondaryAuth = null;
     let authTabMode = 'login';
     let pendingDamagePhoto = '';
+
+    function isAdminUser() {
+      return Boolean(currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
 
     const appState = {
       currentFilter: 'Semua Unit',
       portalTab: 'all',
       pendingApproval: { id: null, action: null },
+      users: [],
       unitsMeta: [
         { key: 'SRD', label: 'SRD', icon: '🏫', desc: 'SD Terintegrasi' },
         { key: 'SRMP', label: 'SRMP', icon: '📚', desc: 'SMP Terintegrasi' },
@@ -635,38 +771,16 @@
         { key: 'Area Bersama', label: 'Area Bersama', icon: '🌳', desc: 'Halaman & Sanitasi' }
       ],
       assetSummary: {
-        'SRD': { total: 310, baik: 95, ringan: 4, berat: 1 },
-        'SRMP': { total: 342, baik: 93, ringan: 5, berat: 2 },
-        'SRMA': { total: 296, baik: 94, ringan: 4, berat: 2 },
-        'Asrama Guru & Tendik': { total: 85, baik: 94, ringan: 5, berat: 1 },
-        'Asrama Siswa Putra & Putri': { total: 105, baik: 89, ringan: 7, berat: 4 },
-        'Dapur & Ruang Makan Siswa': { total: 64, baik: 92, ringan: 6, berat: 2 },
-        'Area Bersama': { total: 110, baik: 96, ringan: 3, berat: 1 }
+        'SRD': { total: 0, baik: 0, ringan: 0, berat: 0 },
+        'SRMP': { total: 0, baik: 0, ringan: 0, berat: 0 },
+        'SRMA': { total: 0, baik: 0, ringan: 0, berat: 0 },
+        'Asrama Guru & Tendik': { total: 0, baik: 0, ringan: 0, berat: 0 },
+        'Asrama Siswa Putra & Putri': { total: 0, baik: 0, ringan: 0, berat: 0 },
+        'Dapur & Ruang Makan Siswa': { total: 0, baik: 0, ringan: 0, berat: 0 },
+        'Area Bersama': { total: 0, baik: 0, ringan: 0, berat: 0 }
       },
-      damages: [
-        {
-          id: 'DMG-101', unit: 'SRMP', title: 'Proyektor Kelas VII-A Mati Total',
-          reporter: 'Ibu Siti (Guru SRMP)', time: '10 mnt lalu', status: 'Menunggu Cek',
-          desc: 'Saat dinyalakan indikator berkedip merah lalu mati.', adminNote: ''
-        },
-        {
-          id: 'DMG-102', unit: 'Asrama Siswa Putra & Putri', title: 'Kran Air Kamar Mandi 2 Bocor',
-          reporter: 'Ust. Rahman (Wali Asrama)', time: '1 jam lalu', status: 'Menunggu Cek',
-          desc: 'Kran terus menetes deras meski sudah ditutup rapat.', adminNote: ''
-        }
-      ],
-      requests: [
-        {
-          id: 'REQ-201', unit: 'Asrama Guru & Tendik', title: 'Lampu LED Lorong Asrama Guru', qty: '6 buah',
-          priority: 'Mendesak', reporter: 'Ibu Rina (Tendik)', time: '30 mnt lalu',
-          status: 'Menunggu ACC', reason: 'Penerangan lorong belakang padam 4 titik.', adminNote: ''
-        },
-        {
-          id: 'REQ-202', unit: 'SRD', title: 'Kertas HVS A4 80gsm', qty: '5 rim',
-          priority: 'Normal', reporter: 'Bpk. Hendra (Guru SRD)', time: '2 jam lalu',
-          status: 'Menunggu ACC', reason: 'Persiapan cetak modul belajar.', adminNote: ''
-        }
-      ]
+      damages: [],
+      requests: []
     };
 
     function showToast(msg, type = 'success') {
@@ -679,14 +793,22 @@
     }
 
     function switchAppMode(mode) {
+      if (mode === 'desktop' && !isAdminUser()) {
+        showToast('Akses ditolak: Dashboard Waka hanya untuk Admin (' + ADMIN_EMAIL + ').', 'info');
+        if (!currentUser) openAuthModal();
+        mode = 'portal';
+      }
       document.getElementById('viewPortal').classList.toggle('hidden', mode !== 'portal');
       document.getElementById('viewDesktop').classList.toggle('hidden', mode !== 'desktop');
       document.getElementById('viewMobile').classList.toggle('hidden', mode !== 'mobile');
 
+      const adminBtn = document.getElementById('btnModeDesktop');
+      if (adminBtn) adminBtn.classList.toggle('hidden', !isAdminUser());
+
       const activeCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold text-navy-dark shadow-sm';
       const idleCls = 'flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-200 hover:text-white';
       document.getElementById('btnModePortal').className = mode === 'portal' ? activeCls : idleCls;
-      document.getElementById('btnModeDesktop').className = mode === 'desktop' ? activeCls : idleCls;
+      if (adminBtn) adminBtn.className = (isAdminUser() ? '' : 'hidden ') + (mode === 'desktop' ? activeCls : idleCls);
       document.getElementById('btnModeMobile').className = mode === 'mobile' ? activeCls : idleCls;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -746,9 +868,33 @@
 
     function renderHeaderAuth() {
       const area = document.getElementById('headerAuthArea');
-      if (!area) return;
+      const roleNav = document.getElementById('headerRoleNav');
+      if (!area || !roleNav) return;
+
+      // Render menu utama dinamis sesuai role (Umum / User / Admin)
+      if (isAdminUser()) {
+        roleNav.innerHTML = `
+          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-gold text-navy-dark transition-all">Portal</button>
+          <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white transition-all">Dashboard Waka</button>
+          <button onclick="switchAppMode('desktop'); setTimeout(() => scrollToSection('secUsers'), 150);" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-300 hover:text-white transition-all">Kelola User</button>
+          <button onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:text-white transition-all">Ekspor CSV</button>
+        `;
+      } else if (currentUser) {
+        roleNav.innerHTML = `
+          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-gold text-navy-dark transition-all">Portal</button>
+          <button onclick="openPortalAction('damage')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-200 hover:text-white transition-all">Lapor Kerusakan</button>
+          <button onclick="openPortalAction('request')" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:text-white transition-all">Ajukan Kebutuhan</button>
+          <button onclick="switchAppMode('mobile'); switchMobileTab('history');" class="flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white transition-all">Riwayat Saya</button>
+        `;
+      } else {
+        roleNav.innerHTML = `
+          <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-navy-dark transition-all">Portal Utama</button>
+        `;
+      }
+
       if (currentUser) {
         const displayName = currentUser.displayName || currentUser.email || 'Pengguna';
+        const roleLabel = isAdminUser() ? 'ADMIN WAKA' : 'USER';
         const initials = displayName.substring(0, 2).toUpperCase();
         const avatarHtml = currentUser.photoURL
           ? `<img src="${currentUser.photoURL}" alt="${displayName}" class="w-6 h-6 rounded-full object-cover border border-gold" />`
@@ -758,7 +904,7 @@
             ${avatarHtml}
             <div class="hidden sm:block text-left leading-tight max-w-[140px]">
               <p class="text-[11px] font-bold text-white truncate">${displayName}</p>
-              <p class="text-[9px] text-gold truncate">${currentUser.email || ''}</p>
+              <p class="text-[9px] text-gold truncate">${roleLabel} · ${currentUser.email || ''}</p>
             </div>
             <button onclick="handleSignOut()" class="ml-1 px-2 py-1 rounded-lg bg-rose-500/80 hover:bg-rose-500 text-white text-[10px] font-bold transition-colors">Logout</button>
           </div>
@@ -774,6 +920,8 @@
     }
 
     function renderPortal() {
+      const adminBanner = document.getElementById('portalAdminBanner');
+      if (adminBanner) adminBanner.classList.toggle('hidden', !isAdminUser());
       const heroStatsEl = document.getElementById('portalHeroStats');
       const unitsGridEl = document.getElementById('portalUnitsGrid');
       const feedListEl = document.getElementById('portalFeedList');
@@ -782,7 +930,12 @@
       const totalAssets = Object.values(appState.assetSummary).reduce((acc, u) => acc + u.total, 0);
       const activeDamages = appState.damages.filter(d => d.status !== 'Selesai').length;
       const pendingReqs = appState.requests.filter(r => r.status === 'Menunggu ACC').length;
-      const totalUnits = appState.unitsMeta.length;
+      const activeUnitSet = new Set([
+        ...appState.damages.map(d => d.unit),
+        ...appState.requests.map(r => r.unit),
+        ...Object.entries(appState.assetSummary).filter(([, v]) => v.total > 0).map(([k]) => k)
+      ]);
+      const totalUnits = activeUnitSet.size;
 
       heroStatsEl.innerHTML = `
         <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
@@ -874,6 +1027,13 @@
 
       const activeDmg = damages.filter(d => d.status !== 'Selesai').length;
       const pendingReq = requests.filter(r => r.status === 'Menunggu ACC').length;
+      const activeUnitsDesktop = new Set([
+        ...damages.map(d => d.unit),
+        ...requests.map(r => r.unit),
+        ...Object.entries(appState.assetSummary)
+          .filter(([k, v]) => (appState.currentFilter === 'Semua Unit' || k === appState.currentFilter) && v.total > 0)
+          .map(([k]) => k)
+      ]).size;
       document.getElementById('badgeDamagesCount').textContent = `${activeDmg} Aktif`;
       document.getElementById('badgeRequestsCount').textContent = `${pendingReq} Menunggu`;
 
@@ -881,7 +1041,7 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-[11px] font-bold text-slate-500">TOTAL ASET</p><p class="text-2xl font-black text-navy mt-1">${totalAssets.toLocaleString('id-ID')}</p></div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-[11px] font-bold text-slate-500">LAPORAN AKTIF</p><p class="text-2xl font-black text-rose-600 mt-1">${activeDmg}</p></div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-[11px] font-bold text-slate-500">USULAN ACC</p><p class="text-2xl font-black text-amber-600 mt-1">${pendingReq}</p></div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-[11px] font-bold text-slate-500">UNIT TERLAYANI</p><p class="text-2xl font-black text-emerald-600 mt-1">${appState.unitsMeta.length}</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-[11px] font-bold text-slate-500">UNIT TERLAYANI</p><p class="text-2xl font-black text-emerald-600 mt-1">${activeUnitsDesktop}</p></div>
       `;
 
       dmgEl.innerHTML = damages.map(d => `
@@ -966,6 +1126,84 @@
       renderPortal();
       renderDesktop();
       renderMobile();
+      renderUsersList();
+    }
+
+    function renderUsersList() {
+      const listEl = document.getElementById('adminUsersList');
+      const badgeEl = document.getElementById('badgeUsersCount');
+      if (!listEl || !badgeEl) return;
+      badgeEl.textContent = `${appState.users.length} User`;
+      if (appState.users.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Belum ada user terdaftar. Gunakan form di samping untuk mendaftarkan guru/wali asrama.</div>`;
+        return;
+      }
+      listEl.innerHTML = appState.users.map(u => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-black text-navy">${u.name || 'User'} <span class="text-[10px] font-bold text-slate-500">(${u.unit || '-'})</span></p>
+            <p class="text-[11px] text-slate-600">${u.email}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-700 text-[10px] font-bold">USER</span>
+        </div>
+      `).join('');
+    }
+
+    async function adminRegisterUser(e) {
+      e.preventDefault();
+      if (!isAdminUser()) {
+        showToast('Hanya Admin yang dapat mendaftarkan user baru.', 'info');
+        return;
+      }
+      const name = document.getElementById('adminUserName').value.trim();
+      const unit = document.getElementById('adminUserUnit').value;
+      const email = document.getElementById('adminUserEmail').value.trim();
+      const password = document.getElementById('adminUserPass').value;
+      const msgEl = document.getElementById('adminUserMsg');
+      msgEl.classList.add('hidden');
+
+      try {
+        if (!secondaryAuth) {
+          const secApp = initializeApp(firebaseConfig, 'secondaryUserReg');
+          secondaryAuth = getAuth(secApp);
+        }
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+        if (name) await updateProfile(cred.user, { displayName: name });
+        await signOut(secondaryAuth);
+
+        if (db) {
+          await addDoc(collection(db, 'users'), {
+            uid: cred.user.uid,
+            name, unit, email, role: 'user',
+            createdBy: currentUser.email,
+            createdAt: serverTimestamp()
+          });
+        }
+        msgEl.textContent = `Berhasil mendaftarkan ${name} (${email}).`;
+        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200';
+        msgEl.classList.remove('hidden');
+        window._lastCreatedUser = { name, email, password, unit };
+        e.target.reset();
+        showToast(`User ${name} berhasil didaftarkan!`);
+      } catch (err) {
+        msgEl.textContent = 'Gagal mendaftarkan user: ' + (err.message || err);
+        msgEl.className = 'text-[11px] font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
+        msgEl.classList.remove('hidden');
+      }
+    }
+
+    function copyInviteTemplate() {
+      const info = window._lastCreatedUser;
+      const text = info
+        ? `Assalamu'alaikum ${info.name},\n\nAkun *SIM Sarpras SRT 1 Sampang* Anda telah aktif:\n• Link: https://sim-sarpras-srt1-sampang.vercel.app\n• Email: ${info.email}\n• Password: ${info.password}\n• Unit: ${info.unit}\n\nSilakan login sebagai User untuk melapor kerusakan atau mengajukan kebutuhan.`
+        : `Assalamu'alaikum,\n\nSilakan akses *SIM Sarpras SRT 1 Sampang* melalui:\nhttps://sim-sarpras-srt1-sampang.vercel.app\n\nGunakan Email & Password yang telah didaftarkan Admin.`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Template undangan WhatsApp berhasil disalin!');
     }
 
     function handleDamagePhotoSelect(event) {
@@ -1117,58 +1355,60 @@
 
     let unsubDamages = null;
     let unsubRequests = null;
+    let unsubUsers = null;
     function startFirestoreListeners() {
       if (!db) return;
       if (unsubDamages) unsubDamages();
       if (unsubRequests) unsubRequests();
-
+      if (unsubUsers) unsubUsers();
       try {
         unsubDamages = onSnapshot(collection(db, 'laporan_kerusakan'), (snapshot) => {
-          if (!snapshot.empty) {
-            const items = snapshot.docs.map(d => {
-              const data = d.data();
-              return {
-                id: d.id,
-                unit: data.unit || 'SRMP',
-                title: data.title || 'Laporan Kerusakan',
-                reporter: data.reporterName || data.reporterEmail || 'Pengguna',
-                time: formatRelativeTime(data.createdAt),
-                status: data.status || 'Menunggu Cek',
-                desc: data.desc || '',
-                photoUrl: data.photoUrl || '',
-                adminNote: data.adminNote || '',
-                sortTime: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0
-              };
-            });
-            items.sort((a, b) => b.sortTime - a.sortTime);
-            appState.damages = items;
-            renderAll();
-          }
+          const items = snapshot.docs.map(d => {
+            const data = d.data();
+            return {
+              id: d.id,
+              unit: data.unit || 'SRMP',
+              title: data.title || 'Laporan Kerusakan',
+              reporter: data.reporterName || data.reporterEmail || 'Pengguna',
+              time: formatRelativeTime(data.createdAt),
+              status: data.status || 'Menunggu Cek',
+              desc: data.desc || '',
+              photoUrl: data.photoUrl || '',
+              adminNote: data.adminNote || '',
+              sortTime: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0
+            };
+          });
+          items.sort((a, b) => b.sortTime - a.sortTime);
+          appState.damages = items;
+          renderAll();
         }, err => console.warn('Firestore laporan_kerusakan error:', err.message));
 
         unsubRequests = onSnapshot(collection(db, 'pengajuan_kebutuhan'), (snapshot) => {
-          if (!snapshot.empty) {
-            const items = snapshot.docs.map(d => {
-              const data = d.data();
-              return {
-                id: d.id,
-                unit: data.unit || 'SRMP',
-                title: data.title || 'Pengajuan Kebutuhan',
-                qty: data.qty || '1 unit',
-                priority: data.priority || 'Normal',
-                reporter: data.reporterName || data.reporterEmail || 'Pengguna',
-                time: formatRelativeTime(data.createdAt),
-                status: data.status || 'Menunggu ACC',
-                reason: data.reason || '',
-                adminNote: data.adminNote || '',
-                sortTime: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0
-              };
-            });
-            items.sort((a, b) => b.sortTime - a.sortTime);
-            appState.requests = items;
-            renderAll();
-          }
+          const items = snapshot.docs.map(d => {
+            const data = d.data();
+            return {
+              id: d.id,
+              unit: data.unit || 'SRMP',
+              title: data.title || 'Pengajuan Kebutuhan',
+              qty: data.qty || '1 unit',
+              priority: data.priority || 'Normal',
+              reporter: data.reporterName || data.reporterEmail || 'Pengguna',
+              time: formatRelativeTime(data.createdAt),
+              status: data.status || 'Menunggu ACC',
+              reason: data.reason || '',
+              adminNote: data.adminNote || '',
+              sortTime: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0
+            };
+          });
+          items.sort((a, b) => b.sortTime - a.sortTime);
+          appState.requests = items;
+          renderAll();
         }, err => console.warn('Firestore pengajuan_kebutuhan error:', err.message));
+
+        unsubUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
+          appState.users = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderUsersList();
+        }, err => console.warn('Firestore users error:', err.message));
       } catch (e) {
         console.warn('Firestore listeners setup error:', e);
       }
@@ -1178,6 +1418,13 @@
       onAuthStateChanged(auth, (user) => {
         currentUser = user;
         renderHeaderAuth();
+        if (isAdminUser()) {
+          switchAppMode('desktop');
+        } else if (user) {
+          switchAppMode('mobile');
+        } else {
+          switchAppMode('portal');
+        }
       });
     }
 
@@ -1347,7 +1594,8 @@
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut,
-      handleDamagePhotoSelect, openExportModal, exportDataToCSV
+      handleDamagePhotoSelect, openExportModal, exportDataToCSV,
+      adminRegisterUser, copyInviteTemplate
     });
 
     window.onload = function () {
