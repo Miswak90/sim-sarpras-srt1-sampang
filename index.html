@@ -24,155 +24,155 @@
       </div>
     </div>
   </header>
-<!-- ... existing code ... -->
-  <!-- MODAL CATATAN ADMIN -->
-  <div id="approvalModal" class="hidden fixed inset-0 z-50 bg-navy-deep/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden fade-in">
-      <div class="px-5 py-4 bg-navy text-white flex items-center justify-between">
-        <h3 id="approvalModalTitle" class="text-sm font-bold">Tindakan Persetujuan</h3>
-        <button onclick="closeModal('approvalModal')" class="text-slate-300 hover:text-white">✕</button>
-      </div>
-      <form onsubmit="confirmApprovalAction(event)" class="p-5 space-y-4">
-        <div id="approvalItemSummary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
-        <div>
-          <label class="block text-xs font-bold text-navy mb-1.5">Catatan Admin / Waka Sarpras</label>
-          <textarea id="approvalAdminNote" rows="3" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
-        </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('approvalModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold">Batal</button>
-          <button id="approvalSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-gold text-navy-dark text-xs font-extrabold shadow-sm">Konfirmasi</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
-  <!-- MODAL EKSPOR REKAP CSV / EXCEL -->
-  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-navy-deep/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden fade-in">
-      <div class="px-5 py-4 bg-navy text-white flex items-center justify-between border-b-4 border-gold">
-        <h3 class="text-sm font-bold">Ekspor Rekap SIM Sarpras</h3>
-        <button onclick="closeModal('exportModal')" class="text-slate-300 hover:text-white">✕</button>
-      </div>
-      <div class="p-5 space-y-3">
-        <p class="text-xs text-slate-600">Pilih data yang ingin diunduh dalam format <strong>CSV (bisa langsung dibuka di Microsoft Excel / Google Sheets)</strong>:</p>
-        <button onclick="exportDataToCSV('damages')" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-navy hover:bg-slate-50 transition-all text-left">
-          <div>
-            <p class="text-xs font-bold text-navy">Rekap Laporan Kerusakan</p>
-            <p class="text-[11px] text-slate-500">Semua tiket kerusakan, unit, status & catatan</p>
+  <!-- VIEW 1: PORTAL UTAMA (SELARAS DENGAN DASHBOARD & HP) -->
+  <section id="viewPortal" class="fade-in bg-slate-50 min-h-screen">
+    <!-- Hero Section -->
+    <div class="bg-navy text-white relative overflow-hidden border-b-4 border-gold">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-gold text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+            Sistem Informasi Manajemen Sarpras · SRT 1 Sampang
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-gold text-navy-dark text-[11px] font-extrabold">CSV</span>
-        </button>
-        <button onclick="exportDataToCSV('requests')" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-navy hover:bg-slate-50 transition-all text-left">
-          <div>
-            <p class="text-xs font-bold text-navy">Rekap Pengajuan Kebutuhan</p>
-            <p class="text-[11px] text-slate-500">Semua usulan barang, prioritas, status & ACC</p>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight">
+            Kelola Fasilitas Sekolah <span class="text-gold">Lebih Cepat &amp; Transparan</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Satu portal terpadu untuk pelaporan kerusakan, pengajuan kebutuhan, dan pemantauan kondisi aset di seluruh unit <strong>Sekolah Rakyat Terintegrasi 1 Sampang</strong> secara <em>real-time</em>.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="openPortalAction('damage')" class="px-5 py-3 rounded-xl bg-gold hover:bg-amber-400 text-navy-dark font-extrabold text-sm shadow-lg transition-all flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              Lapor Kerusakan
+            </button>
+            <button onclick="openPortalAction('request')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm transition-all flex items-center gap-2">
+              <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Ajukan Kebutuhan
+            </button>
+            <button onclick="switchAppMode('desktop')" class="px-5 py-3 rounded-xl bg-transparent hover:bg-white/10 border border-white/15 text-slate-200 font-semibold text-sm transition-all">
+              Buka Dashboard Waka →
+            </button>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-gold text-navy-dark text-[11px] font-extrabold">CSV</span>
-        </button>
-        <button onclick="exportDataToCSV('all')" class="w-full flex items-center justify-between p-3 rounded-xl bg-navy text-white hover:bg-navy-light transition-all text-left shadow-sm">
-          <div>
-            <p class="text-xs font-bold">Unduh Semua Data Gabungan</p>
-            <p class="text-[11px] text-slate-300">Laporan kerusakan & pengajuan dalam 1 file</p>
+        </div>
+
+        <!-- Ringkasan Statistik Langsung di Hero (Selaras KPI Dashboard) -->
+        <div class="lg:col-span-5">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-gold">Ringkasan Live Sarpras</p>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Real-Time</span>
+            </div>
+            <div id="portalHeroStats" class="grid grid-cols-2 gap-3">
+              <!-- Diisi otomatis oleh renderPortal() -->
+            </div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-gold text-navy-dark text-[11px] font-extrabold">ALL</span>
-        </button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- MODAL AUTENTIKASI FIREBASE (EMAIL/PASSWORD & GOOGLE SIGN-IN) -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-navy-deep/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden fade-in">
-      <div class="px-6 py-4 bg-navy text-white flex items-center justify-between border-b-4 border-gold">
-        <div>
-          <h3 id="authModalTitle" class="text-base font-black">Masuk ke SIM Sarpras</h3>
-          <p class="text-[11px] text-slate-300">Firebase Authentication · sim-sarpras-c45c4</p>
-        </div>
-        <button onclick="closeModal('authModal')" class="text-slate-300 hover:text-white text-lg">✕</button>
+    <!-- 4 Pilar Layanan Utama -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onclick="openPortalAction('damage')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-navy transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          </div>
+          <h3 class="text-sm font-black text-navy">Laporan Kerusakan</h3>
+          <p class="text-xs text-slate-500 mt-1">Kirim foto &amp; detail fasilitas rusak agar segera ditangani tim.</p>
+        </button>
+
+        <button onclick="openPortalAction('request')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-navy transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </div>
+          <h3 class="text-sm font-black text-navy">Pengajuan Kebutuhan</h3>
+          <p class="text-xs text-slate-500 mt-1">Usulkan pengadaan barang/jasa lengkap dengan tingkat prioritas.</p>
+        </button>
+
+        <button onclick="switchAppMode('desktop')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-navy transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-navy flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <h3 class="text-sm font-black text-navy">Monitoring &amp; Ekspor</h3>
+          <p class="text-xs text-slate-500 mt-1">Pantau kondisi aset per unit &amp; unduh rekap CSV/Excel.</p>
+        </button>
+
+        <button onclick="switchAppMode('mobile')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-navy transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="text-sm font-black text-navy">Akses HP Guru / Wali</h3>
+          <p class="text-xs text-slate-500 mt-1">Antarmuka ringan untuk lapor cepat langsung dari lapangan.</p>
+        </button>
       </div>
-      <div class="p-6 space-y-4">
-        <!-- Switch Login / Register -->
-        <div class="flex bg-slate-100 p-1 rounded-xl">
-          <button type="button" id="tabAuthLogin" onclick="setAuthTab('login')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all">Masuk</button>
-          <button type="button" id="tabAuthRegister" onclick="setAuthTab('register')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all">Daftar Akun Baru</button>
-        </div>
+    </div>
 
-        <form onsubmit="handleEmailAuth(event)" class="space-y-3">
-          <div id="authNameWrapper" class="hidden">
-            <label class="block text-xs font-bold text-navy mb-1">Nama Lengkap</label>
-            <input id="authFullName" type="text" placeholder="Contoh: Bpk. Miswak" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-navy" />
-          </div>
+    <!-- Filter 7 Unit / Zona Sekolah -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-gold">Zona Terlayani</p>
+          <h2 class="text-2xl font-black text-navy">7 Unit Sekolah Rakyat Terintegrasi 1 Sampang</h2>
+        </div>
+        <button onclick="filterPortalUnit('Semua Unit')" class="text-xs font-bold text-navy hover:text-amber-600 transition-colors">
+          Tampilkan Semua Unit →
+        </button>
+      </div>
+      <div id="portalUnitsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+        <!-- Diisi otomatis oleh renderPortal() -->
+      </div>
+    </div>
+
+    <!-- Feed Transparansi Laporan & Pengajuan -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
-            <label class="block text-xs font-bold text-navy mb-1">Email</label>
-            <input id="authEmail" type="email" required placeholder="nama@sekolah.sch.id" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-navy" />
+            <p class="text-xs font-extrabold uppercase tracking-wider text-gold">Transparansi Publik</p>
+            <h2 class="text-xl sm:text-2xl font-black text-navy">Pantauan Laporan &amp; Pengajuan Terbaru</h2>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-navy mb-1">Password</label>
-            <input id="authPassword" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-navy" />
+          <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-1 rounded-xl">
+            <button id="portalTabAll" onclick="setPortalTab('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all">Semua</button>
+            <button id="portalTabDamage" onclick="setPortalTab('damage')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Kerusakan</button>
+            <button id="portalTabRequest" onclick="setPortalTab('request')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Pengajuan</button>
           </div>
-          <p id="authErrorMsg" class="hidden text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
-          <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-extrabold shadow-md transition-all">
-            Masuk dengan Email
+        </div>
+        <div id="portalFeedList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+          <!-- Diisi otomatis oleh renderPortal() -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner CTA Bawah -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+      <div class="bg-navy rounded-3xl p-6 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 border-l-8 border-gold shadow-xl">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-black">Menemukan fasilitas rusak atau butuh barang baru?</h3>
+          <p class="text-slate-300 text-xs sm:text-sm mt-1">Kirim laporan langsung melalui HP atau web, pantau status pengerjaannya hingga selesai.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="openPortalAction('damage')" class="px-5 py-3 rounded-xl bg-gold hover:bg-amber-400 text-navy-dark text-xs font-extrabold shadow-md transition-all">
+            Lapor Sekarang →
           </button>
-        </form>
-
-        <div class="relative flex items-center py-1">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="flex-shrink mx-3 text-[11px] font-semibold text-slate-400">atau</span>
-          <div class="flex-grow border-t border-slate-200"></div>
+          <button onclick="openPortalAction('request')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-all">
+            Ajukan Kebutuhan
+          </button>
         </div>
-
-        <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-white border-2 border-slate-200 hover:border-navy text-navy font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-          </svg>
-          Lanjutkan dengan Google
-        </button>
       </div>
     </div>
-  </div>
-<!-- ... existing code ... -->
-  <!-- JAVASCRIPT STATE MANAGEMENT (REAL-TIME 3 MODE + FIREBASE) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      updateProfile,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      doc,
-      updateDoc,
-      onSnapshot,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Konfigurasi Firebase resmi untuk proyek sim-sarpras-c45c4
-    const defaultFirebaseConfig = {
-      apiKey: "AIzaSyDhdXLoxipQ_MFmxGroVoJVykyZVDO9UQg",
-      authDomain: "sim-sarpras-c45c4.firebaseapp.com",
-      projectId: "sim-sarpras-c45c4",
-      storageBucket: "sim-sarpras-c45c4.firebasestorage.app",
-      messagingSenderId: "1000901364190",
-      appId: "1:1000901364190:web:2b4548bd53accda91a754f",
-      measurementId: "G-G1FKL31TRE"
-    };
-    const firebaseConfig = typeof __firebase_config !== 'undefined'
-      ? JSON.parse(__firebase_config)
-      : defaultFirebaseConfig;
-
-    let firebaseApp = null;
+    <!-- Footer Selaras -->
+    <footer class="bg-navy-dark text-slate-300 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+        <div class="text-center md:text-left">
+          <p class="font-black text-white text-sm">SIM Sarpras — SRT 1 Sampang</p>
+          <p class="text-slate-400 mt-0.5">Melayani: SRD · SRMP · SRMA · Asrama Guru &amp; Tendik · Asrama Siswa Pa/Pi · Dapur &amp; Ruang Makan Siswa · Area Bersama</p>
+        </div>
+        <p class="text-slate-400">© 2026 Sekolah Rakyat Terintegrasi 1 Sampang</p>
+      </div>
+    </footer>
+  </section>
     let auth = null;
     let db = null;
     let currentUser = null;
@@ -332,6 +332,95 @@
           </button>
         `;
       }
+    }
+
+    function renderPortal() {
+      const heroStatsEl = document.getElementById('portalHeroStats');
+      const unitsGridEl = document.getElementById('portalUnitsGrid');
+      const feedListEl = document.getElementById('portalFeedList');
+      if (!heroStatsEl || !unitsGridEl || !feedListEl) return;
+
+      const totalAssets = Object.values(appState.assetSummary).reduce((acc, u) => acc + u.total, 0);
+      const activeDamages = appState.damages.filter(d => d.status !== 'Selesai').length;
+      const pendingReqs = appState.requests.filter(r => r.status === 'Menunggu ACC').length;
+      const totalUnits = appState.unitsMeta.length;
+
+      heroStatsEl.innerHTML = `
+        <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
+          <p class="text-[11px] text-slate-300 font-semibold">Total Aset</p>
+          <p class="text-2xl font-black text-white mt-0.5">${totalAssets.toLocaleString('id-ID')}</p>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
+          <p class="text-[11px] text-slate-300 font-semibold">Unit Terlayani</p>
+          <p class="text-2xl font-black text-gold mt-0.5">${totalUnits}</p>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
+          <p class="text-[11px] text-slate-300 font-semibold">Laporan Aktif</p>
+          <p class="text-2xl font-black text-rose-300 mt-0.5">${activeDamages}</p>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
+          <p class="text-[11px] text-slate-300 font-semibold">Usulan ACC</p>
+          <p class="text-2xl font-black text-emerald-300 mt-0.5">${pendingReqs}</p>
+        </div>
+      `;
+
+      unitsGridEl.innerHTML = appState.unitsMeta.map(u => {
+        const isActive = appState.currentFilter === u.key;
+        return `
+          <button onclick="filterPortalUnit('${u.key}')" class="p-3.5 rounded-2xl border text-center transition-all ${
+            isActive
+              ? 'bg-navy text-white border-navy shadow-md'
+              : 'bg-white text-navy border-slate-200 hover:border-navy hover:shadow-sm'
+          }">
+            <div class="text-2xl mb-1.5">${u.icon}</div>
+            <p class="text-[11px] font-black leading-tight">${u.label}</p>
+            <p class="text-[10px] mt-0.5 ${isActive ? 'text-gold' : 'text-slate-400'}">${u.desc}</p>
+          </button>
+        `;
+      }).join('');
+
+      const filterFn = item => appState.currentFilter === 'Semua Unit' || item.unit === appState.currentFilter;
+      let items = [];
+      if (appState.portalTab === 'all' || appState.portalTab === 'damage') {
+        items = items.concat(appState.damages.filter(filterFn).map(d => ({ ...d, kind: 'damage' })));
+      }
+      if (appState.portalTab === 'all' || appState.portalTab === 'request') {
+        items = items.concat(appState.requests.filter(filterFn).map(r => ({ ...r, kind: 'request' })));
+      }
+
+      if (items.length === 0) {
+        feedListEl.innerHTML = `
+          <div class="col-span-full text-center py-10 text-slate-400 text-xs font-semibold bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+            Belum ada data laporan atau pengajuan untuk filter <strong>${appState.currentFilter}</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      feedListEl.innerHTML = items.map(item => {
+        const isDmg = item.kind === 'damage';
+        const badgeCls = isDmg ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+        const badgeText = isDmg ? 'Kerusakan' : `Pengajuan · ${item.qty}`;
+        const statusCls = item.status === 'Selesai' || item.status === 'Disetujui'
+          ? 'bg-emerald-50 text-emerald-700'
+          : 'bg-slate-100 text-slate-700';
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:shadow-md transition-all flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold ${badgeCls}">${badgeText}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${statusCls}">${item.status}</span>
+              </div>
+              <h4 class="text-sm font-black text-navy leading-snug">${item.title}</h4>
+              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${isDmg ? item.desc : item.reason}</p>
+            </div>
+            <div class="pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-[10px] text-slate-500">
+              <span class="font-bold text-navy">${item.unit}</span>
+              <span>${item.time}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function openAuthModal() {
