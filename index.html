@@ -1679,13 +1679,13 @@
     // Gaya label (dipakai untuk cetak stiker, lembar A4, dan unduhan gambar)
     const LABEL_CSS = `
       .label { width: 80mm; height: 50mm; box-sizing: border-box; padding: 1.6mm; border: 0.5mm solid #000; display: flex; flex-direction: column; font-family: "Times New Roman", serif; color: #111; overflow: hidden; background: #fff; }
-      .hd { display: flex; align-items: center; justify-content: space-between; border-bottom: 0.6mm solid #000; padding-bottom: 1.2mm; }
+      .hd { display: flex; align-items: center; justify-content: space-between; margin: 0 -1.6mm; padding: 0 1.6mm 1.2mm; border-bottom: 0.5mm solid #000; }
       .lg { height: 16mm; width: 18mm; object-fit: contain; flex: none; }
       .ht { flex: 1; text-align: center; padding: 0 1.5mm; color: #000; }
       .ht p { margin: 0; font-size: 7.4pt; font-weight: bold; line-height: 1.2; white-space: nowrap; }
       .bd { flex: 1; display: flex; gap: 2mm; min-height: 0; }
       .main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-top: 1.4mm; position: relative; }
-      .side { width: 24mm; display: flex; flex-direction: column; align-items: center; border-left: 0.4mm solid #000; padding-top: 1.4mm; padding-left: 2mm; }
+      .side { width: 24mm; display: flex; flex-direction: column; align-items: center; border-left: 0.5mm solid #000; padding-top: 1.4mm; padding-left: 2mm; }
       .cap { margin: 0; font-family: Arial, sans-serif; font-size: 4.8pt; font-weight: bold; letter-spacing: 0.2pt; color: #000; text-transform: uppercase; }
       .rows { margin: 0.8mm 0 0; font-family: Arial, sans-serif; font-size: 6.6pt; color: #111; }
       .r { display: flex; align-items: baseline; margin: 0 0 0.9mm; }
@@ -1761,7 +1761,7 @@
 
     // Beberapa label tersusun di kertas A4, margin 0,3 cm (3 mm) di semua sisi
     function cetakA4(labels) {
-      const perHalaman = 10;   // 2 kolom x 5 baris stiker 8 x 5 cm
+      const perHalaman = 10;   // 2 kolom x 5 baris stiker 8 x 5 cm, jarak 2 mm agar aman dipotong
       const lembar = [];
       for (let i = 0; i < labels.length; i += perHalaman) {
         lembar.push(`<div class="lembar">${labels.slice(i, i + perHalaman).map(labelHtml).join('')}</div>`);
@@ -1770,7 +1770,7 @@
         <style>
           @page { size: A4; margin: 3mm; }
           html, body { margin: 0; padding: 0; }
-          .lembar { width: 160mm; display: flex; flex-wrap: wrap; align-content: flex-start; page-break-after: always; }
+          .lembar { width: 162mm; display: grid; grid-template-columns: repeat(2, 80mm); gap: 2mm; align-content: start; page-break-after: always; }
           .lembar:last-child { page-break-after: auto; }
           ${LABEL_CSS}
         </style></head><body>${lembar.join('')}
@@ -1817,7 +1817,7 @@
       showToast('Menyiapkan lembar A4...', 'info');
       const dpi = 300;
       const pxA4W = Math.round(210 / 25.4 * dpi), pxA4H = Math.round(297 / 25.4 * dpi);
-      const pxLabelW = Math.round(80 / 25.4 * dpi), pxLabelH = Math.round(50 / 25.4 * dpi), pxMargin = Math.round(3 / 25.4 * dpi);
+      const pxLabelW = Math.round(80 / 25.4 * dpi), pxLabelH = Math.round(50 / 25.4 * dpi), pxMargin = Math.round(3 / 25.4 * dpi), pxGap = Math.round(2 / 25.4 * dpi);
       const perHalaman = 10;
       const halaman = [];
       for (let i = 0; i < labels.length; i += perHalaman) halaman.push(labels.slice(i, i + perHalaman));
@@ -1829,7 +1829,7 @@
         for (let k = 0; k < halaman[h].length; k++) {
           const img = await labelKeGambar(halaman[h][k], dpi);
           const kolom = k % 2, baris = Math.floor(k / 2);
-          ctx.drawImage(img, pxMargin + kolom * pxLabelW, pxMargin + baris * pxLabelH, pxLabelW, pxLabelH);
+          ctx.drawImage(img, pxMargin + kolom * (pxLabelW + pxGap), pxMargin + baris * (pxLabelH + pxGap), pxLabelW, pxLabelH);
         }
         unduhGambar(canvas, `label-a4-${h + 1}.png`);
       }
