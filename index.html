@@ -1750,6 +1750,7 @@
           .goods th { font-weight: normal; }
           .sign { display: grid; grid-template-columns: 2fr 1fr; column-gap: 24px; margin-top: 18px; }
           .nm { margin-top: 0; }
+          .tgl { margin: 14px 0 0; }
           .gap { height: 60px; }
           .kepsek { text-align: center; margin-top: 26px; }
           u b { text-decoration: underline; }
@@ -1773,7 +1774,7 @@
         <table class="info">
           <tr><td>Pihak pertama</td><td>Miswak, S.Pd., Gr.</td></tr>
           <tr><td>Nomor Induk Pegawai</td><td>199604182026211017</td></tr>
-          <tr><td>Jabatan Struktural</td><td>Waka Sarpras</td></tr>
+          <tr><td>Jabatan Struktural</td><td>Waka Sarpras Sekolah Rakyat Terintegrasi 1 Sampang</td></tr>
           <tr><td>Pihak kedua (penerima)</td><td>${esc(d.penerima || '-')}</td></tr>
           <tr><td>Nomor Induk Pegawai</td><td>${esc(d.nip || '-')}</td></tr>
           <tr><td>Jabatan penerima</td><td>${esc(d.jabatan || '-')}</td></tr>
@@ -1784,8 +1785,9 @@
           <tr><td>1</td><td>${esc(d.itemName || item.name)}</td><td>${esc(d.qty)} unit</td><td>${sumber}</td></tr>
         </table>
         <p class="para">Barang tersebut diterima dalam keadaan baik dan jumlah sesuai. Penerima bertanggung jawab atas pemeliharaan barang di unit tersebut.</p>
+        <p class="tgl">Sampang, ${esc(tglPendek)}</p>
         <div class="sign">
-          <div>Sampang, ${esc(tglPendek)}<br>Yang menyerahkan,<br>Waka Sarpras<br>Sekolah Rakyat Terintegrasi 1 Sampang</div>
+          <div>Yang menyerahkan,<br>Waka Sarpras Sekolah Rakyat<br>Terintegrasi 1 Sampang</div>
           <div>Yang menerima<br>${esc(d.jabatan || 'Penanggung jawab unit')}</div>
           <div class="nm"><div class="gap"></div><u><b>Miswak, S.Pd., Gr.</b></u><br>NIP. 199604182026211017</div>
           <div class="nm"><div class="gap"></div><u><b>${esc(d.penerima || '-')}</b></u>${d.nip ? '<br>NIP. ' + esc(d.nip) : ''}</div>
