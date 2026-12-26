@@ -294,6 +294,10 @@
             </button>
             
             <p class="px-3 pt-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Kelola Data</p>
+            <button id="sideBtnIncoming" onclick="setActiveSidebar('sideBtnIncoming'); scrollToSection('secIncoming')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7m-9 4v10"/></svg>
+              Barang Masuk
+            </button>
             <button id="sideBtnUnits" onclick="setActiveSidebar('sideBtnUnits'); scrollToSection('secManageUnits')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-gold transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
               Data Unit &amp; Ruang
@@ -350,6 +354,7 @@
             <button id="tab_secDamages" onclick="setActiveSidebar('sideBtnDamages'); scrollToSection('secDamages')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Kerusakan</button>
             <button id="tab_secRequests" onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Pengajuan</button>
             <button id="tab_secManageAssets" onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Aset</button>
+            <button id="tab_secIncoming" onclick="setActiveSidebar('sideBtnIncoming'); scrollToSection('secIncoming')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Barang Masuk</button>
             <button id="tab_secManageUnits" onclick="setActiveSidebar('sideBtnUnits'); scrollToSection('secManageUnits')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Unit & Ruang</button>
             <button id="tab_secUsers" onclick="setActiveSidebar('sideBtnUsers'); scrollToSection('secUsers')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">User</button>
         </nav>
@@ -387,6 +392,41 @@
             <span id="badgeRequestsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">0 Data</span>
           </div>
           <div id="desktopRequestsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Barang Masuk (Waka) -->
+        <div id="secIncoming" class="space-y-5">
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5">
+              <form onsubmit="submitIncoming(event)" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+                <div>
+                  <h2 class="text-sm font-black text-navy">Catat Barang Masuk</h2>
+                  <p class="text-[11px] text-slate-500">Isi nomor surat jalan atau unggah foto bukti, minimal salah satu.</p>
+                </div>
+                <input id="incName" required maxlength="120" placeholder="Nama barang (mis: Kursi siswa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="incQty" type="number" min="1" required placeholder="Jumlah" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <input id="incDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                </div>
+                <input id="incSupplier" maxlength="120" placeholder="Pemasok / pengirim" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="incSuratJalan" maxlength="60" placeholder="Nomor surat jalan" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto bukti</label>
+                  <input id="incPhotoInput" type="file" accept="image/*" onchange="handleIncomingPhotoSelect(event)" class="block w-full text-[11px] text-slate-500" />
+                  <img id="incPhotoPreview" alt="Preview foto bukti" class="hidden mt-2 w-full max-h-40 object-cover rounded-xl" />
+                </div>
+                <textarea id="incNote" maxlength="500" rows="2" placeholder="Catatan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
+                <button id="btnSubmitIncoming" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Simpan Barang Masuk</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-black text-navy">Belum Disalurkan</h2>
+                <span id="incomingCount" class="text-xs font-bold text-slate-500"></span>
+              </div>
+              <div id="incomingList" class="space-y-3"></div>
+            </div>
+          </div>
         </div>
 
         <!-- Menu Data Unit & Nama ruang/kelas -->
@@ -908,6 +948,48 @@
     </div>
   </div>
 
+  <div id="incomingModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3">
+      <h3 class="text-sm font-black text-navy">Salurkan ke Unit</h3>
+      <p id="incModalInfo" class="text-xs text-slate-600"></p>
+      <label class="block text-[11px] font-bold text-slate-600">Unit tujuan</label>
+      <select id="incUnit" onchange="fillIncomingRooms()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+      <label class="block text-[11px] font-bold text-slate-600">Ruang / kelas</label>
+      <select id="incRoom" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+      <label class="block text-[11px] font-bold text-slate-600">Jumlah yang disalurkan</label>
+      <input id="incDistQty" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('incomingModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+        <button type="button" onclick="confirmDistribute()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Salurkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="incomingEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-sm font-black text-navy">Edit Catatan Barang Masuk</h3>
+      <p id="incEditHint" class="text-[11px] text-amber-700 font-semibold"></p>
+      <label class="block text-[11px] font-bold text-slate-600">Nama barang</label>
+      <input id="incEditName" maxlength="120" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="block text-[11px] font-bold text-slate-600">Jumlah</label>
+          <input id="incEditQty" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" /></div>
+        <div><label class="block text-[11px] font-bold text-slate-600">Tanggal</label>
+          <input id="incEditDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" /></div>
+      </div>
+      <label class="block text-[11px] font-bold text-slate-600">Pemasok</label>
+      <input id="incEditSupplier" maxlength="120" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">Nomor surat jalan</label>
+      <input id="incEditSJ" maxlength="60" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">Catatan</label>
+      <textarea id="incEditNote" maxlength="500" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('incomingEditModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+        <button type="button" onclick="saveIncomingEdit()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-navy border border-white/10"></div>
 
@@ -973,6 +1055,7 @@
       damages: [],
       requests: [],
       assets: [],
+      incoming: [],
       users: [],
       pendingApproval: { id: null, action: '' }
     };
@@ -1121,6 +1204,7 @@
         'sideBtnAssets',
         'sideBtnUnits',
         'sideBtnManageAssets',
+        'sideBtnIncoming',
         'sideBtnUsers',
         'sideBtnExport'
       ];
@@ -1423,6 +1507,213 @@
       }
     }
 
+    let pendingIncomingPhoto = '';
+    let pendingDistributeId = null;
+    let pendingEditIncomingId = null;
+
+    function todayLocal() {
+      const t = new Date();
+      t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
+      return t.toISOString().slice(0, 10);
+    }
+
+    function handleIncomingPhotoSelect(e) {
+      const input = e.target;
+      const preview = document.getElementById('incPhotoPreview');
+      preview?.classList.add('hidden');
+      const file = input.files?.[0];
+      pendingIncomingPhoto = '';
+      if (!file) return;
+      pendingIncomingPhoto = compressImage(file).then(url => {
+        if (preview) { preview.src = url; preview.classList.remove('hidden'); }
+        return url;
+      }).catch(err => {
+        input.value = '';
+        showToast(err.message, 'info');
+        return '';
+      });
+    }
+
+    async function submitIncoming(e) {
+      e.preventDefault();
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat mencatat barang masuk.', 'info');
+      const v = id => document.getElementById(id).value.trim();
+      const name = v('incName');
+      const qty = parseInt(v('incQty'), 10);
+      const date = v('incDate');
+      const suratJalan = v('incSuratJalan');
+      if (!name || !(qty > 0) || !date) return showToast('Nama, jumlah, dan tanggal wajib diisi.', 'info');
+      const btn = document.getElementById('btnSubmitIncoming');
+      if (btn) btn.disabled = true;
+      try {
+        const dataUrl = await pendingIncomingPhoto;
+        if (!suratJalan && !dataUrl) throw new Error('isi nomor surat jalan atau unggah foto bukti.');
+        let photoUrl = '';
+        if (dataUrl) {
+          showToast('Mengunggah foto bukti ke Google Drive...', 'info');
+          photoUrl = await uploadPhotoToGoogleDrive(dataUrl, `barang_masuk_${name}_${date}.jpg`, '', '');
+        }
+        await addDoc(collection(db, 'barang_masuk'), {
+          name, qty, remaining: qty, date,
+          supplier: v('incSupplier'), suratJalan, photoUrl,
+          note: v('incNote'), distributions: [],
+          createdAt: serverTimestamp(), createdBy: currentUser.email || ''
+        });
+        e.target.reset();
+        pendingIncomingPhoto = '';
+        document.getElementById('incPhotoPreview')?.classList.add('hidden');
+        document.getElementById('incDate').value = todayLocal();
+        showToast(`Barang masuk "${name}" berhasil dicatat.`);
+      } catch (err) {
+        showToast('Barang BELUM tercatat: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function distributedOf(item) {
+      return (item.distributions || []).reduce((t, d) => t + (Number(d.qty) || 0), 0);
+    }
+
+    function openEditIncoming(id) {
+      const item = (appState.incoming || []).find(x => x.id === id);
+      if (!item) return;
+      pendingEditIncomingId = id;
+      const set = (k, val) => { document.getElementById(k).value = val ?? ''; };
+      set('incEditName', item.name);
+      set('incEditQty', item.qty);
+      set('incEditDate', item.date);
+      set('incEditSupplier', item.supplier);
+      set('incEditSJ', item.suratJalan);
+      set('incEditNote', item.note);
+      const done = distributedOf(item);
+      document.getElementById('incEditHint').textContent = done
+        ? `Sudah disalurkan ${done} unit. Jumlah total tidak boleh kurang dari angka itu.`
+        : '';
+      document.getElementById('incomingEditModal').classList.remove('hidden');
+    }
+
+    async function saveIncomingEdit() {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat mengubah catatan.', 'info');
+      const item = (appState.incoming || []).find(x => x.id === pendingEditIncomingId);
+      if (!item) return;
+      const v = id => document.getElementById(id).value.trim();
+      const name = v('incEditName');
+      const qty = parseInt(v('incEditQty'), 10);
+      const date = v('incEditDate');
+      const suratJalan = v('incEditSJ');
+      const done = distributedOf(item);
+      if (!name || !(qty > 0) || !date) return showToast('Nama, jumlah, dan tanggal wajib diisi.', 'info');
+      if (qty < done) return showToast(`Jumlah tidak boleh kurang dari ${done} (sudah disalurkan).`, 'info');
+      if (!suratJalan && !item.photoUrl) return showToast('Isi nomor surat jalan, karena catatan ini belum punya foto bukti.', 'info');
+      try {
+        await updateDoc(doc(db, 'barang_masuk', item.id), {
+          name, qty, remaining: qty - done, date,
+          supplier: v('incEditSupplier'), suratJalan, note: v('incEditNote'),
+          updatedAt: serverTimestamp(), updatedBy: currentUser.email || ''
+        });
+        closeModal('incomingEditModal');
+        showToast('Catatan barang masuk diperbarui.');
+      } catch (err) {
+        showToast('Perubahan BELUM tersimpan: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function deleteIncoming(id) {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat menghapus catatan.', 'info');
+      const item = (appState.incoming || []).find(x => x.id === id);
+      if (!item) return;
+      if (distributedOf(item) > 0) {
+        return showToast('Catatan yang sudah pernah disalurkan tidak bisa dihapus, demi riwayat. Gunakan Edit untuk memperbaikinya.', 'info');
+      }
+      if (!confirm(`Hapus catatan barang masuk "${item.name}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+      try {
+        await deleteDoc(doc(db, 'barang_masuk', id));
+        showToast('Catatan barang masuk dihapus.');
+      } catch (err) {
+        showToast('Gagal menghapus: ' + (err.message || err), 'info');
+      }
+    }
+
+    function renderIncoming() {
+      const list = document.getElementById('incomingList');
+      if (!list) return;
+      const dateEl = document.getElementById('incDate');
+      if (dateEl && !dateEl.value) dateEl.value = todayLocal();
+      const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0);
+      const countEl = document.getElementById('incomingCount');
+      if (countEl) countEl.textContent = `${open.length} jenis barang · ${open.reduce((t, i) => t + (i.remaining || 0), 0)} unit menunggu`;
+      const now = Date.now();
+      list.innerHTML = open.length ? open.map(i => {
+        const days = i.createdAt?.toMillis ? Math.floor((now - i.createdAt.toMillis()) / 86400000) : 0;
+        const late = days >= 7;
+        const photo = safeUrl(i.photoUrl);
+        return `<div class="p-3.5 rounded-2xl border ${late ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50'} space-y-2.5">
+          <div class="flex items-start gap-3">
+            ${photo ? `<img src="${photo}" alt="Bukti" class="w-14 h-14 rounded-xl object-cover shrink-0" />` : ''}
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· sisa ${esc(i.remaining)} dari ${esc(i.qty)}</span></p>
+              <p class="text-[11px] text-slate-500">Masuk ${esc(i.date)} (${days} hari lalu)${i.supplier ? ' · ' + esc(i.supplier) : ''}</p>
+              <p class="text-[11px] text-slate-500">${i.suratJalan ? 'Surat jalan: ' + esc(i.suratJalan) : 'Tanpa nomor surat jalan'}</p>
+              ${late ? '<p class="text-[11px] font-bold text-rose-700">Sudah lebih dari 7 hari belum disalurkan</p>' : ''}
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="openDistribute(${jsArg(i.id)})" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Salurkan ke Unit</button>
+            <button type="button" onclick="openEditIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Edit</button>
+            <button type="button" onclick="deleteIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>
+          </div>
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Tidak ada barang yang menunggu disalurkan.</p>';
+    }
+
+    function openDistribute(id) {
+      const item = (appState.incoming || []).find(x => x.id === id);
+      if (!item) return;
+      pendingDistributeId = id;
+      document.getElementById('incModalInfo').textContent = `${item.name} · sisa ${item.remaining} unit`;
+      document.getElementById('incUnit').innerHTML = getActiveUnitsData().map(u => `<option value="${esc(u.name)}">${esc(u.name)}</option>`).join('');
+      fillIncomingRooms();
+      const q = document.getElementById('incDistQty');
+      q.value = item.remaining;
+      q.max = item.remaining;
+      document.getElementById('incomingModal').classList.remove('hidden');
+    }
+
+    function fillIncomingRooms() {
+      const unit = document.getElementById('incUnit').value;
+      const rooms = getActiveUnitsData().find(u => u.name === unit)?.rooms || [];
+      document.getElementById('incRoom').innerHTML = rooms.length
+        ? rooms.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')
+        : '<option value="">(belum ada ruang di unit ini)</option>';
+    }
+
+    async function confirmDistribute() {
+      const item = (appState.incoming || []).find(x => x.id === pendingDistributeId);
+      if (!item) return;
+      const unit = document.getElementById('incUnit').value;
+      const room = pickRoom(unit, document.getElementById('incRoom').value);
+      if (room === null) return;
+      const qty = parseInt(document.getElementById('incDistQty').value, 10);
+      if (!(qty > 0) || qty > item.remaining) return showToast(`Jumlah harus antara 1 dan ${item.remaining}.`, 'info');
+      try {
+        // Foto tidak disalin ke aset agar menghapus aset tidak ikut menghapus foto bukti barang masuk
+        await addDoc(collection(db, 'aset'), {
+          unit, condition: 'Baik', room, name: item.name, qty, photoUrl: '',
+          sumber: 'barang_masuk', sumberId: item.id,
+          createdAt: serverTimestamp(), createdBy: currentUser.email || ''
+        });
+        await updateDoc(doc(db, 'barang_masuk', item.id), {
+          remaining: item.remaining - qty,
+          distributions: [...(item.distributions || []), { unit, room, qty, date: todayLocal() }]
+        });
+        closeModal('incomingModal');
+        showToast(`${qty} ${item.name} disalurkan ke ${unit}${room ? ' · ' + room : ''}.`);
+      } catch (err) {
+        showToast('Penyaluran BELUM tercatat: ' + (err.message || err), 'info');
+      }
+    }
+
     function renderAll() {
       syncUnitDropdowns();
       renderPortal();
@@ -1432,7 +1723,7 @@
       renderUnitsManager();
     }
 
-    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secManageUnits', 'secUsers'];
+    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secManageUnits', 'secUsers'];
     let activePanel = 'secOverview';
 
     function scrollToSection(id) {
@@ -2351,12 +2642,14 @@
     let unsubRequests = null;
     let unsubUsers = null;
     let unsubAssets = null;
+    let unsubIncoming = null;
     let unsubUnits = null;
     function startFirestoreListeners() {
       if (!db) return;
       if (unsubDamages) unsubDamages();
       if (unsubRequests) unsubRequests();
       if (unsubAssets) unsubAssets();
+      if (unsubIncoming) unsubIncoming();
       if (unsubUnits) unsubUnits();
       try {
         unsubUnits = onSnapshot(collection(db, 'units'), (snapshot) => {
@@ -2424,6 +2717,12 @@
           appState.requests = items;
           renderAll();
         }, err => console.warn('Firestore pengajuan_kebutuhan error:', err.message));
+
+        unsubIncoming = onSnapshot(collection(db, 'barang_masuk'), (snapshot) => {
+          appState.incoming = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+          renderIncoming();
+        }, err => console.warn('Firestore barang_masuk error:', err.message));
 
         unsubAssets = onSnapshot(collection(db, 'aset'), (snapshot) => {
           const items = snapshot.docs.map(d => ({
@@ -2707,6 +3006,7 @@
     }
 
     Object.assign(window, {
+      submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
@@ -2719,7 +3019,7 @@
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
-      handleAssetPhotoSelect, submitNewAsset, deleteAssetItem,
+      handleAssetPhotoSelect, submitNewAsset, submitIncoming, handleIncomingPhotoSelect, openDistribute, fillIncomingRooms, confirmDistribute, deleteAssetItem,
       openEditAssetModal, confirmEditAsset,
       selectManageUnit, submitNewUnit, editUnitItem, deleteUnitItem,
       submitNewRoom, editRoomItem, deleteRoomItem,
@@ -2729,6 +3029,7 @@
     window.onload = function () {
       renderHeaderAuth();
       renderAll();
+      renderIncoming();
       scrollToSection('secOverview');
       startFirestoreListeners();
     };
