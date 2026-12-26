@@ -202,7 +202,6 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Lampiran Foto (Opsional)</label>
               <input type="file" accept="image/*" onchange="handleDamagePhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white cursor-pointer" />
-              <button type="button" onclick="openTimemark()" class="mt-2 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Buka Timemark (foto ber-stempel waktu)</button>
               <p class="mt-1.5 text-[11px] text-slate-500 leading-relaxed">Pakai Timemark untuk foto ber-stempel waktu: buka aplikasi Timemark, ambil foto, lalu pilih hasilnya dari galeri di atas.</p>
               <img id="mobDmgPhotoPreview" alt="Preview" class="hidden w-full max-h-44 object-cover rounded-2xl mt-2.5 border border-slate-200" />
             </div>
@@ -483,7 +482,6 @@
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Aset (Opsional)</label>
                 <input id="assetPhotoInput" type="file" accept="image/*" onchange="handleAssetPhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white hover:file:bg-navy-dark cursor-pointer" />
-              <button type="button" onclick="openTimemark()" class="mt-2 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Buka Timemark (foto ber-stempel waktu)</button>
               <p class="mt-1.5 text-[11px] text-slate-500 leading-relaxed">Pakai Timemark untuk foto ber-stempel waktu: buka aplikasi Timemark, ambil foto, lalu pilih hasilnya dari galeri di atas.</p>
                 <img id="assetPhotoPreview" alt="Preview Aset" class="hidden w-full max-h-40 object-cover rounded-xl mt-2 border border-slate-200" />
               </div>
@@ -532,7 +530,7 @@
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Peran (Role)</label>
                   <select id="adminUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                     <option value="user">USER (Guru / Wali Asrama)</option>
-                    
+                    <option value="admin">ADMIN (Waka / Pengelola Sarpras)</option>
                   </select>
                 </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Daftarkan User</button>
@@ -996,6 +994,7 @@
 
     let extraAdmin = false;   // akun Google yang ditunjuk Admin Utama
     let unsubAdmins = null;
+    let unsubAdminUid = null;
 
     function isAdminUser() {
       return isPrimaryAdmin() || extraAdmin;
@@ -1658,25 +1657,6 @@
       return job.catch(() => '');
     }
 
-    // Timemark (Android): minta Timemark mengambil foto; bila gagal, beri petunjuk jelas
-    const TIMEMARK_PKG = 'com.oceangalaxy.camera.new';
-    function openTimemark() {
-      if (!/Android/i.test(navigator.userAgent)) {
-        return showToast('Tombol ini hanya untuk HP Android. Di iPhone, buka Timemark sendiri lalu pilih fotonya dari galeri.', 'info');
-      }
-      const store = 'https://play.google.com/store/apps/details?id=' + TIMEMARK_PKG;
-      const link = 'intent://#Intent;action=android.media.action.IMAGE_CAPTURE;package=' + TIMEMARK_PKG +
-        ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
-      let left = false;
-      const onHide = () => { left = true; };
-      document.addEventListener('visibilitychange', onHide, { once: true });
-      window.location.href = link;
-      setTimeout(() => {
-        document.removeEventListener('visibilitychange', onHide);
-        if (!left && !document.hidden) showToast('Timemark tidak bisa dibuka dari browser ini. Buka Timemark manual, lalu pilih fotonya dari galeri.', 'info');
-      }, 1800);
-    }
-
     function handleDamagePhotoSelect(e) {
       pendingDamagePhoto = preparePhoto(e.target, 'mobDmgPhotoPreview');
     }
@@ -1839,6 +1819,7 @@
         await updateProfile(cred.user, { displayName: name });
         const oldDocs = appState.users.filter(u => (u.email || '').toLowerCase() === email && u.id !== cred.user.uid);
         await setDoc(doc(db, 'users', cred.user.uid), { name, email, role, unit: '-', status: 'approved', createdAt: serverTimestamp() });
+        if (role === 'admin') await setDoc(doc(db, 'admins', cred.user.uid), { name, email, createdAt: serverTimestamp() });
         for (const old of oldDocs) await deleteDoc(doc(db, 'users', old.id));
       } catch (err) {
         await deleteUser(cred.user).catch(() => {});
@@ -1892,12 +1873,12 @@
     function downloadUserTemplate() {
       if (typeof XLSX !== 'undefined') {
         const wsData = [
-          ['Nama', 'Password'],
-          ['Ibu Siti Aminah', 'Sarpras2026'],
-          ['Bpk Ahmad Fauzi', 'Sarpras2026']
+          ['Nama', 'Password', 'Peran'],
+          ['Ibu Siti Aminah', 'Sarpras2026', 'user'],
+          ['Bpk Ahmad Fauzi', 'Sarpras2026', 'admin']
         ];
         const ws = XLSX.utils.aoa_to_sheet(wsData);
-        ws['!cols'] = [{ wch: 26 }, { wch: 18 }];
+        ws['!cols'] = [{ wch: 26 }, { wch: 18 }, { wch: 10 }];
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Template User');
         XLSX.writeFile(wb, 'template_user_sarpras.xlsx');
@@ -1938,7 +1919,8 @@
           const password = String(r[1] || '').trim();
           if (!name || !password) continue;
           try {
-            await createAccount(name, password, 'user');
+            const role = String(r[2] || '').trim().toLowerCase() === 'admin' ? 'admin' : 'user';
+            await createAccount(name, password, role);
             count++;
           } catch (err) {
             failed.push(`${name}: ${accountError(err)}`);
@@ -1984,6 +1966,7 @@
       if (!pendingDeleteUserId) return;
       try {
         await deleteDoc(doc(db, 'users', pendingDeleteUserId));
+        await deleteDoc(doc(db, 'admins', pendingDeleteUserId)).catch(() => {});
         closeModal('deleteUserModal');
         showToast('User berhasil dihapus.');
       } catch (err) {
@@ -2500,7 +2483,8 @@
     function watchUsers() {
       if (unsubUsers) unsubUsers();
       if (unsubAdmins) unsubAdmins();
-      unsubUsers = unsubAdmins = null;
+      if (unsubAdminUid) unsubAdminUid();
+      unsubUsers = unsubAdmins = unsubAdminUid = null;
       extraAdmin = false;
       memberStatus = null;
       adminChecked = false;
@@ -2520,22 +2504,21 @@
           renderHeaderAuth();
         }, err => console.warn('Firestore users error:', err.message));
         unsubAdmins = onSnapshot(collection(db, 'admins'), (snapshot) => {
-          renderAdminList(snapshot.docs.map(d => d.id));
+          renderAdminList(snapshot.docs.map(d => ({ id: d.id, label: d.data().name ? `${d.data().name} (${d.data().email || d.id})` : d.id })));
         }, err => showToast('Gagal memuat daftar admin: ' + err.message, 'info'));
         return;
       }
 
       const user = currentUser;
       const failed = err => showToast('Gagal mengecek akses akun: ' + err.message, 'info');
+      let byEmail = false, byUid = false;
+      const refresh = () => { extraAdmin = byEmail || byUid; adminChecked = true; applyAccess(); };
       if (user.email && user.emailVerified) {
-        unsubAdmins = onSnapshot(doc(db, 'admins', user.email.toLowerCase()), (snap) => {
-          extraAdmin = snap.exists();
-          adminChecked = true;
-          applyAccess();
-        }, err => { adminChecked = true; applyAccess(); failed(err); });
+        unsubAdmins = onSnapshot(doc(db, 'admins', user.email.toLowerCase()), (snap) => { byEmail = snap.exists(); refresh(); }, err => { refresh(); failed(err); });
       } else {
         adminChecked = true;
       }
+      unsubAdminUid = onSnapshot(doc(db, 'admins', user.uid), (snap) => { byUid = snap.exists(); refresh(); }, err => { refresh(); failed(err); });
       unsubUsers = onSnapshot(doc(db, 'users', user.uid), async (snap) => {
         if (snap.exists()) {
           memberStatus = snap.data().status || 'approved';
@@ -2561,13 +2544,13 @@
       }
     }
 
-    function renderAdminList(emails) {
+    function renderAdminList(items) {
       const el = document.getElementById('adminGoogleList');
       if (!el) return;
-      el.innerHTML = emails.length ? emails.map(email => `
+      el.innerHTML = items.length ? items.map(item => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
-          <span class="font-bold text-navy truncate">${esc(email)}</span>
-          <button type="button" onclick="removeGoogleAdmin(${jsArg(email)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold shrink-0">Cabut</button>
+          <span class="font-bold text-navy truncate">${esc(item.label)}</span>
+          <button type="button" onclick="removeGoogleAdmin(${jsArg(item.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold shrink-0">Cabut</button>
         </div>`).join('') : '<p class="text-[11px] text-slate-500">Belum ada admin tambahan.</p>';
     }
 
