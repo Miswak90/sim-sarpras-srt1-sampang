@@ -998,6 +998,9 @@
       <input id="incNip" maxlength="30" placeholder="Contoh: 199604182026211017" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
       <label class="block text-[11px] font-bold text-slate-600">Jabatan penerima</label>
       <input id="incJabatan" maxlength="100" placeholder="Contoh: Wali Asrama" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">Foto lampiran BAST (opsional)</label>
+      <input id="distPhotoInput" type="file" accept="image/*" onchange="handleDistPhotoSelect(event)" class="block w-full text-[11px] text-slate-500" />
+      <img id="distPhotoPreview" alt="Preview lampiran" class="hidden w-full max-h-40 object-cover rounded-xl" />
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="closeModal('incomingModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
         <button type="button" onclick="confirmDistribute()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Salurkan</button>
@@ -1797,6 +1800,11 @@
           <div class="gap"></div>
           <u><b>Denok Setyowati, S.Pd., M.Pd</b></u><br>NIP. 198207242010012006
         </div>
+        ${safeUrl(d.lampiranUrl) ? `<div style="page-break-before: always; text-align: center;">
+          <p class="judul">LAMPIRAN</p>
+          <p class="center">Foto serah terima barang · ${esc(d.itemName || item.name)} · ${esc(d.unit)}${d.room ? ' / ' + esc(d.room) : ''}</p>
+          <img src="${safeUrl(d.lampiranUrl)}" alt="Lampiran BAST" style="max-width: 100%; max-height: 200mm; object-fit: contain;" />
+        </div>` : ''}
         <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
         </body></html>`;
       const w = window.open('', '_blank');
@@ -1805,6 +1813,24 @@
     }
 
     let pendingDistEdit = null;
+    let pendingDistPhoto = '';
+
+    function handleDistPhotoSelect(e) {
+      const input = e.target;
+      const preview = document.getElementById('distPhotoPreview');
+      preview?.classList.add('hidden');
+      const file = input.files?.[0];
+      pendingDistPhoto = '';
+      if (!file) return;
+      pendingDistPhoto = compressImage(file).then(url => {
+        if (preview) { preview.src = url; preview.classList.remove('hidden'); }
+        return url;
+      }).catch(err => {
+        input.value = '';
+        showToast(err.message, 'info');
+        return '';
+      });
+    }
 
     function openEditDistribution(itemId, idx) {
       const item = (appState.incoming || []).find(x => x.id === itemId);
@@ -1920,6 +1946,9 @@
       const q = document.getElementById('incDistQty');
       q.value = item.remaining;
       q.max = item.remaining;
+      pendingDistPhoto = '';
+      document.getElementById('distPhotoInput').value = '';
+      document.getElementById('distPhotoPreview').classList.add('hidden');
       document.getElementById('incomingModal').classList.remove('hidden');
     }
 
@@ -2010,6 +2039,12 @@
       const nomor = document.getElementById('incNomor').value.trim();
       if (!penerima) return showToast('Nama penerima wajib diisi untuk berita acara.', 'info');
       try {
+        const photoData = await pendingDistPhoto;
+        let lampiranUrl = '';
+        if (photoData) {
+          showToast('Mengunggah foto lampiran...', 'info');
+          lampiranUrl = await uploadPhotoToGoogleDrive(photoData, `lampiran_bast_${item.name}_${todayLocal()}.jpg`, '', '');
+        }
         // Foto tidak disalin ke aset agar menghapus aset tidak ikut menghapus foto bukti barang masuk
         const distId = newDistId();
         await addDoc(collection(db, 'aset'), {
@@ -2020,10 +2055,11 @@
         await updateDoc(doc(db, 'barang_masuk', item.id), {
           remaining: item.remaining - qty,
           distributions: [...(item.distributions || []), {
-            unit, room, qty, penerima, jabatan, nomor, nip, distId, date: todayLocal(),
+            unit, room, qty, penerima, jabatan, nomor, nip, distId, lampiranUrl, date: todayLocal(),
             itemName: item.name, suratJalan: item.suratJalan || '', supplier: item.supplier || '', masuk: item.date || ''
           }]
         });
+        pendingDistPhoto = '';
         closeModal('incomingModal');
         showToast(`${qty} ${item.name} disalurkan ke ${unit}${room ? ' · ' + room : ''}.`);
       } catch (err) {
