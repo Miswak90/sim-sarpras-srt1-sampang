@@ -1034,8 +1034,7 @@
           nav.innerHTML = `
             <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
             <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Dashboard Waka</button>
-            <button id="btnModeUsers" onclick="openUsersMenu()" class="${isPrimaryAdmin() ? '' : 'hidden '}flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-sky-300 hover:bg-white/10">Kelola User${pendingCount > 0 ? ` (${pendingCount})` : ''}</button>
-            <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-amber-300 hover:bg-white/10">Ekspor CSV</button>
+
           `;
         } else if (isApproved()) {
           nav.innerHTML = `
