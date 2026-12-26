@@ -183,17 +183,17 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-              <input id="mobDmgRoom" list="mobDmgRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              <input id="mobDmgRoom" maxlength="100" list="mobDmgRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
               <datalist id="mobDmgRoomList"></datalist>
               <div id="mobDmgRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
-              <input id="mobDmgTitle" type="text" required placeholder="Contoh: Keran kamar mandi bocor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              <input id="mobDmgTitle" maxlength="150" type="text" required placeholder="Contoh: Keran kamar mandi bocor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi</label>
-              <textarea id="mobDmgDesc" rows="3" required placeholder="Jelaskan lokasi dan kondisi kerusakan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></textarea>
+              <textarea id="mobDmgDesc" maxlength="2000" rows="3" required placeholder="Jelaskan lokasi dan kondisi kerusakan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></textarea>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Lampiran Foto (Opsional)</label>
@@ -226,13 +226,13 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-              <input id="mobReqRoom" list="mobReqRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+              <input id="mobReqRoom" maxlength="100" list="mobReqRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
               <datalist id="mobReqRoomList"></datalist>
               <div id="mobReqRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Barang / Kebutuhan</label>
-              <input id="mobReqTitle" type="text" required placeholder="Contoh: Lampu LED 18W" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+              <input id="mobReqTitle" maxlength="150" type="text" required placeholder="Contoh: Lampu LED 18W" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
@@ -240,7 +240,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
-              <textarea id="mobReqDesc" rows="3" required placeholder="Jelaskan urgensi pengajuan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white"></textarea>
+              <textarea id="mobReqDesc" maxlength="2000" rows="3" required placeholder="Jelaskan urgensi pengajuan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white"></textarea>
             </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-dark text-xs font-extrabold shadow-md shadow-amber-500/20 transition-all">Kirim Pengajuan</button>
           </form>
@@ -479,6 +479,15 @@
             </div>
             <span id="badgeUsersCount" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold self-start sm:self-auto">0 User</span>
           </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs font-black text-navy uppercase tracking-wider">Admin dengan Akun Google</h3>
+            <p class="text-[11px] text-slate-600">Masukkan Gmail yang boleh membuka Dashboard. Orangnya masuk lewat "Lanjutkan dengan Google".</p>
+            <form onsubmit="addGoogleAdmin(event)" class="flex gap-2">
+              <input id="newAdminEmail" type="email" required placeholder="nama@gmail.com" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-navy text-white text-xs font-extrabold shrink-0">Jadikan Admin</button>
+            </form>
+            <div id="adminGoogleList" class="space-y-2"></div>
+          </div>
           <div class="grid lg:grid-cols-12 gap-5">
             <div class="lg:col-span-5 space-y-4">
               <!-- Form Satuan (Nama & Password) -->
@@ -496,7 +505,7 @@
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Peran (Role)</label>
                   <select id="adminUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                     <option value="user">USER (Guru / Wali Asrama)</option>
-                    <option value="admin">ADMIN (Waka / Pengelola Sarpras)</option>
+                    
                   </select>
                 </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Daftarkan User</button>
@@ -520,6 +529,7 @@
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar User Terdaftar (Firebase)</h3>
                 <button type="button" onclick="copyInviteTemplate()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-all">Salin Template WA</button>
+                <button type="button" onclick="removeStoredPasswords()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition-all">Hapus Password Tersimpan</button>
               </div>
               <div id="adminUsersList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
             </div>
@@ -690,7 +700,7 @@
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
-          <input id="editDmgTitle" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <input id="editDmgTitle" maxlength="150" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
@@ -745,7 +755,7 @@
         <div class="grid grid-cols-3 gap-2">
           <div class="col-span-2">
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Kebutuhan</label>
-            <input id="editReqTitle" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+            <input id="editReqTitle" maxlength="150" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
@@ -872,10 +882,10 @@
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
       createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider,
-      signInWithPopup, signOut
+      signInWithPopup, signOut, setPersistence, inMemoryPersistence, deleteUser
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, deleteField,
       onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -933,16 +943,23 @@
       pendingApproval: { id: null, action: '' }
     };
 
+    // Semua teks dari pengguna/database WAJIB lewat esc() sebelum masuk innerHTML
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    // Untuk argumen di dalam atribut onclick="..."
+    function jsArg(v) { return esc(JSON.stringify(String(v ?? ''))); }
+    function safeUrl(u) { return /^https:\/\//i.test(String(u || '')) ? esc(u) : ''; }
+
     function isPrimaryAdmin() {
       return !!(currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
     }
 
+    let extraAdmin = false;   // akun Google yang ditunjuk Admin Utama
+    let unsubAdmins = null;
+
     function isAdminUser() {
-      if (isPrimaryAdmin()) return true;
-      if (!currentUser || !currentUser.email) return false;
-      const email = currentUser.email.toLowerCase();
-      const matched = appState.users.find(u => (u.email || '').toLowerCase() === email);
-      return !!(matched && matched.role === 'admin');
+      return isPrimaryAdmin() || extraAdmin;
     }
 
     function formatRelativeTime(ts) {
@@ -970,12 +987,16 @@
         adminBanner.classList.toggle('hidden', !admin);
       }
 
+      for (const id of ['secUsers', 'sideBtnUsers']) {
+        document.getElementById(id)?.classList.toggle('hidden', !isPrimaryAdmin());
+      }
+
       if (nav) {
         if (admin) {
           nav.innerHTML = `
             <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
             <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Dashboard Waka</button>
-            <button id="btnModeUsers" onclick="openUsersMenu()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-sky-300 hover:bg-white/10">Kelola User</button>
+            <button id="btnModeUsers" onclick="openUsersMenu()" class="${isPrimaryAdmin() ? '' : 'hidden '}flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-sky-300 hover:bg-white/10">Kelola User</button>
             <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-amber-300 hover:bg-white/10">Ekspor CSV</button>
           `;
         } else if (currentUser) {
@@ -1001,9 +1022,9 @@
           const initials = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
           authArea.innerHTML = `
             <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1.5">
-              <div class="w-7 h-7 rounded-xl bg-gold text-navy-dark font-black text-[11px] flex items-center justify-center shrink-0">${initials}</div>
+              <div class="w-7 h-7 rounded-xl bg-gold text-navy-dark font-black text-[11px] flex items-center justify-center shrink-0">${esc(initials)}</div>
               <div class="hidden sm:block leading-tight max-w-[140px]">
-                <p class="text-[11px] font-bold text-white truncate">${displayName}</p>
+                <p class="text-[11px] font-bold text-white truncate">${esc(displayName)}</p>
                 <p class="text-[9px] font-bold text-gold truncate">${roleLabel}</p>
               </div>
               <button onclick="handleSignOut()" class="px-2.5 py-1 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-[10px] font-extrabold transition-all">Logout</button>
@@ -1107,7 +1128,7 @@
         let opts = '';
         if (id === 'desktopUnitFilter') opts += `<option value="Semua Unit">Semua Unit</option>`;
         if (id === 'editUserUnit') opts += `<option value="-">-</option>`;
-        opts += UNITS_LIST.map(name => `<option value="${name}">${name}</option>`).join('');
+        opts += UNITS_LIST.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
         el.innerHTML = opts;
         if (prev && Array.from(el.options).some(o => o.value === prev)) {
           el.value = prev;
@@ -1124,7 +1145,7 @@
       if (!unitEl || !listEl) return;
       const unitObj = getActiveUnitsData().find(u => u.name === unitEl.value);
       const rooms = unitObj && Array.isArray(unitObj.rooms) ? unitObj.rooms : [];
-      listEl.innerHTML = rooms.map(r => `<option value="${r}"></option>`).join('');
+      listEl.innerHTML = rooms.map(r => `<option value="${esc(r)}"></option>`).join('');
 
       const chipMap = {
         mobDmgRoomList: { inputId: 'mobDmgRoom', chipId: 'mobDmgRoomChips' },
@@ -1137,11 +1158,10 @@
       if (!chipEl) return;
       if (rooms.length) {
         chipEl.innerHTML = rooms.map(r => {
-          const safe = String(r).replace(/'/g, "\\'");
-          return `<button type="button" onclick="document.getElementById('${cfg.inputId}').value='${safe}'" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy hover:text-white border border-slate-200 text-[10px] font-bold text-navy transition-all">${r}</button>`;
+          return `<button type="button" onclick="document.getElementById('${cfg.inputId}').value=${jsArg(r)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy hover:text-white border border-slate-200 text-[10px] font-bold text-navy transition-all">${esc(r)}</button>`;
         }).join('');
       } else {
-        chipEl.innerHTML = `<span class="text-[10px] text-slate-500 italic">Belum ada Nama ruang/kelas terdaftar untuk unit ${unitEl.value}. Anda tetap bisa mengetik manual di kolom atas.</span>`;
+        chipEl.innerHTML = `<span class="text-[10px] text-slate-500 italic">Belum ada Nama ruang/kelas terdaftar untuk unit ${esc(unitEl.value)}. Anda tetap bisa mengetik manual di kolom atas.</span>`;
       }
     }
 
@@ -1305,14 +1325,14 @@
           const active = u.id === appState.selectedManageUnitId;
           const roomCount = Array.isArray(u.rooms) ? u.rooms.length : 0;
           return `
-            <div onclick="selectManageUnit('${u.id}')" class="cursor-pointer p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${active ? 'bg-navy text-white border-navy shadow-md' : 'bg-slate-50 text-navy border-slate-200 hover:border-gold'}">
+            <div onclick="selectManageUnit(${jsArg(u.id)})" class="cursor-pointer p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${active ? 'bg-navy text-white border-navy shadow-md' : 'bg-slate-50 text-navy border-slate-200 hover:border-gold'}">
               <div class="min-w-0">
-                <p class="text-xs font-extrabold truncate">${u.name}</p>
+                <p class="text-xs font-extrabold truncate">${esc(u.name)}</p>
                 <p class="text-[10px] ${active ? 'text-gold' : 'text-slate-500'}">${roomCount} ruang/kelas</p>
               </div>
               <div class="flex gap-1 shrink-0" onclick="event.stopPropagation()">
-                <button type="button" onclick="editUnitItem('${u.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-sky-50 text-sky-700'}">Edit</button>
-                <button type="button" onclick="deleteUnitItem('${u.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-rose-500/80 text-white hover:bg-rose-600' : 'bg-rose-50 text-rose-700'}">Hapus</button>
+                <button type="button" onclick="editUnitItem(${jsArg(u.id)})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-sky-50 text-sky-700'}">Edit</button>
+                <button type="button" onclick="deleteUnitItem(${jsArg(u.id)})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-rose-500/80 text-white hover:bg-rose-600' : 'bg-rose-50 text-rose-700'}">Hapus</button>
               </div>
             </div>
           `;
@@ -1329,10 +1349,10 @@
       if (roomsEl) {
         roomsEl.innerHTML = rooms.length ? rooms.map((r, idx) => `
           <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-navy truncate">${r}</span>
+            <span class="font-bold text-navy truncate">${esc(r)}</span>
             <div class="flex gap-1 shrink-0">
-              <button type="button" onclick="editRoomItem('${selectedUnit.id}', ${idx})" class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold">Edit</button>
-              <button type="button" onclick="deleteRoomItem('${selectedUnit.id}', ${idx})" class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
+              <button type="button" onclick="editRoomItem(${jsArg(selectedUnit.id)}, ${idx})" class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold">Edit</button>
+              <button type="button" onclick="deleteRoomItem(${jsArg(selectedUnit.id)}, ${idx})" class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
             </div>
           </div>
         `).join('') : `<p class="col-span-full text-[11px] text-slate-400 text-center py-6 bg-white rounded-xl border border-dashed border-slate-200">Belum ada ruang/kelas di unit ini. Tambahkan menggunakan form di atas.</p>`;
@@ -1503,7 +1523,7 @@
       if (type === 'requests' || type === 'all') {
         appState.requests.forEach(r => rows.push(['Pengajuan', r.unit, r.title, `${r.qty} (${r.priority})`, r.reporter, r.status, r.adminNote || '']));
       }
-      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1515,7 +1535,11 @@
 
     function handleDamagePhotoSelect(e) {
       const file = e.target.files?.[0];
-      if (!file) return;
+      if (!file) {
+        pendingDamagePhoto = '';
+        document.getElementById('mobDmgPhotoPreview')?.classList.add('hidden');
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (ev) => {
         pendingDamagePhoto = ev.target.result;
@@ -1574,10 +1598,8 @@
       if (!isAdminUser()) return;
       const item = appState.assets.find(a => a.id === id);
       try {
-        if (item?.photoUrl) {
-          await deletePhotoFromGoogleDrive(item.photoUrl);
-        }
         await deleteDoc(doc(db, 'aset', id));
+        if (item?.photoUrl) await deletePhotoFromGoogleDrive(item.photoUrl);
         showToast('Aset & foto berhasil dihapus.');
       } catch (err) {
         showToast('Gagal menghapus aset: ' + (err.message || err), 'info');
@@ -1666,13 +1688,9 @@
     async function confirmDeleteItem() {
       if (!pendingDeleteItem) return;
       try {
-        if (pendingDeleteItem.col === 'laporan_kerusakan') {
-          const dmg = appState.damages.find(d => d.id === pendingDeleteItem.id);
-          if (dmg?.photoUrl) {
-            await deletePhotoFromGoogleDrive(dmg.photoUrl);
-          }
-        }
+        const dmg = pendingDeleteItem.col === 'laporan_kerusakan' ? appState.damages.find(d => d.id === pendingDeleteItem.id) : null;
         await deleteDoc(doc(db, pendingDeleteItem.col, pendingDeleteItem.id));
+        if (dmg?.photoUrl) await deletePhotoFromGoogleDrive(dmg.photoUrl);
         closeModal('deleteItemModal');
         showToast(`"${pendingDeleteItem.title}" berhasil dihapus.`);
       } catch (err) {
@@ -1682,21 +1700,67 @@
       }
     }
 
+    // Membuat akun login di Firebase Auth tanpa mengeluarkan admin dari sesinya.
+    // Password TIDAK disimpan di Firestore.
+    async function createAccount(name, password, role) {
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.');
+      const email = `${slug}@srt1sampang.sch.id`;
+      if (!secondaryAuth) {
+        secondaryAuth = getAuth(initializeApp(firebaseConfig, 'secondary'));
+        await setPersistence(secondaryAuth, inMemoryPersistence);
+      }
+      const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+      try {
+        await updateProfile(cred.user, { displayName: name });
+        const oldDocs = appState.users.filter(u => (u.email || '').toLowerCase() === email && u.id !== cred.user.uid);
+        await setDoc(doc(db, 'users', cred.user.uid), { name, email, role, unit: '-', createdAt: serverTimestamp() });
+        for (const old of oldDocs) await deleteDoc(doc(db, 'users', old.id));
+      } catch (err) {
+        await deleteUser(cred.user).catch(() => {});
+        throw err;
+      } finally {
+        await signOut(secondaryAuth).catch(() => {});
+      }
+    }
+
+    function accountError(err) {
+      if (err.code === 'auth/email-already-in-use') return 'Nama ini sudah punya akun login.';
+      if (err.code === 'auth/weak-password') return 'Password minimal 6 karakter.';
+      return err.message || String(err);
+    }
+
     async function adminRegisterUser(e) {
       e.preventDefault();
       if (!isPrimaryAdmin()) {
         return showToast('Hanya Admin Utama (sagauteam@gmail.com) yang dapat menetapkan peran Admin/User.', 'info');
       }
+      const form = e.target;
+      const btn = form.querySelector('button[type="submit"]');
       const name = document.getElementById('adminUserName').value.trim();
       const password = document.getElementById('adminUserPass').value.trim();
       const role = document.getElementById('adminUserRole')?.value || 'user';
-      const email = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}@srt1sampang.sch.id`;
+      if (btn) btn.disabled = true;
       try {
-        await addDoc(collection(db, 'users'), { name, email, password, role, unit: '-', createdAt: serverTimestamp() });
-        e.target.reset();
-        showToast(`${role === 'admin' ? 'Admin' : 'User'} "${name}" berhasil ditambahkan.`);
+        await createAccount(name, password, role);
+        form.reset();
+        showToast(`Akun ${role === 'admin' ? 'Admin' : 'User'} "${name}" berhasil dibuat.`);
       } catch (err) {
-        showToast('Gagal mendaftarkan user: ' + err.message, 'info');
+        showToast('Gagal mendaftarkan user: ' + accountError(err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function removeStoredPasswords() {
+      if (!isPrimaryAdmin()) return showToast('Hanya Admin Utama yang dapat melakukan ini.', 'info');
+      const targets = appState.users.filter(u => u.password !== undefined);
+      if (!targets.length) return showToast('Tidak ada password tersimpan.');
+      if (!confirm(`Hapus password tersimpan dari ${targets.length} data user? Tindakan ini tidak bisa dibatalkan.`)) return;
+      try {
+        for (const u of targets) await updateDoc(doc(db, 'users', u.id), { password: deleteField() });
+        showToast(`Password pada ${targets.length} data user sudah dihapus.`);
+      } catch (err) {
+        showToast('Gagal menghapus password: ' + err.message, 'info');
       }
     }
 
@@ -1741,17 +1805,22 @@
           const text = await file.text();
           rows = text.split(/\r?\n/).slice(1).filter(Boolean).map(line => line.split(/[,;]/));
         }
+        if (!isPrimaryAdmin()) throw new Error('Hanya Admin Utama yang dapat mengimpor user.');
         let count = 0;
+        const failed = [];
         for (const r of rows) {
           const name = String(r[0] || '').trim();
           const password = String(r[1] || '').trim();
           if (!name || !password) continue;
-          const email = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}@srt1sampang.sch.id`;
-          await addDoc(collection(db, 'users'), { name, email, password, role: 'user', unit: '-', createdAt: serverTimestamp() });
-          count++;
+          try {
+            await createAccount(name, password, 'user');
+            count++;
+          } catch (err) {
+            failed.push(`${name}: ${accountError(err)}`);
+          }
         }
-        if (statusEl) statusEl.textContent = `${count} user berhasil diimpor dari "${file.name}".`;
-        showToast(`${count} user berhasil diunggah!`);
+        if (statusEl) statusEl.textContent = `${count} akun dibuat dari "${file.name}".` + (failed.length ? ` ${failed.length} gagal — ${failed.join('; ')}` : '');
+        showToast(`${count} akun dibuat, ${failed.length} gagal.`, failed.length ? 'info' : 'success');
       } catch (err) {
         if (statusEl) statusEl.textContent = 'Gagal membaca file: ' + (err.message || err);
         showToast('Gagal mengunggah Excel: ' + (err.message || err), 'info');
@@ -1809,7 +1878,7 @@
       document.getElementById('editUserUnit').value = u.unit || '-';
       const roleEl = document.getElementById('editUserRole');
       roleEl.value = isMain ? 'admin' : (u.role || 'user');
-      roleEl.disabled = isMain || !isPrimaryAdmin();
+      roleEl.disabled = true;
       document.getElementById('editUserModal').classList.remove('hidden');
     }
 
@@ -1858,14 +1927,14 @@
         <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <p class="font-bold text-navy truncate">${u.name || '-'}</p>
+              <p class="font-bold text-navy truncate">${esc(u.name || '-')}</p>
               ${roleBadge}
             </div>
-            <p class="text-[11px] text-slate-500 truncate">${u.email || ''} · ${u.unit || '-'}</p>
+            <p class="text-[11px] text-slate-500 truncate">${esc(u.email)} · ${esc(u.unit || '-')}</p>
           </div>
           <div class="flex gap-1.5 shrink-0">
-            <button onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
-            ${isMain ? '' : `<button onclick="openDeleteUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>`}
+            <button onclick="openEditUserModal(${jsArg(u.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
+            ${isMain ? '' : `<button onclick="openDeleteUserModal(${jsArg(u.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>`}
           </div>
         </div>`;
       }).join('');
@@ -1888,7 +1957,7 @@
       if (grid) {
         grid.innerHTML = UNITS_LIST.map(u => {
           const isAct = appState.portalUnit === u;
-          return `<button onclick="filterPortalUnit('${u}')" class="p-3 rounded-2xl border text-left transition-all ${isAct ? 'bg-navy text-white border-navy shadow-md' : 'bg-white text-navy border-slate-200 hover:border-gold'}"><p class="text-xs font-extrabold truncate">${u}</p></button>`;
+          return `<button onclick="filterPortalUnit(${jsArg(u)})" class="p-3 rounded-2xl border text-left transition-all ${isAct ? 'bg-navy text-white border-navy shadow-md' : 'bg-white text-navy border-slate-200 hover:border-gold'}"><p class="text-xs font-extrabold truncate">${esc(u)}</p></button>`;
         }).join('');
       }
       const feed = document.getElementById('portalFeedList');
@@ -1906,13 +1975,13 @@
       if (appState.portalUnit !== 'Semua Unit') items = items.filter(i => i.unit === appState.portalUnit);
       feed.innerHTML = items.length ? items.map(i => `
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
-          ${i.photoUrl ? `<img src="${i.photoUrl}" class="w-full h-36 object-cover rounded-xl border border-slate-100" />` : ''}
+          ${safeUrl(i.photoUrl) ? `<img src="${safeUrl(i.photoUrl)}" class="w-full h-36 object-cover rounded-xl border border-slate-100" />` : ''}
           <div class="flex items-center justify-between text-[10px] font-bold">
-            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-navy">${i.type} · ${i.unit}</span>
-            <span class="text-amber-600">${i.badge}</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-navy">${i.type} · ${esc(i.unit)}</span>
+            <span class="text-amber-600">${esc(i.badge)}</span>
           </div>
-          <h3 class="text-sm font-black text-navy">${i.title}</h3>
-          <p class="text-[11px] text-slate-500">${i.meta}</p>
+          <h3 class="text-sm font-black text-navy">${esc(i.title)}</h3>
+          <p class="text-[11px] text-slate-500">${esc(i.meta)}</p>
         </div>
       `).join('') : `<p class="col-span-full text-center text-xs text-slate-400 py-8">Belum ada data pada filter ini.</p>`;
     }
@@ -1940,12 +2009,12 @@
       if (dmgList) {
         dmgList.innerHTML = damages.length ? damages.map(d => `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${d.title}</span><span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${d.status}</span></div>
-            <p class="text-[11px] text-slate-500">${d.unit}${d.room ? ' · ' + d.room : ''} · ${d.time}</p>
+            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(d.title)}</span><span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${esc(d.status)}</span></div>
+            <p class="text-[11px] text-slate-500">${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''} · ${d.time}</p>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="openDetailModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold">Detail</button>
-              <button onclick="openEditDamageModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
-              <button onclick="openDeleteItemModal('laporan_kerusakan','${d.id}','${(d.title || '').replace(/'/g, '')}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+              <button onclick="openDetailModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold">Detail</button>
+              <button onclick="openEditDamageModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
+              <button onclick="openDeleteItemModal('laporan_kerusakan',${jsArg(d.id)},${jsArg(d.title)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
             </div>
           </div>
         `).join('') : `<p class="col-span-full text-xs text-slate-400 py-4 text-center">Belum ada laporan kerusakan.</p>`;
@@ -1957,13 +2026,13 @@
       if (reqList) {
         reqList.innerHTML = requests.length ? requests.map(r => `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${r.title} (${r.qty})</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${r.status}</span></div>
-            <p class="text-[11px] text-slate-500">${r.unit}${r.room ? ' · ' + r.room : ''} · ${r.priority}</p>
+            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(r.title)} (${esc(r.qty)})</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${esc(r.status)}</span></div>
+            <p class="text-[11px] text-slate-500">${esc(r.unit)}${r.room ? ' · ' + esc(r.room) : ''} · ${esc(r.priority)}</p>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="openApprovalModal('${r.id}','Disetujui')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">ACC</button>
-              <button onclick="openApprovalModal('${r.id}','Ditunda')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Tunda</button>
-              <button onclick="openEditRequestModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
-              <button onclick="openDeleteItemModal('pengajuan_kebutuhan','${r.id}','${(r.title || '').replace(/'/g, '')}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+              <button onclick="openApprovalModal(${jsArg(r.id)},'Disetujui')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">ACC</button>
+              <button onclick="openApprovalModal(${jsArg(r.id)},'Ditunda')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Tunda</button>
+              <button onclick="openEditRequestModal(${jsArg(r.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
+              <button onclick="openDeleteItemModal('pengajuan_kebutuhan',${jsArg(r.id)},${jsArg(r.title)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
             </div>
           </div>
         `).join('') : `<p class="col-span-full text-xs text-slate-400 py-4 text-center">Belum ada pengajuan kebutuhan.</p>`;
@@ -1975,12 +2044,12 @@
       if (assetList) {
         assetList.innerHTML = assets.length ? assets.map(a => `
           <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-            ${a.photoUrl ? `<img src="${a.photoUrl}" class="w-full h-28 object-cover rounded-xl border border-slate-200" />` : ''}
-            <p class="font-bold text-navy">${a.name} (${a.qty})</p>
-            <p class="text-[11px] text-slate-500">${a.unit} · ${a.room || '-'} · ${a.condition}</p>
+            ${safeUrl(a.photoUrl) ? `<img src="${safeUrl(a.photoUrl)}" class="w-full h-28 object-cover rounded-xl border border-slate-200" />` : ''}
+            <p class="font-bold text-navy">${esc(a.name)} (${esc(a.qty)})</p>
+            <p class="text-[11px] text-slate-500">${esc(a.unit)} · ${esc(a.room || '-')} · ${esc(a.condition)}</p>
             <div class="flex gap-1.5">
-              <button onclick="openEditAssetModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
-              <button onclick="deleteAssetItem('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+              <button onclick="openEditAssetModal(${jsArg(a.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
+              <button onclick="deleteAssetItem(${jsArg(a.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
             </div>
           </div>
         `).join('') : `<p class="col-span-full text-xs text-slate-400 py-4 text-center">Belum ada aset terdaftar.</p>`;
@@ -1994,7 +2063,7 @@
         ...appState.damages.slice(0, 5).map(d => ({ title: d.title, sub: `${d.unit} · ${d.status}` })),
         ...appState.requests.slice(0, 5).map(r => ({ title: r.title, sub: `${r.unit} · ${r.status}` }))
       ];
-      const html = combined.length ? combined.map(c => `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs"><p class="font-bold text-navy">${c.title}</p><p class="text-[10px] text-slate-500">${c.sub}</p></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-4">Belum ada aktivitas.</p>`;
+      const html = combined.length ? combined.map(c => `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs"><p class="font-bold text-navy">${esc(c.title)}</p><p class="text-[10px] text-slate-500">${esc(c.sub)}</p></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-4">Belum ada aktivitas.</p>`;
       if (recent) recent.innerHTML = html;
       if (hist) hist.innerHTML = html;
     }
@@ -2006,6 +2075,7 @@
         method: 'POST',
         body: JSON.stringify({
           action: 'upload',
+          idToken: await currentUser.getIdToken(),
           base64: dataUrl,
           fileName: fileName || ('foto_' + Date.now() + '.jpg')
         })
@@ -2024,6 +2094,7 @@
           method: 'POST',
           body: JSON.stringify({
             action: 'delete',
+          idToken: await currentUser.getIdToken(),
             fileId: match[1]
           })
         });
@@ -2041,6 +2112,7 @@
           method: 'POST',
           body: JSON.stringify({
             action: 'rename',
+          idToken: await currentUser.getIdToken(),
             fileId: match[1],
             newFileName: newFileName
           })
@@ -2130,7 +2202,6 @@
       if (!db) return;
       if (unsubDamages) unsubDamages();
       if (unsubRequests) unsubRequests();
-      if (unsubUsers) unsubUsers();
       if (unsubAssets) unsubAssets();
       if (unsubUnits) unsubUnits();
       try {
@@ -2198,12 +2269,6 @@
           renderAll();
         }, err => console.warn('Firestore pengajuan_kebutuhan error:', err.message));
 
-        unsubUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
-          appState.users = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderUsersList();
-          renderHeaderAuth();
-        }, err => console.warn('Firestore users error:', err.message));
-
         unsubAssets = onSnapshot(collection(db, 'aset'), (snapshot) => {
           const items = snapshot.docs.map(d => ({
             id: d.id,
@@ -2219,9 +2284,74 @@
       }
     }
 
+    function watchUsers() {
+      if (unsubUsers) unsubUsers();
+      if (unsubAdmins) unsubAdmins();
+      unsubUsers = unsubAdmins = null;
+      extraAdmin = false;
+      appState.users = [];
+      renderUsersList();
+      renderAdminList([]);
+      if (!currentUser) return;
+
+      if (isPrimaryAdmin()) {
+        unsubUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
+          appState.users = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderUsersList();
+        }, err => console.warn('Firestore users error:', err.message));
+        unsubAdmins = onSnapshot(collection(db, 'admins'), (snapshot) => {
+          renderAdminList(snapshot.docs.map(d => d.id));
+        }, err => showToast('Gagal memuat daftar admin: ' + err.message, 'info'));
+      } else if (currentUser.email && currentUser.emailVerified) {
+        unsubAdmins = onSnapshot(doc(db, 'admins', currentUser.email.toLowerCase()), (snap) => {
+          const was = extraAdmin;
+          extraAdmin = snap.exists();
+          renderHeaderAuth();
+          if (extraAdmin && !was) switchAppMode('desktop');
+          if (!extraAdmin && was) switchAppMode('mobile');
+        }, err => console.warn('Firestore admins error:', err.message));
+      }
+    }
+
+    function renderAdminList(emails) {
+      const el = document.getElementById('adminGoogleList');
+      if (!el) return;
+      el.innerHTML = emails.length ? emails.map(email => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+          <span class="font-bold text-navy truncate">${esc(email)}</span>
+          <button type="button" onclick="removeGoogleAdmin(${jsArg(email)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold shrink-0">Cabut</button>
+        </div>`).join('') : '<p class="text-[11px] text-slate-500">Belum ada admin tambahan.</p>';
+    }
+
+    async function addGoogleAdmin(e) {
+      e.preventDefault();
+      if (!isPrimaryAdmin()) return showToast('Hanya Admin Utama yang dapat menambah admin.', 'info');
+      const form = e.target;
+      const email = document.getElementById('newAdminEmail').value.trim().toLowerCase();
+      if (!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(email)) return showToast('Alamat email tidak valid.', 'info');
+      try {
+        await setDoc(doc(db, 'admins', email), { createdAt: serverTimestamp() });
+        form.reset();
+        showToast(`${email} sekarang menjadi admin.`);
+      } catch (err) {
+        showToast('Gagal menambah admin: ' + err.message, 'info');
+      }
+    }
+
+    async function removeGoogleAdmin(email) {
+      if (!isPrimaryAdmin() || !confirm(`Cabut hak admin ${email}?`)) return;
+      try {
+        await deleteDoc(doc(db, 'admins', email));
+        showToast(`Hak admin ${email} dicabut.`);
+      } catch (err) {
+        showToast('Gagal mencabut admin: ' + err.message, 'info');
+      }
+    }
+
     if (auth) {
       onAuthStateChanged(auth, (user) => {
         currentUser = user;
+        watchUsers();
         renderHeaderAuth();
         if (isAdminUser()) {
           switchAppMode('desktop');
@@ -2244,14 +2374,14 @@
     function openDetailModal(id) {
       const item = appState.damages.find(d => d.id === id);
       if (!item) return;
-      const photoHtml = item.photoUrl
-        ? `<img src="${item.photoUrl}" alt="Foto ${item.title}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200 mt-2" />`
+      const photoHtml = safeUrl(item.photoUrl)
+        ? `<img src="${safeUrl(item.photoUrl)}" alt="Foto ${esc(item.title)}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200 mt-2" />`
         : `<p class="text-[11px] italic text-slate-400 mt-1">Tidak ada lampiran foto.</p>`;
       document.getElementById('detailModalBody').innerHTML = `
-        <p class="text-xs font-bold text-navy">${item.id} · ${item.unit}${item.room ? ' · ' + item.room : ''} · ${item.time}</p>
-        <h4 class="text-base font-black text-navy">${item.title}</h4>
-        <p class="text-xs text-slate-600">${item.desc}</p>
-        <p class="text-xs text-slate-500"><strong>Pelapor:</strong> ${item.reporter}</p>
+        <p class="text-xs font-bold text-navy">${esc(item.id)} · ${esc(item.unit)}${item.room ? ' · ' + esc(item.room) : ''} · ${item.time}</p>
+        <h4 class="text-base font-black text-navy">${esc(item.title)}</h4>
+        <p class="text-xs text-slate-600">${esc(item.desc)}</p>
+        <p class="text-xs text-slate-500"><strong>Pelapor:</strong> ${esc(item.reporter)}</p>
         ${photoHtml}
       `;
       document.getElementById('detailModal').classList.remove('hidden');
@@ -2263,7 +2393,7 @@
       if (!item) return;
       appState.pendingApproval = { id, action };
       document.getElementById('approvalModalTitle').textContent = action === 'Disetujui' ? 'Setujui Pengajuan' : 'Tunda Pengajuan';
-      document.getElementById('approvalItemSummary').innerHTML = `<strong>${item.title} (${item.qty})</strong> — ${item.unit}`;
+      document.getElementById('approvalItemSummary').innerHTML = `<strong>${esc(item.title)} (${esc(item.qty)})</strong> — ${esc(item.unit)}`;
       document.getElementById('approvalAdminNote').value = item.adminNote || (action === 'Disetujui' ? 'Disetujui. Silakan ambil di ruang Sarpras.' : 'Ditunda sementara, menunggu anggaran.');
       document.getElementById('approvalModal').classList.remove('hidden');
     }
@@ -2273,119 +2403,81 @@
       if (!requireAuth('menyimpan keputusan persetujuan')) return;
       const { id, action } = appState.pendingApproval;
       const item = appState.requests.find(r => r.id === id);
-      if (item) {
-        const note = document.getElementById('approvalAdminNote').value.trim();
-        item.status = action;
-        item.adminNote = note;
+      if (!item) return;
+      const note = document.getElementById('approvalAdminNote').value.trim();
+      try {
+        await updateDoc(doc(db, 'pengajuan_kebutuhan', id), {
+          status: action,
+          adminNote: note,
+          updatedAt: serverTimestamp(),
+          updatedBy: currentUser.email || currentUser.uid
+        });
         closeModal('approvalModal');
-        renderAll();
-        if (db && !String(id).startsWith('REQ-')) {
-          try {
-            await updateDoc(doc(db, 'pengajuan_kebutuhan', id), {
-              status: action,
-              adminNote: note,
-              updatedAt: serverTimestamp(),
-              updatedBy: currentUser.email || currentUser.uid
-            });
-          } catch (err) {
-            console.warn('Gagal update Firestore:', err.message);
-          }
-        }
-        showToast(`Pengajuan "${item.title}" ${action.toLowerCase()} & tersinkron ke Portal & HP.`);
+        showToast(`Pengajuan "${item.title}" ${action.toLowerCase()}.`);
+      } catch (err) {
+        showToast('Keputusan BELUM tersimpan: ' + (err.message || err), 'info');
       }
     }
 
     async function submitMobileDamage(e) {
       e.preventDefault();
+      if (!requireAuth('melaporkan kerusakan')) return;
+      const form = e.target;
+      const btn = form.querySelector('button[type="submit"]');
       const unit = document.getElementById('mobDmgUnit').value;
       const room = document.getElementById('mobDmgRoom').value.trim();
       const title = document.getElementById('mobDmgTitle').value.trim();
       const desc = document.getElementById('mobDmgDesc').value.trim();
-      const reporterName = currentUser ? (currentUser.displayName || currentUser.email) : 'Ibu/Bpk. Guru (via HP)';
-
+      if (btn) btn.disabled = true;
       let photoUrl = '';
-      if (pendingDamagePhoto) {
-        try {
+      try {
+        if (pendingDamagePhoto) {
           showToast('Mengunggah foto ke Google Drive...', 'info');
           photoUrl = await uploadPhotoToGoogleDrive(pendingDamagePhoto, `kerusakan_${unit}_${title}.jpg`);
-        } catch (err) {
-          showToast('Gagal upload foto ke Drive: ' + err.message, 'info');
         }
-      }
-
-      const newDoc = {
-        unit, room, title, desc, photoUrl,
-        reporterName, reporterEmail: currentUser?.email || '',
-        reporterUid: currentUser?.uid || 'anonymous',
-        status: 'Menunggu Cek', adminNote: '', createdAt: serverTimestamp()
-      };
-
-      const resetPhoto = () => {
+        await addDoc(collection(db, 'laporan_kerusakan'), {
+          unit, room, title, desc, photoUrl,
+          reporterName: currentUser.displayName || currentUser.email, reporterEmail: currentUser.email || '',
+          reporterUid: currentUser.uid,
+          status: 'Menunggu Cek', adminNote: '', createdAt: serverTimestamp()
+        });
+        form.reset();
         pendingDamagePhoto = '';
         const preview = document.getElementById('mobDmgPhotoPreview');
         if (preview) { preview.src = ''; preview.classList.add('hidden'); }
-      };
-
-      if (db) {
-        try {
-          await addDoc(collection(db, 'laporan_kerusakan'), newDoc);
-          e.target.reset();
-          resetPhoto();
-          switchMobileTab('home');
-          showToast('Laporan tersimpan ke Firestore & tersinkron real-time!');
-          return;
-        } catch (err) {
-          console.warn('Fallback lokal (Firestore error):', err.message);
-        }
+        switchMobileTab('home');
+        showToast('Laporan berhasil terkirim.');
+      } catch (err) {
+        if (photoUrl) await deletePhotoFromGoogleDrive(photoUrl);
+        showToast('Laporan BELUM terkirim: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
       }
-
-      appState.damages.unshift({
-        id: 'DMG-' + (105 + appState.damages.length),
-        unit, room, title, reporter: reporterName, time: 'Baru saja', status: 'Menunggu Cek', desc, photoUrl, adminNote: ''
-      });
-      e.target.reset();
-      resetPhoto();
-      renderAll();
-      switchMobileTab('home');
-      showToast('Laporan terkirim! Tersinkron di Portal & Dashboard Waka.');
     }
 
     async function submitMobileRequest(e) {
       e.preventDefault();
-      const unit = document.getElementById('mobReqUnit').value;
-      const priority = document.getElementById('mobReqPriority').value;
-      const room = document.getElementById('mobReqRoom').value.trim();
-      const title = document.getElementById('mobReqTitle').value.trim();
-      const qty = document.getElementById('mobReqQty').value.trim();
-      const reason = document.getElementById('mobReqDesc').value.trim();
-      const reporterName = currentUser ? (currentUser.displayName || currentUser.email) : 'Ibu/Bpk. Guru (via HP)';
-      const newDoc = {
-        unit, priority, room, title, qty, reason,
-        reporterName, reporterEmail: currentUser?.email || '',
-        reporterUid: currentUser?.uid || 'anonymous',
-        status: 'Menunggu ACC', adminNote: '', createdAt: serverTimestamp()
-      };
-
-      if (db) {
-        try {
-          await addDoc(collection(db, 'pengajuan_kebutuhan'), newDoc);
-          e.target.reset();
-          switchMobileTab('home');
-          showToast('Pengajuan tersimpan ke Firestore & tersinkron real-time!');
-          return;
-        } catch (err) {
-          console.warn('Fallback lokal (Firestore error):', err.message);
-        }
+      if (!requireAuth('mengajukan kebutuhan')) return;
+      const form = e.target;
+      const btn = form.querySelector('button[type="submit"]');
+      const value = id => document.getElementById(id).value.trim();
+      if (btn) btn.disabled = true;
+      try {
+        await addDoc(collection(db, 'pengajuan_kebutuhan'), {
+          unit: value('mobReqUnit'), priority: value('mobReqPriority'), room: value('mobReqRoom'),
+          title: value('mobReqTitle'), qty: value('mobReqQty'), reason: value('mobReqDesc'),
+          reporterName: currentUser.displayName || currentUser.email, reporterEmail: currentUser.email || '',
+          reporterUid: currentUser.uid,
+          status: 'Menunggu ACC', adminNote: '', createdAt: serverTimestamp()
+        });
+        form.reset();
+        switchMobileTab('home');
+        showToast('Pengajuan berhasil terkirim.');
+      } catch (err) {
+        showToast('Pengajuan BELUM terkirim: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
       }
-
-      appState.requests.unshift({
-        id: 'REQ-' + (205 + appState.requests.length),
-        unit, priority, room, title, qty, reporter: reporterName, time: 'Baru saja', status: 'Menunggu ACC', reason, adminNote: ''
-      });
-      e.target.reset();
-      renderAll();
-      switchMobileTab('home');
-      showToast('Pengajuan terkirim! Tersinkron di Portal & Dashboard Waka.');
     }
 
     Object.assign(window, {
@@ -2397,7 +2489,7 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser,
-      openDeleteUserModal, confirmDeleteUser,
+      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
