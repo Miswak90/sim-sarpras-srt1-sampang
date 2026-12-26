@@ -2108,7 +2108,7 @@
           if (dataUrl) {
             showToast(`Mengunggah dokumentasi ${line.item.name}...`, 'info');
             const judul = `${today} · BAST ${nomor || 'tanpa nomor'} · ${line.item.name} · ${unit}${room ? ' ' + room : ''}`;
-            lampiranUrl = await uploadPhotoToGoogleDrive(dataUrl, `lampiran_bast_${line.item.name}_${today}.jpg`, unit, room, judul, 'barang_masuk');
+            lampiranUrl = await uploadPhotoToGoogleDrive(dataUrl, `${judul}.jpg`, unit, room, '', 'barang_masuk');
           }
           // Foto tidak disalin ke aset agar menghapus aset tidak ikut menghapus foto bukti barang masuk
           const distId = newDistId();
