@@ -1919,7 +1919,7 @@
           </div>
           ${(i.distributions || []).length ? `<div class="space-y-1.5 border-t border-slate-200 pt-2">
             ${i.distributions.map((d, idx) => `<div class="flex items-center justify-between gap-2 text-[11px] text-slate-600">
-              <span class="min-w-0 truncate">→ ${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''} · ${esc(d.qty)} unit · ${esc(d.penerima || '-')} (${esc(d.date || '')})</span>
+              <span class="min-w-0 truncate">→ ${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''} · ${esc(d.qty)} unit · ${esc(d.penerima || '-')} (${esc(d.date || '')})${d.lampiranUrl ? ' · 📎 lampiran' : ''}</span>
               <div class="flex gap-1 shrink-0">
                 <button type="button" onclick="printBAST(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-navy font-bold">BAST</button>
                 <button type="button" onclick="openEditDistribution(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-navy font-bold">Edit</button>
