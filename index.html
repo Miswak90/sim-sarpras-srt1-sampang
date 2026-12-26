@@ -161,7 +161,7 @@
             <!-- Daftar Aktivitas Terbaru -->
             <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Aktivitas Terbaru</h3>
+                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Laporan Saya Terbaru</h3>
                 <button onclick="switchMobileTab('history')" class="text-[11px] font-bold text-amber-600 hover:underline">Lihat Semua</button>
               </div>
               <div id="mobileRecentList" class="space-y-2.5"></div>
@@ -246,7 +246,7 @@
           </form>
 
           <div id="mobTabHistory" class="hidden bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <h3 class="text-sm font-black text-navy">Riwayat &amp; Catatan Admin</h3>
+            <h3 class="text-sm font-black text-navy">Riwayat Saya &amp; Catatan Admin</h3>
             <div id="mobileHistoryList" class="space-y-2.5"></div>
           </div>
         </div>
@@ -1546,32 +1546,53 @@
       showToast('File CSV berhasil diunduh!');
     }
 
+    // Perkecil foto (sisi terpanjang 1600 px, JPEG 80%) sebelum diunggah
+    function compressImage(file, maxSize = 1600, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Format foto tidak didukung. Gunakan JPG atau PNG.'));
+        };
+        img.src = url;
+      });
+    }
+
+    // Mengembalikan Promise hasil kompresi, atau '' bila tidak ada foto
+    function preparePhoto(input, previewId) {
+      const preview = document.getElementById(previewId);
+      preview?.classList.add('hidden');
+      const file = input.files?.[0];
+      if (!file) return '';
+      const job = compressImage(file);
+      job.then(dataUrl => {
+        if (preview && input.files?.[0] === file) { preview.src = dataUrl; preview.classList.remove('hidden'); }
+      }).catch(err => {
+        input.value = '';
+        showToast(err.message, 'info');
+      });
+      return job.catch(() => '');
+    }
+
     function handleDamagePhotoSelect(e) {
-      const file = e.target.files?.[0];
-      if (!file) {
-        pendingDamagePhoto = '';
-        document.getElementById('mobDmgPhotoPreview')?.classList.add('hidden');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        pendingDamagePhoto = ev.target.result;
-        const preview = document.getElementById('mobDmgPhotoPreview');
-        if (preview) { preview.src = pendingDamagePhoto; preview.classList.remove('hidden'); }
-      };
-      reader.readAsDataURL(file);
+      pendingDamagePhoto = preparePhoto(e.target, 'mobDmgPhotoPreview');
     }
 
     function handleAssetPhotoSelect(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        pendingAssetPhoto = ev.target.result;
-        const preview = document.getElementById('assetPhotoPreview');
-        if (preview) { preview.src = pendingAssetPhoto; preview.classList.remove('hidden'); }
-      };
-      reader.readAsDataURL(file);
+      pendingAssetPhoto = preparePhoto(e.target, 'assetPhotoPreview');
     }
 
     async function submitNewAsset(e) {
@@ -1588,7 +1609,7 @@
         let photoUrl = '';
         if (pendingAssetPhoto) {
           showToast('Mengunggah foto aset ke Google Drive...', 'info');
-          photoUrl = await uploadPhotoToGoogleDrive(pendingAssetPhoto, `aset_${unit}_${name}.jpg`);
+          photoUrl = await uploadPhotoToGoogleDrive(await pendingAssetPhoto, `aset_${unit}_${name}.jpg`, unit, room);
         }
         await addDoc(collection(db, 'aset'), {
           unit, condition, room, name, qty, photoUrl,
@@ -2073,26 +2094,37 @@
     }
 
     function renderMobile() {
+      const uid = currentUser?.uid;
+      const mine = [
+        ...appState.damages.filter(d => d.reporterUid === uid).map(d => ({ ...d, type: 'Kerusakan' })),
+        ...appState.requests.filter(r => r.reporterUid === uid).map(r => ({ ...r, type: 'Pengajuan' }))
+      ].sort((a, b) => b.sortTime - a.sortTime);
+      const card = c => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <div class="flex items-start justify-between gap-2">
+            <p class="font-bold text-navy">${esc(c.title)}${c.qty ? ` (${esc(c.qty)})` : ''}</p>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">${esc(c.status)}</span>
+          </div>
+          <p class="text-[10px] text-slate-500">${c.type} · ${esc(c.unit)}${c.room ? ' · ' + esc(c.room) : ''} · ${c.time}</p>
+          ${c.adminNote ? `<p class="text-[11px] text-navy bg-white border border-slate-200 rounded-lg p-2"><strong>Catatan Admin:</strong> ${esc(c.adminNote)}</p>` : ''}
+        </div>`;
+      const empty = `<p class="text-xs text-slate-400 text-center py-4">Anda belum mengirim laporan atau pengajuan.</p>`;
       const recent = document.getElementById('mobileRecentList');
       const hist = document.getElementById('mobileHistoryList');
-      const combined = [
-        ...appState.damages.slice(0, 5).map(d => ({ title: d.title, sub: `${d.unit} · ${d.status}` })),
-        ...appState.requests.slice(0, 5).map(r => ({ title: r.title, sub: `${r.unit} · ${r.status}` }))
-      ];
-      const html = combined.length ? combined.map(c => `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs"><p class="font-bold text-navy">${esc(c.title)}</p><p class="text-[10px] text-slate-500">${esc(c.sub)}</p></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-4">Belum ada aktivitas.</p>`;
-      if (recent) recent.innerHTML = html;
-      if (hist) hist.innerHTML = html;
+      if (recent) recent.innerHTML = mine.length ? mine.slice(0, 5).map(card).join('') : empty;
+      if (hist) hist.innerHTML = mine.length ? mine.map(card).join('') : empty;
     }
 
     const DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbw2EkKs-CEEgRn6DWQeiWX36bJLQwxn0W5g6YI1ei7tMc9VtJK_clv6CFxOHWYvPg77/exec';
 
-    async function uploadPhotoToGoogleDrive(dataUrl, fileName) {
+    async function uploadPhotoToGoogleDrive(dataUrl, fileName, unit, room) {
       const res = await fetch(DRIVE_UPLOAD_URL, {
         method: 'POST',
         body: JSON.stringify({
           action: 'upload',
           idToken: await currentUser.getIdToken(),
           base64: dataUrl,
+          unit, room,
           fileName: fileName || ('foto_' + Date.now() + '.jpg')
         })
       });
@@ -2119,7 +2151,7 @@
       }
     }
 
-    async function renamePhotoInGoogleDrive(photoUrl, newFileName) {
+    async function renamePhotoInGoogleDrive(photoUrl, newFileName, unit, room) {
       if (!photoUrl || !photoUrl.includes('googleusercontent.com/d/')) return;
       const match = photoUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
       if (!match) return;
@@ -2130,7 +2162,8 @@
             action: 'rename',
           idToken: await currentUser.getIdToken(),
             fileId: match[1],
-            newFileName: newFileName
+            newFileName: newFileName,
+            unit, room
           })
         });
       } catch (err) {
@@ -2155,7 +2188,7 @@
           updatedAt: serverTimestamp()
         });
         if (existing?.photoUrl) {
-          await renamePhotoInGoogleDrive(existing.photoUrl, `kerusakan_${unit}_${title}.jpg`);
+          await renamePhotoInGoogleDrive(existing.photoUrl, `kerusakan_${unit}_${title}.jpg`, unit, document.getElementById('editDmgRoom').value.trim());
         }
         closeModal('editDamageModal');
         showToast('Laporan & nama file di Google Drive berhasil diperbarui.');
@@ -2183,7 +2216,7 @@
             updatedBy: currentUser.email || ''
           });
           if (existing?.photoUrl) {
-            await renamePhotoInGoogleDrive(existing.photoUrl, `aset_${unit}_${name}.jpg`);
+            await renamePhotoInGoogleDrive(existing.photoUrl, `aset_${unit}_${name}.jpg`, unit, room);
           }
         } else {
           const idx = appState.assets.findIndex(a => a.id === pendingEditAssetId);
@@ -2255,6 +2288,7 @@
               desc: data.desc || '',
               photoUrl: data.photoUrl || '',
               reporter: data.reporterName || data.reporterEmail || 'Pengguna',
+              reporterUid: data.reporterUid || '',
               time: formatRelativeTime(data.createdAt),
               status: data.status || 'Menunggu Cek',
               adminNote: data.adminNote || '',
@@ -2277,6 +2311,7 @@
               qty: data.qty || '1 unit',
               priority: data.priority || 'Normal',
               reporter: data.reporterName || data.reporterEmail || 'Pengguna',
+              reporterUid: data.reporterUid || '',
               time: formatRelativeTime(data.createdAt),
               status: data.status || 'Menunggu ACC',
               reason: data.reason || '',
@@ -2520,7 +2555,7 @@
       try {
         if (pendingDamagePhoto) {
           showToast('Mengunggah foto ke Google Drive...', 'info');
-          photoUrl = await uploadPhotoToGoogleDrive(pendingDamagePhoto, `kerusakan_${unit}_${title}.jpg`);
+          photoUrl = await uploadPhotoToGoogleDrive(await pendingDamagePhoto, `kerusakan_${unit}_${title}.jpg`, unit, room);
         }
         await addDoc(collection(db, 'laporan_kerusakan'), {
           unit, room, title, desc, photoUrl,
