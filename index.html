@@ -874,6 +874,17 @@
     </div>
   </div>
 
+  <div id="accessModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3 text-center">
+      <h3 id="accessTitle" class="text-base font-black text-navy"></h3>
+      <p id="accessText" class="text-xs text-slate-600"></p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('accessModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Lihat Portal</button>
+        <button onclick="handleSignOut()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Logout</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-navy border border-white/10"></div>
 
@@ -996,10 +1007,10 @@
           nav.innerHTML = `
             <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
             <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Dashboard Waka</button>
-            <button id="btnModeUsers" onclick="openUsersMenu()" class="${isPrimaryAdmin() ? '' : 'hidden '}flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-sky-300 hover:bg-white/10">Kelola User</button>
+            <button id="btnModeUsers" onclick="openUsersMenu()" class="${isPrimaryAdmin() ? '' : 'hidden '}flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-sky-300 hover:bg-white/10">Kelola User${pendingCount > 0 ? ` (${pendingCount})` : ''}</button>
             <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-amber-300 hover:bg-white/10">Ekspor CSV</button>
           `;
-        } else if (currentUser) {
+        } else if (isApproved()) {
           nav.innerHTML = `
             <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
             <button id="btnModeMobile" onclick="switchAppMode('mobile')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Lapor / Ajukan</button>
@@ -1018,7 +1029,7 @@
       if (authArea) {
         if (currentUser) {
           const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
-          const roleLabel = isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : 'GURU / WALI');
+          const roleLabel = isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : (memberStatus === 'approved' ? 'GURU / WALI' : 'BELUM DI-ACC'));
           const initials = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
           authArea.innerHTML = `
             <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1.5">
@@ -1374,6 +1385,8 @@
     }
 
     function switchAppMode(mode) {
+      if (mode === 'mobile' && !isApproved()) mode = 'portal';
+      if (mode === 'desktop' && !isAdminUser()) mode = 'portal';
       appState.currentMode = mode;
       const vPortal = document.getElementById('viewPortal');
       const vDesktop = document.getElementById('viewDesktop');
@@ -1713,7 +1726,7 @@
       try {
         await updateProfile(cred.user, { displayName: name });
         const oldDocs = appState.users.filter(u => (u.email || '').toLowerCase() === email && u.id !== cred.user.uid);
-        await setDoc(doc(db, 'users', cred.user.uid), { name, email, role, unit: '-', createdAt: serverTimestamp() });
+        await setDoc(doc(db, 'users', cred.user.uid), { name, email, role, unit: '-', status: 'approved', createdAt: serverTimestamp() });
         for (const old of oldDocs) await deleteDoc(doc(db, 'users', old.id));
       } catch (err) {
         await deleteUser(cred.user).catch(() => {});
@@ -1916,7 +1929,7 @@
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Belum ada user terdaftar di Firestore.</p>`;
         return;
       }
-      el.innerHTML = appState.users.map(u => {
+      el.innerHTML = [...appState.users].sort((a, b) => (b.status === 'pending') - (a.status === 'pending')).map(u => {
         const isMain = (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
         const roleBadge = isMain
           ? `<span class="px-2 py-0.5 rounded-full bg-gold/25 text-navy-dark text-[9px] font-black">ADMIN UTAMA</span>`
@@ -1932,7 +1945,10 @@
             </div>
             <p class="text-[11px] text-slate-500 truncate">${esc(u.email)} · ${esc(u.unit || '-')}</p>
           </div>
-          <div class="flex gap-1.5 shrink-0">
+          <div class="flex flex-wrap justify-end gap-1.5 shrink-0">
+            ${u.status === 'pending' || u.status === 'rejected' ? `<span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">${u.status === 'pending' ? 'Menunggu ACC' : 'Ditolak'}</span>
+            <button onclick="setUserStatus(${jsArg(u.id)},'approved')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">ACC</button>` : ''}
+            ${u.status === 'pending' ? `<button onclick="setUserStatus(${jsArg(u.id)},'rejected')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Tolak</button>` : ''}
             <button onclick="openEditUserModal(${jsArg(u.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
             ${isMain ? '' : `<button onclick="openDeleteUserModal(${jsArg(u.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>`}
           </div>
@@ -2185,6 +2201,10 @@
     }
 
     function requireAuth(actionLabel) {
+      if (currentUser && !isApproved()) {
+        showAccessNotice(memberStatus || 'pending');
+        return false;
+      }
       if (!currentUser) {
         showToast(`Silakan login terlebih dahulu untuk ${actionLabel}.`, 'info');
         openAuthModal();
@@ -2284,11 +2304,50 @@
       }
     }
 
+    let memberStatus = null;   // null = sedang dicek, 'pending', 'approved', 'rejected'
+    let adminChecked = false;
+    let accessState = null;
+    let pendingCount = -1;
+
+    function isApproved() {
+      return !!currentUser && (isAdminUser() || memberStatus === 'approved');
+    }
+
+    function applyAccess() {
+      renderHeaderAuth();
+      let next = 'guest';
+      if (currentUser) {
+        if (isAdminUser()) next = 'admin';
+        else if (!adminChecked || !memberStatus) return;   // tunggu hasil pengecekan
+        else next = memberStatus;
+      }
+      if (next === accessState) return;
+      accessState = next;
+      switchAppMode(next === 'admin' ? 'desktop' : next === 'approved' ? 'mobile' : 'portal');
+      showAccessNotice(next);
+    }
+
+    function showAccessNotice(state) {
+      const modal = document.getElementById('accessModal');
+      if (!modal) return;
+      const waiting = state === 'pending';
+      modal.classList.toggle('hidden', !waiting && state !== 'rejected');
+      if (!waiting && state !== 'rejected') return;
+      closeModal('authModal');
+      document.getElementById('accessTitle').textContent = waiting ? 'Menunggu ACC Admin Utama' : 'Pendaftaran Belum Disetujui';
+      document.getElementById('accessText').textContent = waiting
+        ? 'Akun Anda sudah terdaftar. Silakan tunggu persetujuan Admin Utama. Setelah di-ACC, halaman ini otomatis terbuka.'
+        : 'Admin Utama tidak menyetujui akun ini. Silakan hubungi Waka Sarpras.';
+    }
+
     function watchUsers() {
       if (unsubUsers) unsubUsers();
       if (unsubAdmins) unsubAdmins();
       unsubUsers = unsubAdmins = null;
       extraAdmin = false;
+      memberStatus = null;
+      adminChecked = false;
+      pendingCount = -1;
       appState.users = [];
       renderUsersList();
       renderAdminList([]);
@@ -2297,19 +2356,51 @@
       if (isPrimaryAdmin()) {
         unsubUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
           appState.users = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          const waiting = appState.users.filter(u => u.status === 'pending').length;
+          if (waiting > 0 && waiting > pendingCount) showToast(`${waiting} pendaftar menunggu ACC di menu Kelola User.`, 'info');
+          pendingCount = waiting;
           renderUsersList();
+          renderHeaderAuth();
         }, err => console.warn('Firestore users error:', err.message));
         unsubAdmins = onSnapshot(collection(db, 'admins'), (snapshot) => {
           renderAdminList(snapshot.docs.map(d => d.id));
         }, err => showToast('Gagal memuat daftar admin: ' + err.message, 'info'));
-      } else if (currentUser.email && currentUser.emailVerified) {
-        unsubAdmins = onSnapshot(doc(db, 'admins', currentUser.email.toLowerCase()), (snap) => {
-          const was = extraAdmin;
+        return;
+      }
+
+      const user = currentUser;
+      const failed = err => showToast('Gagal mengecek akses akun: ' + err.message, 'info');
+      if (user.email && user.emailVerified) {
+        unsubAdmins = onSnapshot(doc(db, 'admins', user.email.toLowerCase()), (snap) => {
           extraAdmin = snap.exists();
-          renderHeaderAuth();
-          if (extraAdmin && !was) switchAppMode('desktop');
-          if (!extraAdmin && was) switchAppMode('mobile');
-        }, err => console.warn('Firestore admins error:', err.message));
+          adminChecked = true;
+          applyAccess();
+        }, err => { adminChecked = true; applyAccess(); failed(err); });
+      } else {
+        adminChecked = true;
+      }
+      unsubUsers = onSnapshot(doc(db, 'users', user.uid), async (snap) => {
+        if (snap.exists()) {
+          memberStatus = snap.data().status || 'approved';
+          return applyAccess();
+        }
+        if (snap.metadata?.fromCache) return;
+        // Pendaftar baru: ajukan ke Admin Utama
+        const typed = document.getElementById('authFullName')?.value.trim();
+        const name = (user.displayName || typed || (user.email || 'Pengguna').split('@')[0]).slice(0, 100);
+        try {
+          await setDoc(doc(db, 'users', user.uid), { name, email: user.email || '', role: 'user', unit: '-', status: 'pending', createdAt: serverTimestamp() });
+        } catch (err) { failed(err); }
+      }, failed);
+    }
+
+    async function setUserStatus(id, status) {
+      if (!isPrimaryAdmin()) return showToast('Hanya Admin Utama yang dapat memberi ACC.', 'info');
+      try {
+        await updateDoc(doc(db, 'users', id), { status, updatedAt: serverTimestamp() });
+        showToast(status === 'approved' ? 'Akun di-ACC.' : 'Akun ditolak.');
+      } catch (err) {
+        showToast('Gagal menyimpan keputusan: ' + err.message, 'info');
       }
     }
 
@@ -2353,13 +2444,9 @@
         currentUser = user;
         watchUsers();
         renderHeaderAuth();
-        if (isAdminUser()) {
-          switchAppMode('desktop');
-        } else if (currentUser) {
-          switchAppMode('mobile');
-        } else {
-          switchAppMode('portal');
-        }
+        accessState = null;
+        showAccessNotice('guest');
+        applyAccess();
       });
     }
 
@@ -2489,7 +2576,7 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser,
-      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin,
+      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
