@@ -396,6 +396,15 @@
 
         <!-- Barang Masuk (Waka) -->
         <div id="secIncoming" class="space-y-5">
+        <!-- Penanggung jawab per unit -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div>
+            <h2 class="text-sm font-black text-navy">Penanggung Jawab Unit</h2>
+            <p class="text-[11px] text-slate-500">Dipakai otomatis sebagai penerima saat penyaluran dan di BAST. Nama, NIP, dan jabatan diambil dari akun user.</p>
+          </div>
+          <div id="pjList" class="grid sm:grid-cols-2 gap-3"></div>
+        </div>
+
           <div class="grid lg:grid-cols-12 gap-5">
             <div class="lg:col-span-5">
               <form onsubmit="submitIncoming(event)" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
@@ -481,7 +490,7 @@
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-                  <select id="assetUnit" onchange="syncRoomSuggestions('assetUnit', 'assetRoomList')" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                  <select id="assetUnit" onchange="syncRoomSuggestions('assetUnit', 'assetRoomList'); fillAssetPJ()" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                     <option value="SRD">SRD</option>
                     <option value="SRMP">SRMP</option>
                     <option value="SRMA">SRMA</option>
@@ -726,6 +735,14 @@
             <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
             <option value="Area Bersama">Area Bersama</option>
           </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor Induk Pegawai (NIP)</label>
+          <input id="editUserNip" type="text" maxlength="30" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Jabatan</label>
+          <input id="editUserJabatan" type="text" maxlength="100" placeholder="Contoh: Wali Asrama" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Role</label>
@@ -1100,6 +1117,7 @@
       requests: [],
       assets: [],
       incoming: [],
+      unitPJ: {},
       users: [],
       pendingApproval: { id: null, action: '' }
     };
@@ -1902,16 +1920,68 @@
       document.getElementById('incomingModal').classList.remove('hidden');
     }
 
+    function pjUserOf(unitName) {
+      const uid = (appState.unitPJ || {})[unitName];
+      return uid ? (appState.users || []).find(u => u.id === uid) || null : null;
+    }
+
+    function renderPJList() {
+      const el = document.getElementById('pjList');
+      if (!el) return;
+      const users = (appState.users || []).filter(u => u.status !== 'pending' && u.status !== 'rejected');
+      el.innerHTML = getActiveUnitsData().map(unit => {
+        const cur = (appState.unitPJ || {})[unit.name] || '';
+        return `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <p class="text-xs font-bold text-navy">${esc(unit.name)}</p>
+          <select onchange="setUnitPJ(${jsArg(unit.name)}, this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <option value="">— Belum ditentukan —</option>
+            ${users.map(u => `<option value="${esc(u.id)}" ${u.id === cur ? 'selected' : ''}>${esc(u.name || u.email)}${u.unit && u.unit !== '-' ? ' · ' + esc(u.unit) : ''}</option>`).join('')}
+          </select>
+        </div>`;
+      }).join('');
+    }
+
+    async function setUnitPJ(unitName, uid) {
+      if (!isPrimaryAdmin() && !isAdminUser()) return showToast('Hanya Admin yang dapat menentukan penanggung jawab.', 'info');
+      try {
+        if (uid) await setDoc(doc(db, 'unit_pj', unitName), { uid, updatedAt: serverTimestamp(), updatedBy: currentUser.email || '' });
+        else await deleteDoc(doc(db, 'unit_pj', unitName));
+        showToast(uid ? `Penanggung jawab ${unitName} disimpan.` : `Penanggung jawab ${unitName} dikosongkan.`);
+      } catch (err) {
+        showToast('Gagal menyimpan penanggung jawab: ' + (err.message || err), 'info');
+        renderPJList();
+      }
+    }
+
+    function fillAssetPJ() {
+      if (!linkedIncomingId) return;
+      const pj = pjUserOf(document.getElementById('assetUnit').value);
+      if (!pj) return;
+      document.getElementById('assetPenerima').value = pj.name || '';
+      document.getElementById('assetJabatan').value = pj.jabatan || '';
+      document.getElementById('assetNip').value = pj.nip || '';
+    }
+
     function fillPenerimaOptions() {
       const unit = document.getElementById('incUnit').value;
       const users = (appState.users || []).filter(u => (u.unit || '') === unit && u.status !== 'pending' && u.status !== 'rejected');
+      const pj = pjUserOf(unit);
+      const others = users.filter(u => !pj || u.id !== pj.id);
       document.getElementById('incPenerimaPick').innerHTML = '<option value="">— Isi manual —</option>' +
-        users.map(u => `<option value="${esc(u.id)}">${esc(u.name || u.email)}</option>`).join('');
+        (pj ? `<option value="${esc(pj.id)}">★ Penanggung jawab: ${esc(pj.name || pj.email)}</option>` : '') +
+        others.map(u => `<option value="${esc(u.id)}">${esc(u.name || u.email)}</option>`).join('');
+      if (pj) {
+        document.getElementById('incPenerimaPick').value = pj.id;
+        pickPenerimaUser();
+      }
     }
 
     function pickPenerimaUser() {
       const u = (appState.users || []).find(x => x.id === document.getElementById('incPenerimaPick').value);
-      if (u) document.getElementById('incPenerima').value = u.name || '';
+      if (!u) return;
+      document.getElementById('incPenerima').value = u.name || '';
+      document.getElementById('incNip').value = u.nip || '';
+      document.getElementById('incJabatan').value = u.jabatan || '';
     }
 
     function fillIncomingRooms() {
@@ -2215,6 +2285,7 @@
       document.getElementById('assetPenerimaWrap').classList.toggle('hidden', !item);
       if (!item) return;
       document.getElementById('assetName').value = item.name;
+      fillAssetPJ();
       const q = document.getElementById('assetQty');
       q.value = item.remaining;
       q.max = item.remaining;
@@ -2561,6 +2632,8 @@
       document.getElementById('editUserEmail').value = u.email || '';
       document.getElementById('editUserName').value = u.name || '';
       document.getElementById('editUserUnit').value = u.unit || '-';
+      document.getElementById('editUserNip').value = u.nip || '';
+      document.getElementById('editUserJabatan').value = u.jabatan || '';
       const roleEl = document.getElementById('editUserRole');
       roleEl.value = isMain ? 'admin' : (u.role || 'user');
       roleEl.disabled = true;
@@ -2579,6 +2652,8 @@
         await updateDoc(doc(db, 'users', pendingEditUserId), {
           name: document.getElementById('editUserName').value.trim(),
           unit: document.getElementById('editUserUnit').value,
+          nip: document.getElementById('editUserNip').value.trim(),
+          jabatan: document.getElementById('editUserJabatan').value.trim(),
           role: nextRole,
           updatedAt: serverTimestamp()
         });
@@ -2933,6 +3008,7 @@
     let unsubUsers = null;
     let unsubAssets = null;
     let unsubIncoming = null;
+    let unsubPJ = null;
     let unsubUnits = null;
     function startFirestoreListeners() {
       if (!db) return;
@@ -2940,6 +3016,7 @@
       if (unsubRequests) unsubRequests();
       if (unsubAssets) unsubAssets();
       if (unsubIncoming) unsubIncoming();
+      if (unsubPJ) unsubPJ();
       if (unsubUnits) unsubUnits();
       try {
         unsubUnits = onSnapshot(collection(db, 'units'), (snapshot) => {
@@ -3007,6 +3084,13 @@
           appState.requests = items;
           renderAll();
         }, err => console.warn('Firestore pengajuan_kebutuhan error:', err.message));
+
+        unsubPJ = onSnapshot(collection(db, 'unit_pj'), (snapshot) => {
+          appState.unitPJ = {};
+          snapshot.docs.forEach(d => { appState.unitPJ[d.id] = d.data().uid; });
+          renderPJList();
+          fillPenerimaOptions();
+        }, err => console.warn('Firestore unit_pj error:', err.message));
 
         unsubIncoming = onSnapshot(collection(db, 'barang_masuk'), (snapshot) => {
           appState.incoming = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -3086,6 +3170,7 @@
           if (waiting > 0 && waiting > pendingCount) showToast(`${waiting} pendaftar menunggu ACC di menu Kelola User.`, 'info');
           pendingCount = waiting;
           renderUsersList();
+          renderPJList();
           renderHeaderAuth();
         }, err => console.warn('Firestore users error:', err.message));
         unsubAdmins = onSnapshot(collection(db, 'admins'), (snapshot) => {
@@ -3296,7 +3381,7 @@
     }
 
     Object.assign(window, {
-      printBAST, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      setUnitPJ, printBAST, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
@@ -3320,6 +3405,7 @@
       renderHeaderAuth();
       renderAll();
       renderIncoming();
+      renderPJList();
       scrollToSection('secOverview');
       startFirestoreListeners();
     };
