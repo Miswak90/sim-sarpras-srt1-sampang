@@ -1665,14 +1665,27 @@
     // Timemark (Android): buka aplikasinya; bila belum terpasang, arahkan ke Play Store
     const TIMEMARK_PKG = 'com.oceangalaxy.camera.new';
     function openTimemark() {
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      if (!isAndroid) {
-        showToast('Di iPhone, buka Timemark dari layar utama, ambil foto, lalu pilih foto dari galeri di sini.', 'info');
+      const ua = navigator.userAgent;
+      if (/Android/i.test(ua)) {
+        const store = 'https://play.google.com/store/apps/details?id=' + TIMEMARK_PKG;
+        // Buka aplikasi lewat launcher-nya; bila belum terpasang, pindah ke Play Store
+        const link = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + TIMEMARK_PKG +
+          ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+        let left = false;
+        const onHide = () => { left = true; };
+        document.addEventListener('visibilitychange', onHide, { once: true });
+        showToast('Membuka Timemark... ambil foto, lalu kembali ke sini dan pilih dari galeri.', 'info');
+        window.location.href = link;
+        setTimeout(() => {
+          document.removeEventListener('visibilitychange', onHide);
+          if (!left && !document.hidden) {
+            showToast('Timemark tidak terbuka. Pasang dulu dari Play Store, lalu coba lagi.', 'info');
+            window.open(store, '_blank');
+          }
+        }, 1800);
         return;
       }
-      const fallback = encodeURIComponent('https://play.google.com/store/apps/details?id=' + TIMEMARK_PKG);
-      location.href = 'intent://#Intent;package=' + TIMEMARK_PKG + ';S.browser_fallback_url=' + fallback + ';end';
-      showToast('Ambil foto di Timemark, lalu kembali ke sini dan pilih foto dari galeri.', 'info');
+      showToast('Tombol ini hanya membuka Timemark di HP Android. Di iPhone atau komputer, buka Timemark sendiri, ambil foto, lalu pilih dari galeri di sini.', 'info');
     }
 
     function handleDamagePhotoSelect(e) {
