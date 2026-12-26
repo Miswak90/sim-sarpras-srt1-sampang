@@ -202,10 +202,8 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Lampiran Foto (Opsional)</label>
               <input type="file" accept="image/*" onchange="handleDamagePhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white cursor-pointer" />
-              <button type="button" onclick="openTimemark()" class="mt-2 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">
-                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>
-                Buka Timemark (foto ber-stempel waktu)
-              </button>
+              <button type="button" onclick="openTimemark()" class="mt-2 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Buka Timemark (foto ber-stempel waktu)</button>
+              <p class="mt-1.5 text-[11px] text-slate-500 leading-relaxed">Pakai Timemark untuk foto ber-stempel waktu: buka aplikasi Timemark, ambil foto, lalu pilih hasilnya dari galeri di atas.</p>
               <img id="mobDmgPhotoPreview" alt="Preview" class="hidden w-full max-h-44 object-cover rounded-2xl mt-2.5 border border-slate-200" />
             </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-md shadow-rose-600/20 transition-all">Kirim Laporan Kerusakan</button>
@@ -485,10 +483,8 @@
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Aset (Opsional)</label>
                 <input id="assetPhotoInput" type="file" accept="image/*" onchange="handleAssetPhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white hover:file:bg-navy-dark cursor-pointer" />
-              <button type="button" onclick="openTimemark()" class="mt-2 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">
-                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>
-                Buka Timemark (foto ber-stempel waktu)
-              </button>
+              <button type="button" onclick="openTimemark()" class="mt-2 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Buka Timemark (foto ber-stempel waktu)</button>
+              <p class="mt-1.5 text-[11px] text-slate-500 leading-relaxed">Pakai Timemark untuk foto ber-stempel waktu: buka aplikasi Timemark, ambil foto, lalu pilih hasilnya dari galeri di atas.</p>
                 <img id="assetPhotoPreview" alt="Preview Aset" class="hidden w-full max-h-40 object-cover rounded-xl mt-2 border border-slate-200" />
               </div>
               <button id="btnSubmitAsset" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-all">Simpan Aset</button>
@@ -1662,30 +1658,23 @@
       return job.catch(() => '');
     }
 
-    // Timemark (Android): buka aplikasinya; bila belum terpasang, arahkan ke Play Store
+    // Timemark (Android): minta Timemark mengambil foto; bila gagal, beri petunjuk jelas
     const TIMEMARK_PKG = 'com.oceangalaxy.camera.new';
     function openTimemark() {
-      const ua = navigator.userAgent;
-      if (/Android/i.test(ua)) {
-        const store = 'https://play.google.com/store/apps/details?id=' + TIMEMARK_PKG;
-        // Buka aplikasi lewat launcher-nya; bila belum terpasang, pindah ke Play Store
-        const link = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + TIMEMARK_PKG +
-          ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
-        let left = false;
-        const onHide = () => { left = true; };
-        document.addEventListener('visibilitychange', onHide, { once: true });
-        showToast('Membuka Timemark... ambil foto, lalu kembali ke sini dan pilih dari galeri.', 'info');
-        window.location.href = link;
-        setTimeout(() => {
-          document.removeEventListener('visibilitychange', onHide);
-          if (!left && !document.hidden) {
-            showToast('Timemark tidak terbuka. Pasang dulu dari Play Store, lalu coba lagi.', 'info');
-            window.open(store, '_blank');
-          }
-        }, 1800);
-        return;
+      if (!/Android/i.test(navigator.userAgent)) {
+        return showToast('Tombol ini hanya untuk HP Android. Di iPhone, buka Timemark sendiri lalu pilih fotonya dari galeri.', 'info');
       }
-      showToast('Tombol ini hanya membuka Timemark di HP Android. Di iPhone atau komputer, buka Timemark sendiri, ambil foto, lalu pilih dari galeri di sini.', 'info');
+      const store = 'https://play.google.com/store/apps/details?id=' + TIMEMARK_PKG;
+      const link = 'intent://#Intent;action=android.media.action.IMAGE_CAPTURE;package=' + TIMEMARK_PKG +
+        ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+      let left = false;
+      const onHide = () => { left = true; };
+      document.addEventListener('visibilitychange', onHide, { once: true });
+      window.location.href = link;
+      setTimeout(() => {
+        document.removeEventListener('visibilitychange', onHide);
+        if (!left && !document.hidden) showToast('Timemark tidak bisa dibuka dari browser ini. Buka Timemark manual, lalu pilih fotonya dari galeri.', 'info');
+      }, 1800);
     }
 
     function handleDamagePhotoSelect(e) {
