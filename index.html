@@ -1013,6 +1013,27 @@
     </div>
   </div>
 
+  <div id="distEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-sm font-black text-navy">Edit Riwayat Penyaluran</h3>
+      <p class="text-[11px] text-slate-500">Unit, ruang, dan jumlah tidak bisa diubah di sini. Untuk itu, hapus riwayat ini lalu salurkan ulang.</p>
+      <label class="block text-[11px] font-bold text-slate-600">Nama penerima</label>
+      <input id="distEditPenerima" maxlength="100" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">Nomor Induk Pegawai (opsional)</label>
+      <input id="distEditNip" maxlength="30" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">Jabatan penerima</label>
+      <input id="distEditJabatan" maxlength="100" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">Nomor BAST (opsional)</label>
+      <input id="distEditNomor" maxlength="60" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">Tanggal penyaluran</label>
+      <input id="distEditDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('distEditModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+        <button type="button" onclick="saveDistributionEdit()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-navy border border-white/10"></div>
 
@@ -1594,6 +1615,10 @@
       }
     }
 
+    function newDistId() {
+      return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+
     function distributedOf(item) {
       return (item.distributions || []).reduce((t, d) => t + (Number(d.qty) || 0), 0);
     }
@@ -1758,6 +1783,68 @@
       w.document.open(); w.document.write(html); w.document.close();
     }
 
+    let pendingDistEdit = null;
+
+    function openEditDistribution(itemId, idx) {
+      const item = (appState.incoming || []).find(x => x.id === itemId);
+      const d = item?.distributions?.[idx];
+      if (!d) return;
+      pendingDistEdit = { itemId, idx };
+      const set = (k, val) => { document.getElementById(k).value = val ?? ''; };
+      set('distEditPenerima', d.penerima);
+      set('distEditNip', d.nip);
+      set('distEditJabatan', d.jabatan);
+      set('distEditNomor', d.nomor);
+      set('distEditDate', d.date);
+      document.getElementById('distEditModal').classList.remove('hidden');
+    }
+
+    async function saveDistributionEdit() {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat mengubah riwayat.', 'info');
+      const p = pendingDistEdit;
+      const item = (appState.incoming || []).find(x => x.id === p?.itemId);
+      const d = item?.distributions?.[p?.idx];
+      if (!d) return;
+      const v = id => document.getElementById(id).value.trim();
+      const penerima = v('distEditPenerima');
+      if (!penerima) return showToast('Nama penerima wajib diisi.', 'info');
+      const dists = [...item.distributions];
+      dists[p.idx] = { ...d, penerima, nip: v('distEditNip'), jabatan: v('distEditJabatan'), nomor: v('distEditNomor'), date: v('distEditDate') || d.date };
+      try {
+        await updateDoc(doc(db, 'barang_masuk', item.id), { distributions: dists });
+        const asset = d.distId ? appState.assets.find(a => a.distId === d.distId) : null;
+        if (asset) await updateDoc(doc(db, 'aset', asset.id), { penerima });
+        closeModal('distEditModal');
+        showToast('Riwayat penyaluran diperbarui.');
+      } catch (err) {
+        showToast('Perubahan BELUM tersimpan: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function deleteDistribution(itemId, idx) {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat menghapus riwayat.', 'info');
+      const item = (appState.incoming || []).find(x => x.id === itemId);
+      const d = item?.distributions?.[idx];
+      if (!d) return;
+      if (!confirm(`Hapus riwayat penyaluran ${d.qty} unit ke ${d.unit}${d.room ? ' · ' + d.room : ''}? Stok dikembalikan dan data aset terkait ikut dihapus.`)) return;
+      const asset = d.distId ? appState.assets.find(a => a.distId === d.distId) : null;
+      try {
+        if (asset) {
+          await deleteDoc(doc(db, 'aset', asset.id));
+          if (asset.photoUrl) await deletePhotoFromGoogleDrive(asset.photoUrl);
+        }
+        await updateDoc(doc(db, 'barang_masuk', item.id), {
+          remaining: (item.remaining || 0) + (Number(d.qty) || 0),
+          distributions: item.distributions.filter((_, i) => i !== idx)
+        });
+        showToast(asset || !d.distId
+          ? 'Riwayat penyaluran dihapus dan stok dikembalikan.'
+          : 'Riwayat dihapus dan stok dikembalikan. Data aset lama tidak terhubung, hapus manual di Menu Aset.', asset || !d.distId ? 'success' : 'info');
+      } catch (err) {
+        showToast('Gagal menghapus riwayat: ' + (err.message || err), 'info');
+      }
+    }
+
     function renderIncoming() {
       refreshIncomingOptions();
       const list = document.getElementById('incomingList');
@@ -1786,7 +1873,11 @@
           ${(i.distributions || []).length ? `<div class="space-y-1.5 border-t border-slate-200 pt-2">
             ${i.distributions.map((d, idx) => `<div class="flex items-center justify-between gap-2 text-[11px] text-slate-600">
               <span class="min-w-0 truncate">→ ${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''} · ${esc(d.qty)} unit · ${esc(d.penerima || '-')} (${esc(d.date || '')})</span>
-              <button type="button" onclick="printBAST(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-navy font-bold shrink-0">Cetak BAST</button>
+              <div class="flex gap-1 shrink-0">
+                <button type="button" onclick="printBAST(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-navy font-bold">BAST</button>
+                <button type="button" onclick="openEditDistribution(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-navy font-bold">Edit</button>
+                <button type="button" onclick="deleteDistribution(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+              </div>
             </div>`).join('')}
           </div>` : ''}
           <div class="flex gap-2">
@@ -1847,15 +1938,16 @@
       if (!penerima) return showToast('Nama penerima wajib diisi untuk berita acara.', 'info');
       try {
         // Foto tidak disalin ke aset agar menghapus aset tidak ikut menghapus foto bukti barang masuk
+        const distId = newDistId();
         await addDoc(collection(db, 'aset'), {
           unit, condition: 'Baik', room, name: item.name, qty, photoUrl: '',
-          sumber: 'barang_masuk', sumberId: item.id, penerima,
+          sumber: 'barang_masuk', sumberId: item.id, penerima, distId,
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
         });
         await updateDoc(doc(db, 'barang_masuk', item.id), {
           remaining: item.remaining - qty,
           distributions: [...(item.distributions || []), {
-            unit, room, qty, penerima, jabatan, nomor, nip, date: todayLocal(),
+            unit, room, qty, penerima, jabatan, nomor, nip, distId, date: todayLocal(),
             itemName: item.name, suratJalan: item.suratJalan || '', supplier: item.supplier || '', masuk: item.date || ''
           }]
         });
@@ -2154,9 +2246,10 @@
           showToast('Mengunggah foto aset ke Google Drive...', 'info');
           photoUrl = await uploadPhotoToGoogleDrive(await pendingAssetPhoto, `aset_${unit}_${name}.jpg`, unit, room);
         }
+        const distId = linked ? newDistId() : '';
         await addDoc(collection(db, 'aset'), {
           unit, condition, room, name, qty, photoUrl,
-          ...(linked ? { sumber: 'barang_masuk', sumberId: linked.id, penerima } : {}),
+          ...(linked ? { sumber: 'barang_masuk', sumberId: linked.id, penerima, distId } : {}),
           createdAt: serverTimestamp(),
           createdBy: currentUser.email || ''
         });
@@ -2164,7 +2257,7 @@
           await updateDoc(doc(db, 'barang_masuk', linked.id), {
             remaining: linked.remaining - qty,
             distributions: [...(linked.distributions || []), {
-              unit, room, qty, penerima, jabatan, nip, date: todayLocal(),
+              unit, room, qty, penerima, jabatan, nip, distId, date: todayLocal(),
               itemName: linked.name, suratJalan: linked.suratJalan || '', supplier: linked.supplier || '', masuk: linked.date || ''
             }]
           });
@@ -3203,7 +3296,7 @@
     }
 
     Object.assign(window, {
-      printBAST, pickPenerimaUser, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      printBAST, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
