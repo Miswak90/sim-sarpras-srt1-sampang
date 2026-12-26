@@ -75,9 +75,6 @@
 
   <!-- VIEW 1: PORTAL UTAMA PUBLIK -->
   <section id="viewPortal" class="fade-in min-h-screen bg-slate-50">
-    <div id="portalAdminBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-bold text-amber-900">
-      Anda login sebagai Admin Waka Sarpras. <button onclick="switchAppMode('desktop')" class="underline font-black ml-1">Buka Dashboard Waka →</button>
-    </div>
 
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
       <!-- Hero -->
@@ -1018,7 +1015,7 @@
     function renderHeaderAuth() {
       const nav = document.getElementById('headerRoleNav');
       const authArea = document.getElementById('headerAuthArea');
-      const adminBanner = document.getElementById('portalAdminBanner');
+      const adminBanner = null;
       const admin = isAdminUser();
 
       if (adminBanner) {
