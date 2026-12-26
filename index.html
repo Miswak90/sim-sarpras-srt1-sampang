@@ -1176,6 +1176,38 @@
       }
     }
 
+    const tidy = v => String(v || '').replace(/\s+/g, ' ').trim();
+
+    // Kembalikan ejaan resmi ruang dari daftar unit; null bila tidak ada di daftar
+    function matchRoom(unitName, room) {
+      const rooms = getActiveUnitsData().find(u => u.name === unitName)?.rooms || [];
+      if (!rooms.length) return tidy(room);
+      const found = rooms.find(r => tidy(r).toLowerCase() === tidy(room).toLowerCase());
+      return found ? tidy(found) : null;
+    }
+
+    function pickRoom(unitName, room) {
+      const result = matchRoom(unitName, room);
+      if (result === null) showToast(`Pilih Nama Ruang dari daftar unit ${unitName}. Jika belum ada, minta Admin menambahkannya.`, 'info');
+      return result;
+    }
+
+    // Samakan data lama dan nama folder Drive dengan nama yang baru
+    async function applyRename({ unit, newUnit, oldRoom, newRoom }) {
+      const groups = [['laporan_kerusakan', appState.damages], ['pengajuan_kebutuhan', appState.requests], ['aset', appState.assets]];
+      for (const [col, items] of groups) {
+        for (const item of items.filter(i => i.unit === unit && (!oldRoom || tidy(i.room) === tidy(oldRoom)))) {
+          await updateDoc(doc(db, col, item.id), oldRoom ? { room: newRoom } : { unit: newUnit });
+        }
+      }
+      const res = await fetch(DRIVE_UPLOAD_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'renameFolder', idToken: await currentUser.getIdToken(), unit, newUnit, oldRoom, newRoom })
+      });
+      const json = await res.json();
+      if (json.status !== 'ok') throw new Error(json.message || 'Folder Drive gagal diubah');
+    }
+
     function selectManageUnit(id) {
       appState.selectedManageUnitId = id;
       renderUnitsManager();
@@ -1214,18 +1246,16 @@
       if (!unit) return;
       const newName = prompt('Ubah Nama Unit:', unit.name);
       if (!newName || !newName.trim() || newName.trim() === unit.name) return;
-      const clean = newName.trim();
+      const clean = tidy(newName);
+      if (DEFAULT_UNITS.includes(unit.name)) return showToast('Nama 7 unit bawaan tidak bisa diubah.', 'info');
+      if (appState.unitsData.some(u => u.id !== id && u.name.toLowerCase() === clean.toLowerCase())) return showToast('Nama unit sudah dipakai.', 'info');
+      const oldName = unit.name;
       try {
-        if (db && !String(id).startsWith('default-') && !String(id).startsWith('local-')) {
-          await updateDoc(doc(db, 'units', id), { name: clean, updatedAt: serverTimestamp() });
-        } else {
-          unit.name = clean;
-          syncUnitDropdowns();
-          renderAll();
-        }
-        showToast(`Nama unit diubah menjadi "${clean}".`);
+        await updateDoc(doc(db, 'units', id), { name: clean, updatedAt: serverTimestamp() });
+        await applyRename({ unit: oldName, newUnit: clean });
+        showToast(`Unit, data, dan folder diubah menjadi "${clean}".`);
       } catch (err) {
-        showToast('Gagal mengubah unit: ' + err.message, 'info');
+        showToast('Perubahan unit belum tuntas: ' + err.message, 'info');
       }
     }
 
@@ -1254,8 +1284,9 @@
       const unit = appState.unitsData.find(u => u.id === appState.selectedManageUnitId);
       if (!unit) return showToast('Pilih salah satu Unit terlebih dahulu.', 'info');
       const input = document.getElementById('newRoomName');
-      const roomName = input.value.trim();
+      const roomName = tidy(input.value);
       if (!roomName) return;
+      if ((unit.rooms || []).some(r => tidy(r).toLowerCase() === roomName.toLowerCase())) return showToast('Nama ruang sudah ada di unit ini.', 'info');
       const updatedRooms = [...(Array.isArray(unit.rooms) ? unit.rooms : []), roomName];
       try {
         if (db && !String(unit.id).startsWith('default-') && !String(unit.id).startsWith('local-')) {
@@ -1289,18 +1320,16 @@
       const oldName = unit.rooms[idx];
       const newName = prompt('Ubah Nama Ruang / Kelas:', oldName);
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
+      const clean = tidy(newName);
+      if (unit.rooms.some((r, i) => i !== idx && tidy(r).toLowerCase() === clean.toLowerCase())) return showToast('Nama ruang sudah ada di unit ini.', 'info');
       const updatedRooms = [...unit.rooms];
-      updatedRooms[idx] = newName.trim();
+      updatedRooms[idx] = clean;
       try {
-        if (db && !String(unit.id).startsWith('default-') && !String(unit.id).startsWith('local-')) {
-          await updateDoc(doc(db, 'units', unit.id), { rooms: updatedRooms, updatedAt: serverTimestamp() });
-        } else {
-          unit.rooms = updatedRooms;
-          renderUnitsManager();
-        }
-        showToast(`Nama ruang diperbarui menjadi "${newName.trim()}".`);
+        await updateDoc(doc(db, 'units', unit.id), { rooms: updatedRooms, updatedAt: serverTimestamp() });
+        await applyRename({ unit: unit.name, oldRoom, newRoom: clean });
+        showToast(`Ruang, data, dan folder diubah menjadi "${clean}".`);
       } catch (err) {
-        showToast('Gagal mengubah ruang: ' + err.message, 'info');
+        showToast('Perubahan ruang belum tuntas: ' + err.message, 'info');
       }
     }
 
@@ -1600,7 +1629,8 @@
       if (!isAdminUser()) return showToast('Hanya Admin yang dapat menambah aset.', 'info');
       const unit = document.getElementById('assetUnit').value;
       const condition = document.getElementById('assetCondition').value;
-      const room = document.getElementById('assetRoom').value.trim();
+      const room = pickRoom(unit, document.getElementById('assetRoom').value);
+      if (room === null) return;
       const name = document.getElementById('assetName').value.trim();
       const qty = parseInt(document.getElementById('assetQty').value, 10) || 1;
       const btn = document.getElementById('btnSubmitAsset');
@@ -2177,10 +2207,15 @@
       const unit = document.getElementById('editDmgUnit').value;
       const title = document.getElementById('editDmgTitle').value.trim();
       const existing = appState.damages.find(d => d.id === pendingEditDamageId);
+      let room = document.getElementById('editDmgRoom').value.trim();
+      if (room && (room !== existing?.room || unit !== existing?.unit)) {
+        room = pickRoom(unit, room);
+        if (room === null) return;
+      }
       try {
         await updateDoc(doc(db, 'laporan_kerusakan', pendingEditDamageId), {
           unit,
-          room: document.getElementById('editDmgRoom').value.trim(),
+          room,
           status: document.getElementById('editDmgStatus').value,
           title,
           desc: document.getElementById('editDmgDesc').value.trim(),
@@ -2188,7 +2223,7 @@
           updatedAt: serverTimestamp()
         });
         if (existing?.photoUrl) {
-          await renamePhotoInGoogleDrive(existing.photoUrl, `kerusakan_${unit}_${title}.jpg`, unit, document.getElementById('editDmgRoom').value.trim());
+          await renamePhotoInGoogleDrive(existing.photoUrl, `kerusakan_${unit}_${title}.jpg`, unit, room);
         }
         closeModal('editDamageModal');
         showToast('Laporan & nama file di Google Drive berhasil diperbarui.');
@@ -2202,10 +2237,14 @@
       if (!pendingEditAssetId || !isAdminUser()) return;
       const unit = document.getElementById('editAssetUnit').value;
       const condition = document.getElementById('editAssetCondition').value;
-      const room = document.getElementById('editAssetRoom').value.trim();
+      let room = document.getElementById('editAssetRoom').value.trim();
       const name = document.getElementById('editAssetName').value.trim();
       const qty = parseInt(document.getElementById('editAssetQty').value, 10) || 1;
       const existing = appState.assets.find(a => a.id === pendingEditAssetId);
+      if (room !== existing?.room || unit !== existing?.unit) {
+        room = pickRoom(unit, room);
+        if (room === null) return;
+      }
       const btn = document.getElementById('btnConfirmEditAsset');
       if (btn) btn.disabled = true;
       try {
@@ -2547,7 +2586,8 @@
       const form = e.target;
       const btn = form.querySelector('button[type="submit"]');
       const unit = document.getElementById('mobDmgUnit').value;
-      const room = document.getElementById('mobDmgRoom').value.trim();
+      const room = pickRoom(unit, document.getElementById('mobDmgRoom').value);
+      if (room === null) return;
       const title = document.getElementById('mobDmgTitle').value.trim();
       const desc = document.getElementById('mobDmgDesc').value.trim();
       if (btn) btn.disabled = true;
@@ -2583,10 +2623,12 @@
       const form = e.target;
       const btn = form.querySelector('button[type="submit"]');
       const value = id => document.getElementById(id).value.trim();
+      const room = pickRoom(value('mobReqUnit'), value('mobReqRoom'));
+      if (room === null) return;
       if (btn) btn.disabled = true;
       try {
         await addDoc(collection(db, 'pengajuan_kebutuhan'), {
-          unit: value('mobReqUnit'), priority: value('mobReqPriority'), room: value('mobReqRoom'),
+          unit: value('mobReqUnit'), priority: value('mobReqPriority'), room,
           title: value('mobReqTitle'), qty: value('mobReqQty'), reason: value('mobReqDesc'),
           reporterName: currentUser.displayName || currentUser.email, reporterEmail: currentUser.email || '',
           reporterUid: currentUser.uid,
