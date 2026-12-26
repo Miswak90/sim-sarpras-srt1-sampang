@@ -525,6 +525,7 @@
               <div id="assetPenerimaWrap" class="hidden grid grid-cols-2 gap-2">
                 <input id="assetPenerima" maxlength="100" placeholder="Nama penerima" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <input id="assetJabatan" maxlength="100" placeholder="Jabatan penerima" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="assetNip" maxlength="30" placeholder="NIP penerima (opsional)" class="col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Aset (Opsional)</label>
@@ -970,10 +971,16 @@
       <input id="incDistQty" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
       <label class="block text-[11px] font-bold text-slate-600">Nomor BAST (opsional)</label>
       <input id="incNomor" maxlength="60" placeholder="Contoh: 036/36.67.VI/2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">Pilih penerima dari akun unit ini</label>
+      <select id="incPenerimaPick" onchange="pickPenerimaUser()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+        <option value="">— Isi manual —</option>
+      </select>
       <label class="block text-[11px] font-bold text-slate-600">Nama penerima</label>
       <input id="incPenerima" maxlength="100" placeholder="Contoh: Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
       <label class="block text-[11px] font-bold text-slate-600">Jabatan penerima</label>
       <input id="incJabatan" maxlength="100" placeholder="Contoh: Wali Asrama" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">NIP penerima (opsional)</label>
+      <input id="incNip" maxlength="30" placeholder="Kosongkan jika tidak ada" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="closeModal('incomingModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
         <button type="button" onclick="confirmDistribute()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Salurkan</button>
@@ -1724,7 +1731,7 @@
           <tr><td>Pihak pertama</td><td>Miswak, S.Pd., Gr.</td></tr>
           <tr><td>Nomor Induk Pegawai</td><td>199604182026211017</td></tr>
           <tr><td>Jabatan Struktural</td><td>Waka Sarpras</td></tr>
-          <tr><td>Pihak kedua (penerima)</td><td>${esc(d.penerima || '-')}</td></tr>
+          <tr><td>Pihak kedua (penerima)</td><td>${esc(d.penerima || '-')}${d.nip ? ' (NIP. ' + esc(d.nip) + ')' : ''}</td></tr>
           <tr><td>Jabatan penerima</td><td>${esc(d.jabatan || '-')}</td></tr>
           <tr><td>Unit / ruang</td><td>${esc(d.unit)}${d.room ? ' / ' + esc(d.room) : ''}</td></tr>
         </table>
@@ -1737,7 +1744,7 @@
           <div>Sampang, ${esc(tglPendek)}<br>Yang menyerahkan,<br>Waka Sarpras</div>
           <div>Yang menerima<br>${esc(d.jabatan || 'Penanggung jawab unit')}</div>
           <div class="nm"><div class="gap"></div><u><b>Miswak, S.Pd., Gr.</b></u><br>NIP. 199604182026211017</div>
-          <div class="nm"><div class="gap"></div><u><b>${esc(d.penerima || '-')}</b></u></div>
+          <div class="nm"><div class="gap"></div><u><b>${esc(d.penerima || '-')}</b></u>${d.nip ? '<br>NIP. ' + esc(d.nip) : ''}</div>
         </div>
         <div class="kepsek">
           Menyetujui,<br>Kepala Sekolah Rakyat<br>Terintegrasi 1 Sampang
@@ -1804,7 +1811,20 @@
       document.getElementById('incomingModal').classList.remove('hidden');
     }
 
+    function fillPenerimaOptions() {
+      const unit = document.getElementById('incUnit').value;
+      const users = (appState.users || []).filter(u => (u.unit || '') === unit && u.status !== 'pending' && u.status !== 'rejected');
+      document.getElementById('incPenerimaPick').innerHTML = '<option value="">— Isi manual —</option>' +
+        users.map(u => `<option value="${esc(u.id)}">${esc(u.name || u.email)}</option>`).join('');
+    }
+
+    function pickPenerimaUser() {
+      const u = (appState.users || []).find(x => x.id === document.getElementById('incPenerimaPick').value);
+      if (u) document.getElementById('incPenerima').value = u.name || '';
+    }
+
     function fillIncomingRooms() {
+      fillPenerimaOptions();
       const unit = document.getElementById('incUnit').value;
       const rooms = getActiveUnitsData().find(u => u.name === unit)?.rooms || [];
       document.getElementById('incRoom').innerHTML = rooms.length
@@ -1822,6 +1842,7 @@
       if (!(qty > 0) || qty > item.remaining) return showToast(`Jumlah harus antara 1 dan ${item.remaining}.`, 'info');
       const penerima = document.getElementById('incPenerima').value.trim();
       const jabatan = document.getElementById('incJabatan').value.trim();
+      const nip = document.getElementById('incNip').value.trim();
       const nomor = document.getElementById('incNomor').value.trim();
       if (!penerima) return showToast('Nama penerima wajib diisi untuk berita acara.', 'info');
       try {
@@ -1834,7 +1855,7 @@
         await updateDoc(doc(db, 'barang_masuk', item.id), {
           remaining: item.remaining - qty,
           distributions: [...(item.distributions || []), {
-            unit, room, qty, penerima, jabatan, nomor, date: todayLocal(),
+            unit, room, qty, penerima, jabatan, nomor, nip, date: todayLocal(),
             itemName: item.name, suratJalan: item.suratJalan || '', supplier: item.supplier || '', masuk: item.date || ''
           }]
         });
@@ -2117,10 +2138,11 @@
       const name = document.getElementById('assetName').value.trim();
       const qty = parseInt(document.getElementById('assetQty').value, 10) || 1;
       const linked = linkedIncomingId ? (appState.incoming || []).find(i => i.id === linkedIncomingId) : null;
-      let penerima = '', jabatan = '';
+      let penerima = '', jabatan = '', nip = '';
       if (linked) {
         penerima = document.getElementById('assetPenerima').value.trim();
         jabatan = document.getElementById('assetJabatan').value.trim();
+        nip = document.getElementById('assetNip').value.trim();
         if (!penerima) return showToast('Isi nama penerima untuk barang dari barang masuk.', 'info');
         if (qty > linked.remaining) return showToast(`Jumlah melebihi sisa barang masuk (${linked.remaining}).`, 'info');
       }
@@ -2142,7 +2164,7 @@
           await updateDoc(doc(db, 'barang_masuk', linked.id), {
             remaining: linked.remaining - qty,
             distributions: [...(linked.distributions || []), {
-              unit, room, qty, penerima, jabatan, date: todayLocal(),
+              unit, room, qty, penerima, jabatan, nip, date: todayLocal(),
               itemName: linked.name, suratJalan: linked.suratJalan || '', supplier: linked.supplier || '', masuk: linked.date || ''
             }]
           });
@@ -3181,7 +3203,7 @@
     }
 
     Object.assign(window, {
-      printBAST, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      printBAST, pickPenerimaUser, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
