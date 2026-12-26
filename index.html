@@ -202,6 +202,10 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Lampiran Foto (Opsional)</label>
               <input type="file" accept="image/*" onchange="handleDamagePhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white cursor-pointer" />
+              <button type="button" onclick="openTimemark()" class="mt-2 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>
+                Buka Timemark (foto ber-stempel waktu)
+              </button>
               <img id="mobDmgPhotoPreview" alt="Preview" class="hidden w-full max-h-44 object-cover rounded-2xl mt-2.5 border border-slate-200" />
             </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-md shadow-rose-600/20 transition-all">Kirim Laporan Kerusakan</button>
@@ -481,6 +485,10 @@
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Aset (Opsional)</label>
                 <input id="assetPhotoInput" type="file" accept="image/*" onchange="handleAssetPhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white hover:file:bg-navy-dark cursor-pointer" />
+              <button type="button" onclick="openTimemark()" class="mt-2 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>
+                Buka Timemark (foto ber-stempel waktu)
+              </button>
                 <img id="assetPhotoPreview" alt="Preview Aset" class="hidden w-full max-h-40 object-cover rounded-xl mt-2 border border-slate-200" />
               </div>
               <button id="btnSubmitAsset" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-all">Simpan Aset</button>
@@ -1652,6 +1660,19 @@
         showToast(err.message, 'info');
       });
       return job.catch(() => '');
+    }
+
+    // Timemark (Android): buka aplikasinya; bila belum terpasang, arahkan ke Play Store
+    const TIMEMARK_PKG = 'com.oceangalaxy.camera.new';
+    function openTimemark() {
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      if (!isAndroid) {
+        showToast('Di iPhone, buka Timemark dari layar utama, ambil foto, lalu pilih foto dari galeri di sini.', 'info');
+        return;
+      }
+      const fallback = encodeURIComponent('https://play.google.com/store/apps/details?id=' + TIMEMARK_PKG);
+      location.href = 'intent://#Intent;package=' + TIMEMARK_PKG + ';S.browser_fallback_url=' + fallback + ';end';
+      showToast('Ambil foto di Timemark, lalu kembali ke sini dan pilih foto dari galeri.', 'info');
     }
 
     function handleDamagePhotoSelect(e) {
