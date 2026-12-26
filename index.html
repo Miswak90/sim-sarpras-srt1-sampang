@@ -1676,26 +1676,57 @@
       return qr.createSvgTag(1, 0);
     }
 
-    function cetakLabel(labels) {
-      const pages = labels.map(l => {
-        const tahunBerjalan = String(new Date().getFullYear());
-        const isi = `${l.code} | ${l.name} | Sekolah Rakyat Terintegrasi 1 Sampang | ${tahunBerjalan}`;
-        return `<div class="label">
+    // Gaya label (dipakai untuk cetak stiker, lembar A4, dan unduhan gambar)
+    const LABEL_CSS = `
+      .label { width: 80mm; height: 50mm; box-sizing: border-box; padding: 1.6mm; border: 0.5mm solid #000; display: flex; flex-direction: column; font-family: "Times New Roman", serif; color: #111; overflow: hidden; background: #fff; }
+      .hd { display: flex; align-items: center; justify-content: space-between; border-bottom: 0.6mm solid #000; padding-bottom: 1.2mm; }
+      .lg { height: 16mm; width: 18mm; object-fit: contain; flex: none; }
+      .ht { flex: 1; text-align: center; padding: 0 1.5mm; color: #000; }
+      .ht p { margin: 0; font-size: 7.4pt; font-weight: bold; line-height: 1.2; white-space: nowrap; }
+      .bd { flex: 1; display: flex; gap: 2mm; min-height: 0; }
+      .main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-top: 1.4mm; position: relative; }
+      .side { width: 24mm; display: flex; flex-direction: column; align-items: center; border-left: 0.4mm solid #000; padding-top: 1.4mm; padding-left: 2mm; }
+      .cap { margin: 0; font-family: Arial, sans-serif; font-size: 4.8pt; font-weight: bold; letter-spacing: 0.2pt; color: #000; text-transform: uppercase; }
+      .rows { margin: 0.8mm 0 0; font-family: Arial, sans-serif; font-size: 6.6pt; color: #111; }
+      .r { display: flex; align-items: baseline; margin: 0 0 0.9mm; }
+      .r dt { width: 21mm; flex: none; margin: 0; font-weight: bold; color: #000; }
+      .r .c { width: 2.5mm; flex: none; font-weight: bold; color: #000; }
+      .r dd { margin: 0; font-weight: normal; min-width: 0; }
+      .r dd.nm { font-weight: bold; font-size: 8.5pt; line-height: 1.1; }
+      .bmn { position: absolute; right: 0; bottom: 0; margin: 0; font-size: 15pt; font-weight: bold; color: #000; letter-spacing: 0.5pt; line-height: 1; }
+      .kd { margin: 0.6mm 0 1mm; font-family: "Courier New", monospace; font-size: 7pt; font-weight: bold; white-space: nowrap; }
+      .qr svg { width: 21mm; height: 21mm; display: block; }
+    `;
+
+    function labelHtml(l) {
+      const tahunBerjalan = String(new Date().getFullYear());
+      // Isi QR: saat dipindai HP muncul data lengkap barang
+      const isi = [
+        `Kode: ${l.code}`,
+        `Nama Barang: ${l.name}`,
+        `Perolehan: ${l.perolehan || '-'}`,
+        `Nama Sekolah: Sekolah Rakyat Terintegrasi 1 Sampang`,
+        `Tahun: ${tahunBerjalan}`,
+        `Penanggung Jawab: ${l.pj || '-'}`,
+        `Lokasi: ${l.lokasi || '-'}`
+      ].join('\n');
+      return `<div class="label">
           <div class="hd">
             <img class="lg" src="${LABEL_LOGO_KEMENSOS}" alt="Kementerian Sosial">
             <div class="ht">
-              <p class="t1">Pusat Pendidikan, Pelatihan dan Pengembangan Profesi</p>
-              <p class="t2">Kesejahteraan Sosial</p>
+              <p>Pusat Pendidikan, Pelatihan</p>
+              <p>dan Pengembangan Profesi</p>
+              <p>Kesejahteraan Sosial</p>
             </div>
             <img class="lg" src="${LABEL_LOGO_SR}" alt="Sekolah Rakyat">
           </div>
           <div class="bd">
             <div class="main">
               <dl class="rows">
-                <div class="r"><dt>Nama Barang</dt><dd class="nm">${esc(l.name)}</dd></div>
-                <div class="r"><dt>Perolehan</dt><dd>${esc(l.perolehan || '-')}</dd></div>
-                <div class="r"><dt>Nama Sekolah</dt><dd>Sekolah Rakyat Terintegrasi 1 Sampang</dd></div>
-                <div class="r"><dt>Tahun</dt><dd>${tahunBerjalan}</dd></div>
+                <div class="r"><dt>Nama Barang</dt><span class="c">:</span><dd class="nm">${esc(l.name)}</dd></div>
+                <div class="r"><dt>Perolehan</dt><span class="c">:</span><dd>${esc(l.perolehan || '-')}</dd></div>
+                <div class="r"><dt>Nama Sekolah</dt><span class="c">:</span><dd>Sekolah Rakyat Terintegrasi 1 Sampang</dd></div>
+                <div class="r"><dt>Tahun</dt><span class="c">:</span><dd>${tahunBerjalan}</dd></div>
               </dl>
               <p class="bmn">BMN</p>
             </div>
@@ -1706,36 +1737,135 @@
             </div>
           </div>
         </div>`;
-      }).join('');
-      const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Label BMN</title>
-        <style>
-          @page { size: 80mm 50mm; margin: 0; }
-          html, body { margin: 0; padding: 0; }
-          .label { width: 80mm; height: 50mm; box-sizing: border-box; padding: 1.6mm; border: 0.5mm solid #000; display: flex; flex-direction: column; font-family: "Times New Roman", serif; color: #111; overflow: hidden; page-break-after: always; }
-          .label:last-child { page-break-after: auto; }
-          .hd { display: flex; align-items: center; justify-content: space-between; border-bottom: 0.6mm solid #000; padding-bottom: 1.2mm; }
-          .lg { height: 16mm; width: 18mm; object-fit: contain; }
-          .ht { flex: 1; text-align: center; padding: 0 1.5mm; color: #000; }
-          .t1 { margin: 0; font-size: 7.8pt; font-weight: bold; line-height: 1.15; }
-          .t2 { margin: 0; font-size: 7.8pt; font-weight: bold; line-height: 1.15; }
-          .bd { flex: 1; display: flex; gap: 2mm; padding-top: 0; min-height: 0; }
-          .main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-top: 1.4mm; }
-          .side { width: 24mm; display: flex; flex-direction: column; align-items: center; border-left: 0.4mm solid #000; padding-top: 1.4mm; padding-left: 2mm; }
-          .cap { margin: 0; font-family: Arial, sans-serif; font-size: 4.8pt; font-weight: bold; letter-spacing: 0.2pt; color: #1B2F5B; text-transform: uppercase; }
-          .rows { margin: 0.8mm 0 0; font-family: Arial, sans-serif; font-size: 6.6pt; color: #111; }
-          .r { display: flex; align-items: baseline; margin: 0 0 0.9mm; }
-          .rows dt { width: 21mm; flex: none; margin: 0; font-weight: bold; color: #1B2F5B; }
-          .rows dt::after { content: ":"; }
-          .rows dd { margin: 0 0 0 1.5mm; font-weight: normal; min-width: 0; }
-          .rows dd.nm { font-weight: bold; font-size: 8.5pt; line-height: 1.1; }
-          .bmn { margin: auto 0 0 auto; font-size: 15pt; font-weight: bold; color: #1B2F5B; letter-spacing: 0.5pt; line-height: 1; }
-          .kd { margin: 0.6mm 0 1mm; font-family: "Courier New", monospace; font-size: 7pt; font-weight: bold; white-space: nowrap; }
-          .qr svg { width: 19mm; height: 19mm; display: block; }
-        </style></head><body>${pages}
-        <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script></body></html>`;
+    }
+
+    function bukaCetak(html) {
       const w = window.open('', '_blank');
       if (!w) return showToast('Pop-up diblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.', 'info');
       w.document.open(); w.document.write(html); w.document.close();
+    }
+
+    // Satu label per halaman stiker 8 x 5 cm
+    function cetakStiker(labels) {
+      const pages = labels.map(l => labelHtml(l)).join('');
+      bukaCetak(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Label BMN</title>
+        <style>
+          @page { size: 80mm 50mm; margin: 0; }
+          html, body { margin: 0; padding: 0; }
+          ${LABEL_CSS}
+          .label { page-break-after: always; }
+          .label:last-child { page-break-after: auto; }
+        </style></head><body>${pages}
+        <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script></body></html>`);
+    }
+
+    // Beberapa label tersusun di kertas A4, margin 0,3 cm (3 mm) di semua sisi
+    function cetakA4(labels) {
+      const perHalaman = 10;   // 2 kolom x 5 baris stiker 8 x 5 cm
+      const lembar = [];
+      for (let i = 0; i < labels.length; i += perHalaman) {
+        lembar.push(`<div class="lembar">${labels.slice(i, i + perHalaman).map(labelHtml).join('')}</div>`);
+      }
+      bukaCetak(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Label BMN A4</title>
+        <style>
+          @page { size: A4; margin: 3mm; }
+          html, body { margin: 0; padding: 0; }
+          .lembar { width: 160mm; display: flex; flex-wrap: wrap; align-content: flex-start; page-break-after: always; }
+          .lembar:last-child { page-break-after: auto; }
+          ${LABEL_CSS}
+        </style></head><body>${lembar.join('')}
+        <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script></body></html>`);
+    }
+
+    // Gambar satu label (PNG 300 dpi) lewat SVG foreignObject, tanpa pustaka tambahan
+    async function labelKeGambar(l, dpi = 300) {
+      const pxW = Math.round(80 / 25.4 * dpi);
+      const pxH = Math.round(50 / 25.4 * dpi);
+      const cssW = 80 / 25.4 * 96, cssH = 50 / 25.4 * 96;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${cssW}" height="${cssH}"><foreignObject x="0" y="0" width="${cssW}" height="${cssH}"><div xmlns="http://www.w3.org/1999/xhtml"><style>${LABEL_CSS}</style>${labelHtml(l).replace(/<img([^>]*?)>/g, '<img$1/>')}</div></foreignObject></svg>`;
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = pxW; canvas.height = pxH;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pxW, pxH);
+      ctx.drawImage(img, 0, 0, pxW, pxH);
+      return canvas;
+    }
+
+    function unduhGambar(canvas, namaFile) {
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = namaFile;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/png');
+    }
+
+    async function unduhLabelPng(labels) {
+      showToast('Menyiapkan gambar label...', 'info');
+      for (const l of labels) {
+        const canvas = await labelKeGambar(l);
+        unduhGambar(canvas, `label-${String(l.code).replace(/[^A-Za-z0-9-]/g, '')}.png`);
+      }
+    }
+
+    // Lembar A4 sebagai gambar: label diletakkan di posisi yang sama dengan cetak A4
+    async function unduhLembarA4Png(labels) {
+      showToast('Menyiapkan lembar A4...', 'info');
+      const dpi = 300;
+      const pxA4W = Math.round(210 / 25.4 * dpi), pxA4H = Math.round(297 / 25.4 * dpi);
+      const pxLabelW = Math.round(80 / 25.4 * dpi), pxLabelH = Math.round(50 / 25.4 * dpi), pxMargin = Math.round(3 / 25.4 * dpi);
+      const perHalaman = 10;
+      const halaman = [];
+      for (let i = 0; i < labels.length; i += perHalaman) halaman.push(labels.slice(i, i + perHalaman));
+      for (let h = 0; h < halaman.length; h++) {
+        const canvas = document.createElement('canvas');
+        canvas.width = pxA4W; canvas.height = pxA4H;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pxA4W, pxA4H);
+        for (let k = 0; k < halaman[h].length; k++) {
+          const img = await labelKeGambar(halaman[h][k], dpi);
+          const kolom = k % 2, baris = Math.floor(k / 2);
+          ctx.drawImage(img, pxMargin + kolom * pxLabelW, pxMargin + baris * pxLabelH, pxLabelW, pxLabelH);
+        }
+        unduhGambar(canvas, `label-a4-${h + 1}.png`);
+      }
+    }
+
+    // Menu cetak dan unduh untuk satu jenis barang atau sekumpulan barang fisik
+    function openLabelMenu(labels) {
+      document.getElementById('labelMenu')?.remove();
+      const wrap = document.createElement('div');
+      wrap.id = 'labelMenu';
+      wrap.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+      wrap.innerHTML = `<div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-2">
+          <h3 class="text-sm font-black text-navy">Cetak / Unduh Label</h3>
+          <p class="text-[11px] text-slate-500">${labels.length} label · ukuran 8 x 5 cm</p>
+          <button type="button" data-act="a4" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Cetak di kertas A4 (tersusun)</button>
+          <button type="button" data-act="stiker" class="w-full py-2.5 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Cetak stiker (satu label per halaman)</button>
+          <button type="button" data-act="png" class="w-full py-2.5 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Unduh gambar PNG (per label)</button>
+          <button type="button" data-act="png-a4" class="w-full py-2.5 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Unduh gambar PNG (lembar A4)</button>
+          <button type="button" data-act="tutup" class="w-full py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tutup</button>
+        </div>`;
+      wrap.addEventListener('click', async e => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act;
+        if (act === 'tutup') return wrap.remove();
+        wrap.remove();
+        try {
+          if (act === 'a4') cetakA4(labels);
+          if (act === 'stiker') cetakStiker(labels);
+          if (act === 'png') await unduhLabelPng(labels);
+          if (act === 'png-a4') await unduhLembarA4Png(labels);
+        } catch (err) {
+          showToast('Gagal menyiapkan label: ' + (err.message || err), 'info');
+        }
+      });
+      document.body.appendChild(wrap);
     }
 
     // Satu label per jenis barang (kode jenis)
@@ -1748,7 +1878,7 @@
         try { await updateDoc(doc(db, 'barang_masuk', item.id), { kode: item.kode, serialNext: item.serialNext || 1 }); }
         catch (err) { return showToast('Kode belum tersimpan: ' + (err.message || err), 'info'); }
       }
-      cetakLabel([{ name: item.name, code: item.kode, tahun: String(item.date || '').slice(0, 4), perolehan: item.supplier || '', sub: '' }]);
+      openLabelMenu([{ name: item.name, code: item.kode, perolehan: item.supplier || '', pj: '', lokasi: 'Belum disalurkan' }]);
     }
 
     // Satu label per barang fisik hasil penyaluran (nomor seri)
@@ -1761,8 +1891,10 @@
         return showToast('Riwayat ini dibuat sebelum fitur nomor seri, jadi labelnya tidak tersedia.', 'info');
       }
       const sub = `${d.unit}${d.room ? ' · ' + d.room : ''}`;
-      const tahun = String(d.date || '').slice(0, 4);
-      cetakLabel(d.seri.map(sn => ({ name: d.itemName || item.name, code: sn, tahun, perolehan: d.supplier || '', sub: 'Penempatan: ' + sub })));
+      // Penanggung jawab = penerima barang pada serah terima ini
+      const pj = [d.penerima || '', d.jabatan ? '(' + d.jabatan + ')' : ''].filter(Boolean).join(' ');
+      const lokasi = `${d.unit}${d.room ? ' / ' + d.room : ''}`;
+      openLabelMenu(d.seri.map(sn => ({ name: d.itemName || item.name, code: sn, perolehan: d.supplier || '', pj, lokasi })));
     }
 
     function distributedOf(item) {
