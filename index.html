@@ -15,9 +15,9 @@
       theme: {
         extend: {
           colors: {
-            navy: '#0B2A5B',
-            'navy-dark': '#071D40',
-            gold: '#F5C518',
+            navy: '#7A1C24',
+            'navy-dark': '#231A1A',
+            gold: '#EFDCC0',
           },
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
@@ -35,14 +35,14 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .phone-frame {
-      box-shadow: 0 25px 60px -15px rgba(7, 29, 64, 0.35), 0 0 0 10px #0f172a, 0 0 0 12px #334155;
+      box-shadow: 0 25px 60px -15px rgba(35, 26, 26, 0.35), 0 0 0 10px #1c1917, 0 0 0 12px #44403c;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="bg-stone-50 text-stone-800 antialiased">
 
   <!-- GLOBAL TOP HEADER & 3-MODE SWITCHER (MODERN & ELIT) -->
-  <header class="sticky top-0 z-50 bg-gradient-to-r from-[#061835]/95 via-navy-dark/95 to-[#0B2A5B]/95 backdrop-blur-xl border-b border-gold/20 shadow-[0_10px_30px_-10px_rgba(7,29,64,0.55)]">
+  <header class="sticky top-0 z-50 bg-gradient-to-r from-[#231A1A]/95 via-navy-dark/95 to-[#7A1C24]/95 backdrop-blur-xl border-b border-gold/20 shadow-[0_10px_30px_-10px_rgba(35,26,26,0.55)]">
     <!-- Garis aksen emas tipis di bagian paling atas -->
     <div class="h-[2px] w-full bg-gradient-to-r from-transparent via-gold to-transparent opacity-80"></div>
 
@@ -54,16 +54,16 @@
             <span role="img" aria-label="Logo Sekolah Rakyat" class="logo-sr w-11 h-11 rounded-2xl ring-2 ring-gold/60 shadow-lg group-hover:scale-105 transition-transform"></span>
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-sm font-black tracking-tight text-white">SIM SARPRAS</span>
-                <span class="px-2 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-[9px] font-extrabold text-gold uppercase tracking-wider">SRT 1 Sampang</span>
+                <span class="text-sm font-bold tracking-tight text-white">SIM SARPRAS</span>
+                <span class="px-2 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-[11px] font-semibold text-gold uppercase tracking-wider">SRT 1 Sampang</span>
               </div>
-              <p class="text-[10px] text-slate-300 leading-tight">Sistem Informasi Manajemen Sarana &amp; Prasarana</p>
+              <p class="text-xs text-stone-300 leading-tight">Sistem Informasi Manajemen Sarana &amp; Prasarana</p>
             </div>
           </button>
         </div>
 
         <!-- Navigasi Tengah -->
-        <nav id="headerRoleNav" class="flex items-center gap-1 bg-white/5 border border-white/10 p-1 rounded-2xl w-full md:w-auto justify-center overflow-x-auto"></nav>
+        <nav id="headerRoleNav" class="flex items-center gap-1 bg-white/5 border border-white/10 p-1 rounded-2xl w-full md:w-auto justify-start sm:justify-center overflow-x-auto"></nav>
 
         <!-- Area Auth Kanan -->
         <div id="headerAuthArea" class="w-full md:w-auto flex justify-end"></div>
@@ -72,23 +72,23 @@
   </header>
 
   <!-- VIEW 1: PORTAL UTAMA PUBLIK -->
-  <section id="viewPortal" class="fade-in min-h-screen bg-slate-50">
-    <div id="portalAdminBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-bold text-amber-900">
-      Anda login sebagai Admin Waka Sarpras. <button onclick="switchAppMode('desktop')" class="underline font-black ml-1">Buka Dashboard Waka →</button>
+  <section id="viewPortal" class="fade-in min-h-screen bg-stone-50">
+    <div id="portalAdminBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-sm font-bold text-amber-900">
+      Anda login sebagai Admin Waka Sarpras. <button onclick="switchAppMode('desktop')" class="underline font-bold ml-1">Buka Dashboard Waka →</button>
     </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <!-- Hero -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061835] via-navy to-[#0F3878] text-white p-6 sm:p-10 shadow-xl">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#231A1A] via-navy to-[#8F2630] text-white p-6 sm:p-10 shadow-xl">
         <div class="relative z-10 grid lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-7 space-y-4">
             <span role="img" aria-label="Logo Sekolah Rakyat" class="logo-sr w-20 h-20 sm:w-24 sm:h-24 rounded-3xl shadow-lg"></span>
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-[11px] font-bold text-gold">Transparansi Sarana &amp; Prasarana</span>
-            <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">Portal Sarpras Sekolah Rakyat Terintegrasi 1 Sampang</h1>
-            <p class="text-xs sm:text-sm text-slate-200 max-w-xl">Pantau kondisi aset, laporan kerusakan, dan usulan kebutuhan di seluruh 7 unit secara real-time.</p>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-[13px] font-bold text-gold">Transparansi Sarana &amp; Prasarana</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">Portal Sarpras Sekolah Rakyat Terintegrasi 1 Sampang</h1>
+            <p class="text-sm sm:text-sm text-stone-200 max-w-xl">Pantau kondisi aset, laporan kerusakan, dan usulan kebutuhan di seluruh 7 unit secara real-time.</p>
             <div class="flex flex-wrap gap-3 pt-1">
-              <button onclick="openPortalAction('damage')" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-lg transition-all">Lapor Kerusakan</button>
-              <button onclick="openPortalAction('request')" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-navy-dark text-xs font-extrabold shadow-lg transition-all">Ajukan Kebutuhan</button>
+              <button onclick="openPortalAction('damage')" class="px-5 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-navy text-sm font-semibold shadow-lg transition-all">Lapor Kerusakan</button>
+              <button onclick="openPortalAction('request')" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-navy-dark text-sm font-semibold shadow-lg transition-all">Ajukan Kebutuhan</button>
             </div>
           </div>
           <div id="portalHeroStats" class="lg:col-span-5 grid grid-cols-2 gap-3"></div>
@@ -98,19 +98,19 @@
       <!-- Filter Unit -->
       <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-navy uppercase tracking-wider">Pilih Unit</h2>
-          <button onclick="filterPortalUnit('Semua Unit')" class="text-xs font-bold text-amber-600 hover:underline">Tampilkan Semua</button>
+          <h2 class="text-sm font-bold text-navy uppercase tracking-wider">Pilih Unit</h2>
+          <button onclick="filterPortalUnit('Semua Unit')" class="text-sm font-bold text-navy hover:underline">Tampilkan Semua</button>
         </div>
         <div id="portalUnitsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
       </div>
 
       <!-- Tab Feed -->
       <div class="space-y-4">
-        <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 w-fit shadow-sm">
-          <button id="portalTabAll" onclick="setPortalTab('all')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all">Semua</button>
-          <button id="portalTabAsset" onclick="setPortalTab('asset')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Aset</button>
-          <button id="portalTabDamage" onclick="setPortalTab('damage')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Kerusakan</button>
-          <button id="portalTabRequest" onclick="setPortalTab('request')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all">Pengajuan</button>
+        <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-stone-200 w-fit shadow-sm">
+          <button id="portalTabAll" onclick="setPortalTab('all')" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-navy text-white shadow-sm transition-all">Semua</button>
+          <button id="portalTabAsset" onclick="setPortalTab('asset')" class="px-4 py-1.5 rounded-lg text-sm font-semibold text-stone-600 hover:text-navy transition-all">Aset</button>
+          <button id="portalTabDamage" onclick="setPortalTab('damage')" class="px-4 py-1.5 rounded-lg text-sm font-semibold text-stone-600 hover:text-navy transition-all">Kerusakan</button>
+          <button id="portalTabRequest" onclick="setPortalTab('request')" class="px-4 py-1.5 rounded-lg text-sm font-semibold text-stone-600 hover:text-navy transition-all">Pengajuan</button>
         </div>
         <div id="portalFeedList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
@@ -118,136 +118,136 @@
   </section>
 
   <!-- VIEW 3: TAMPILAN USER (GURU / WALI ASRAMA) FULL-SCREEN PREMIUM -->
-  <section id="viewMobile" class="hidden fade-in min-h-screen bg-slate-50 flex flex-col">
+  <section id="viewMobile" class="hidden fade-in min-h-screen bg-stone-50 flex flex-col">
     <div class="w-full max-w-2xl mx-auto flex-1 flex flex-col bg-white sm:bg-transparent sm:py-4 sm:px-4">
-      <div class="flex-1 flex flex-col bg-slate-50 sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-xl overflow-hidden">
+      <div class="flex-1 flex flex-col bg-stone-50 sm:rounded-3xl sm:border sm:border-stone-200 sm:shadow-xl overflow-hidden">
         <!-- Header Ringkas & Elegan -->
-        <div class="relative bg-gradient-to-br from-[#061835] via-navy to-[#0F3878] text-white px-5 pt-5 pb-6 overflow-hidden">
+        <div class="relative bg-gradient-to-br from-[#231A1A] via-navy to-[#8F2630] text-white px-5 pt-5 pb-6 overflow-hidden">
           <div class="absolute -top-10 -right-10 w-36 h-36 bg-gold/15 rounded-full blur-2xl pointer-events-none"></div>
           <div class="relative flex items-center justify-between gap-3">
             <span role="img" aria-label="Logo Sekolah Rakyat" class="logo-sr w-12 h-12 rounded-2xl"></span>
             <div class="flex-1">
-              <p class="text-[10px] font-extrabold text-gold uppercase tracking-[0.16em]">Portal Guru &amp; Wali</p>
-              <h2 class="text-lg font-black tracking-tight leading-tight">SIM Sarpras SRT 1</h2>
+              <p class="text-xs font-semibold text-gold uppercase tracking-[0.16em]">Portal Guru &amp; Wali</p>
+              <h2 class="text-lg font-bold tracking-tight leading-tight">SIM Sarpras SRT 1</h2>
             </div>
-            <button onclick="switchAppMode('portal')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold backdrop-blur-md transition-all">← Portal</button>
+            <button onclick="switchAppMode('portal')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[13px] font-bold backdrop-blur-md transition-all">← Portal</button>
           </div>
         </div>
 
         <!-- Konten Utama -->
-        <div class="flex-1 p-4 pb-24 space-y-5 -mt-3 bg-slate-50 rounded-t-3xl relative z-10">
+        <div class="flex-1 p-4 pb-24 space-y-5 -mt-3 bg-stone-50 rounded-t-3xl relative z-10">
           <div id="mobTabHome" class="space-y-5">
             <!-- Kartu Aksi Utama Premium -->
             <div class="grid grid-cols-2 gap-3">
-              <button onclick="switchMobileTab('damage')" class="group p-4 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 text-white text-left shadow-lg shadow-rose-500/20 active:scale-[0.98] transition-all space-y-2.5">
+              <button onclick="switchMobileTab('damage')" class="group p-4 rounded-2xl bg-gradient-to-br from-navy to-navy-dark text-white text-left shadow-lg shadow-navy/20 active:scale-[0.98] transition-all space-y-2.5">
                 <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
                 </div>
                 <div>
-                  <p class="text-xs font-black leading-snug">Lapor Kerusakan</p>
-                  <p class="text-[10px] text-rose-100 mt-0.5">Kirim keluhan + foto</p>
+                  <p class="text-sm font-bold leading-snug">Lapor Kerusakan</p>
+                  <p class="text-xs text-stone-200 mt-0.5">Kirim keluhan + foto</p>
                 </div>
               </button>
-              <button onclick="switchMobileTab('request')" class="group p-4 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-navy-dark text-left shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all space-y-2.5">
+              <button onclick="switchMobileTab('request')" class="group p-4 rounded-2xl bg-gradient-to-br from-gold to-gold text-navy-dark text-left shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all space-y-2.5">
                 <div class="w-10 h-10 rounded-xl bg-navy/10 flex items-center justify-center">
                   <svg class="w-5 h-5 text-navy-dark" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                 </div>
                 <div>
-                  <p class="text-xs font-black leading-snug">Ajukan Kebutuhan</p>
-                  <p class="text-[10px] text-navy-dark/80 mt-0.5">Usulan barang sarpras</p>
+                  <p class="text-sm font-bold leading-snug">Ajukan Kebutuhan</p>
+                  <p class="text-xs text-navy-dark/80 mt-0.5">Usulan barang sarpras</p>
                 </div>
               </button>
             </div>
 
             <!-- Daftar Aktivitas Terbaru -->
-            <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Laporan Saya Terbaru</h3>
-                <button onclick="switchMobileTab('history')" class="text-[11px] font-bold text-amber-600 hover:underline">Lihat Semua</button>
+                <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Laporan Saya Terbaru</h3>
+                <button onclick="switchMobileTab('history')" class="text-[13px] font-bold text-navy hover:underline">Lihat Semua</button>
               </div>
               <div id="mobileRecentList" class="space-y-2.5"></div>
             </div>
           </div>
 
-          <form id="mobTabDamage" onsubmit="submitMobileDamage(event)" class="hidden bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3.5">
+          <form id="mobTabDamage" onsubmit="submitMobileDamage(event)" class="hidden bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-3.5">
             <div>
-              <h3 class="text-base font-black text-navy">Lapor Kerusakan Fasilitas</h3>
-              <p class="text-[11px] text-slate-500">Sertakan foto agar tim sarpras lebih cepat menindaklanjuti.</p>
+              <h3 class="text-base font-bold text-navy">Lapor Kerusakan Fasilitas</h3>
+              <p class="text-[13px] text-stone-500">Sertakan foto agar tim sarpras lebih cepat menindaklanjuti.</p>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-              <select id="mobDmgUnit" onchange="syncRoomSuggestions('mobDmgUnit', 'mobDmgRoomList')" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
+              <label class="block text-[13px] font-bold text-stone-600 mb-1">Unit</label>
+              <select id="mobDmgUnit" onchange="syncRoomSuggestions('mobDmgUnit', 'mobDmgRoomList')" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
                 <option>SRD</option><option>SRMP</option><option>SRMA</option>
                 <option>Asrama Guru & Tendik</option><option>Asrama Siswa Putra & Putri</option>
                 <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-              <input id="mobDmgRoom" maxlength="100" list="mobDmgRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Ruang / Kelas</label>
+              <input id="mobDmgRoom" maxlength="100" list="mobDmgRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
               <datalist id="mobDmgRoomList"></datalist>
               <div id="mobDmgRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
-              <input id="mobDmgTitle" maxlength="150" type="text" required placeholder="Contoh: Keran kamar mandi bocor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              <label class="block text-[13px] font-bold text-stone-600 mb-1">Judul Kerusakan</label>
+              <input id="mobDmgTitle" maxlength="150" type="text" required placeholder="Contoh: Keran kamar mandi bocor" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi</label>
-              <textarea id="mobDmgDesc" maxlength="2000" rows="3" required placeholder="Jelaskan lokasi dan kondisi kerusakan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></textarea>
+              <label class="block text-[13px] font-bold text-stone-600 mb-1">Deskripsi</label>
+              <textarea id="mobDmgDesc" maxlength="2000" rows="3" required placeholder="Jelaskan lokasi dan kondisi kerusakan..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></textarea>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Lampiran Foto (Opsional)</label>
-              <input type="file" accept="image/*" onchange="handleDamagePhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white cursor-pointer" />
-              <img id="mobDmgPhotoPreview" alt="Preview" class="hidden w-full max-h-44 object-cover rounded-2xl mt-2.5 border border-slate-200" />
+              <label class="block text-[13px] font-bold text-stone-600 mb-1">Lampiran Foto (Opsional)</label>
+              <input type="file" accept="image/*" onchange="handleDamagePhotoSelect(event)" class="block w-full text-[13px] text-stone-500 file:mr-2.5 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-[13px] file:font-bold file:bg-navy file:text-white cursor-pointer" />
+              <img id="mobDmgPhotoPreview" alt="Preview" class="hidden w-full max-h-44 object-cover rounded-2xl mt-2.5 border border-stone-200" />
             </div>
-            <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-md shadow-rose-600/20 transition-all">Kirim Laporan Kerusakan</button>
+            <button type="submit" class="w-full py-3 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold shadow-md shadow-navy/20 transition-all">Kirim Laporan Kerusakan</button>
           </form>
 
-          <form id="mobTabRequest" onsubmit="submitMobileRequest(event)" class="hidden bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3.5">
+          <form id="mobTabRequest" onsubmit="submitMobileRequest(event)" class="hidden bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-3.5">
             <div>
-              <h3 class="text-base font-black text-navy">Ajukan Kebutuhan Sarpras</h3>
-              <p class="text-[11px] text-slate-500">Usulan akan diteruskan langsung ke Waka Sarpras.</p>
+              <h3 class="text-base font-bold text-navy">Ajukan Kebutuhan Sarpras</h3>
+              <p class="text-[13px] text-stone-500">Usulan akan diteruskan langsung ke Waka Sarpras.</p>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-                <select id="mobReqUnit" onchange="syncRoomSuggestions('mobReqUnit', 'mobReqRoomList')" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white">
+                <label class="block text-[13px] font-bold text-stone-600 mb-1">Unit</label>
+                <select id="mobReqUnit" onchange="syncRoomSuggestions('mobReqUnit', 'mobReqRoomList')" required class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white">
                   <option>SRD</option><option>SRMP</option><option>SRMA</option>
                   <option>Asrama Guru & Tendik</option><option>Asrama Siswa Putra & Putri</option>
                   <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Prioritas</label>
-                <select id="mobReqPriority" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white">
+                <label class="block text-[13px] font-bold text-stone-600 mb-1">Prioritas</label>
+                <select id="mobReqPriority" required class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white">
                   <option>Normal</option><option>Mendesak</option><option>Sangat Mendesak</option>
                 </select>
               </div>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-              <input id="mobReqRoom" maxlength="100" list="mobReqRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+              <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Ruang / Kelas</label>
+              <input id="mobReqRoom" maxlength="100" list="mobReqRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white" />
               <datalist id="mobReqRoomList"></datalist>
               <div id="mobReqRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Barang / Kebutuhan</label>
-              <input id="mobReqTitle" maxlength="150" type="text" required placeholder="Contoh: Lampu LED 18W" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+              <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Barang / Kebutuhan</label>
+              <input id="mobReqTitle" maxlength="150" type="text" required placeholder="Contoh: Lampu LED 18W" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
-              <input id="mobReqQty" type="text" required placeholder="Contoh: 10 buah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+              <label class="block text-[13px] font-bold text-stone-600 mb-1">Jumlah</label>
+              <input id="mobReqQty" type="text" required placeholder="Contoh: 10 buah" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
-              <textarea id="mobReqDesc" maxlength="2000" rows="3" required placeholder="Jelaskan urgensi pengajuan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white"></textarea>
+              <label class="block text-[13px] font-bold text-stone-600 mb-1">Alasan Kebutuhan</label>
+              <textarea id="mobReqDesc" maxlength="2000" rows="3" required placeholder="Jelaskan urgensi pengajuan..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white"></textarea>
             </div>
-            <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-dark text-xs font-extrabold shadow-md shadow-amber-500/20 transition-all">Kirim Pengajuan</button>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gold hover:brightness-95 text-navy-dark text-sm font-semibold shadow-md shadow-amber-500/20 transition-all">Kirim Pengajuan</button>
           </form>
 
-          <div id="mobTabHistory" class="hidden bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <h3 class="text-sm font-black text-navy">Riwayat Saya &amp; Catatan Admin</h3>
+          <div id="mobTabHistory" class="hidden bg-white rounded-3xl p-4 border border-stone-200 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-navy">Riwayat Saya &amp; Catatan Admin</h3>
             <div id="mobileHistoryList" class="space-y-2.5"></div>
           </div>
         </div>
@@ -255,81 +255,81 @@
     </div>
 
     <!-- Bottom Nav Modern (Fixed di layar HP) -->
-    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-3 py-2 shadow-[0_-8px_25px_-12px_rgba(11,42,91,0.18)]">
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-stone-200/80 px-3 py-2 shadow-[0_-8px_25px_-12px_rgba(122,28,36,0.18)]">
       <div class="max-w-md mx-auto grid grid-cols-4 gap-1.5">
-        <button id="mobNavHome" onclick="switchMobileTab('home')" class="py-2 rounded-2xl text-[10px] font-extrabold text-white bg-navy shadow-sm transition-all">Beranda</button>
-        <button id="mobNavDamage" onclick="switchMobileTab('damage')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Rusak</button>
-        <button id="mobNavRequest" onclick="switchMobileTab('request')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Ajukan</button>
-        <button id="mobNavHistory" onclick="switchMobileTab('history')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Riwayat</button>
+        <button id="mobNavHome" onclick="switchMobileTab('home')" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-semibold text-white bg-navy shadow-sm transition-all"><svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/></svg><span>Beranda</span></button>
+        <button id="mobNavDamage" onclick="switchMobileTab('damage')" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-bold text-stone-500 hover:bg-stone-100 transition-all"><svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span>Rusak</span></button>
+        <button id="mobNavRequest" onclick="switchMobileTab('request')" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-bold text-stone-500 hover:bg-stone-100 transition-all"><svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg><span>Ajukan</span></button>
+        <button id="mobNavHistory" onclick="switchMobileTab('history')" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-bold text-stone-500 hover:bg-stone-100 transition-all"><svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Riwayat</span></button>
       </div>
     </nav>
   </section>
 
   <!-- VIEW 2: DASHBOARD DESKTOP ADMIN WAKA SARPRAS -->
-  <section id="viewDesktop" class="hidden fade-in min-h-screen bg-slate-100">
+  <section id="viewDesktop" class="hidden fade-in min-h-screen bg-stone-100">
     <div class="flex min-h-screen">
       <!-- Sidebar Admin -->
       <aside class="hidden lg:flex w-64 bg-navy-dark text-white flex-col justify-between p-5 border-r border-white/10 sticky top-[57px] h-[calc(100vh-57px)] shadow-xl">
         <div class="space-y-6">
           <div class="pb-4 border-b border-white/10">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-[10px] font-bold text-gold uppercase tracking-widest mb-1.5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-xs font-bold text-gold uppercase tracking-widest mb-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-gold"></span> Panel Admin
             </div>
-            <h2 class="text-lg font-black tracking-tight">Dashboard Waka</h2>
+            <h2 class="text-lg font-bold tracking-tight">Dashboard Waka</h2>
           </div>
-          <nav class="space-y-1.5 text-xs font-bold">
-            <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Monitoring</p>
+          <nav class="space-y-1.5 text-sm font-bold">
+            <p class="px-3 text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">Monitoring</p>
             <button id="sideBtnDamages" onclick="setActiveSidebar('sideBtnDamages'); scrollToSection('secDamages')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl bg-white/15 text-white shadow-sm ring-1 ring-white/20 transition-all">
               <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
               Laporan Kerusakan
             </button>
-            <button id="sideBtnRequests" onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
+            <button id="sideBtnRequests" onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-stone-200 transition-all">
               <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               Pengajuan Kebutuhan
             </button>
-            <button id="sideBtnAssets" onclick="setActiveSidebar('sideBtnAssets'); scrollToSection('secAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
-              <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <button id="sideBtnAssets" onclick="setActiveSidebar('sideBtnAssets'); scrollToSection('secAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-stone-200 transition-all">
+              <svg class="w-4 h-4 text-stone-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
               Kondisi Aset Unit
             </button>
-            <p class="px-3 pt-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Kelola Data</p>
+            <p class="px-3 pt-3 text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">Kelola Data</p>
             <button id="sideBtnUnits" onclick="setActiveSidebar('sideBtnUnits'); scrollToSection('secManageUnits')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-gold transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
               Data Unit &amp; Ruang
             </button>
-            <button id="sideBtnManageAssets" onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-300 transition-all">
+            <button id="sideBtnManageAssets" onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-stone-200 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
               Menu Aset
             </button>
-            <button id="sideBtnUsers" onclick="openUsersMenu()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">
+            <button id="sideBtnUsers" onclick="openUsersMenu()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-stone-200 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
               Kelola &amp; Daftar User
             </button>
-            <button id="sideBtnExport" onclick="openExportModal()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
+            <button id="sideBtnExport" onclick="openExportModal()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-stone-200 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Ekspor Rekap CSV
             </button>
           </nav>
         </div>
-        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 text-xs">
-          <div class="w-9 h-9 rounded-xl bg-gold text-navy-dark font-black flex items-center justify-center shrink-0">BM</div>
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 text-sm">
+          <div class="w-9 h-9 rounded-xl bg-gold text-navy-dark font-bold flex items-center justify-center shrink-0">BM</div>
           <div class="min-w-0">
             <p class="font-bold text-white truncate">Bpk. Miswak</p>
-            <p class="text-[10px] text-slate-400 truncate">Waka Sarpras SRT 1</p>
+            <p class="text-xs text-stone-400 truncate">Waka Sarpras SRT 1</p>
           </div>
         </div>
       </aside>
 
       <!-- Main Content Admin -->
       <main class="flex-1 p-5 sm:p-8 space-y-6 overflow-x-hidden">
-        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p class="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Ringkasan Administrasi</p>
-            <h1 class="text-2xl font-black text-navy tracking-tight">Dashboard Waka Sarpras</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Kelola laporan kerusakan, persetujuan pengajuan, kondisi aset, dan akun user secara real-time.</p>
+            <p class="text-xs font-bold text-navy uppercase tracking-widest">Ringkasan Administrasi</p>
+            <h1 class="text-2xl font-bold text-navy tracking-tight">Dashboard Waka Sarpras</h1>
+            <p class="text-sm text-stone-500 mt-0.5">Kelola laporan kerusakan, persetujuan pengajuan, kondisi aset, dan akun user secara real-time.</p>
           </div>
-          <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-2xl border border-slate-200 self-start sm:self-auto">
+          <div class="flex items-center gap-2 bg-stone-50 px-3 py-2 rounded-2xl border border-stone-200 self-start sm:self-auto">
             <svg class="w-4 h-4 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-            <select id="desktopUnitFilter" onchange="handleUnitFilter(this.value)" class="bg-transparent text-xs font-bold text-navy focus:outline-none cursor-pointer">
+            <select id="desktopUnitFilter" onchange="handleUnitFilter(this.value)" class="bg-transparent text-sm font-bold text-navy focus:outline-none cursor-pointer">
               <option value="Semua Unit">Semua Unit</option>
               <option value="SRD">SRD</option>
               <option value="SRMP">SRMP</option>
@@ -346,60 +346,60 @@
         <div id="desktopKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
         <!-- Daftar Laporan Kerusakan -->
-        <div id="secDamages" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secDamages" class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-black text-navy">Laporan Kerusakan</h2>
-              <p class="text-xs text-slate-500">Daftar keluhan kerusakan fasilitas dari seluruh unit.</p>
+              <h2 class="text-sm font-bold text-navy">Laporan Kerusakan</h2>
+              <p class="text-sm text-stone-500">Daftar keluhan kerusakan fasilitas dari seluruh unit.</p>
             </div>
-            <span id="badgeDamagesCount" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">0 Data</span>
+            <span id="badgeDamagesCount" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">0 Data</span>
           </div>
           <div id="desktopDamagesList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
         <!-- Daftar Pengajuan Kebutuhan -->
-        <div id="secRequests" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secRequests" class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-black text-navy">Pengajuan Kebutuhan</h2>
-              <p class="text-xs text-slate-500">Usulan barang &amp; sarpras yang menunggu persetujuan Waka.</p>
+              <h2 class="text-sm font-bold text-navy">Pengajuan Kebutuhan</h2>
+              <p class="text-sm text-stone-500">Usulan barang &amp; sarpras yang menunggu persetujuan Waka.</p>
             </div>
-            <span id="badgeRequestsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">0 Data</span>
+            <span id="badgeRequestsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">0 Data</span>
           </div>
           <div id="desktopRequestsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
         <!-- Menu Data Unit & Nama ruang/kelas -->
-        <div id="secManageUnits" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secManageUnits" class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-black text-navy">Data Unit &amp; Nama ruang/kelas</h2>
-              <p class="text-xs text-slate-500">Tambah, edit, atau hapus Unit. Klik salah satu Unit untuk mengelola daftar Nama ruang/kelas yang otomatis tersinkron ke form User &amp; Dashboard.</p>
+              <h2 class="text-sm font-bold text-navy">Data Unit &amp; Nama ruang/kelas</h2>
+              <p class="text-sm text-stone-500">Tambah, edit, atau hapus Unit. Klik salah satu Unit untuk mengelola daftar Nama ruang/kelas yang otomatis tersinkron ke form User &amp; Dashboard.</p>
             </div>
-            <span id="badgeUnitsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold self-start sm:self-auto">7 Unit</span>
+            <span id="badgeUnitsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold self-start sm:self-auto">7 Unit</span>
           </div>
           <div class="grid lg:grid-cols-12 gap-5">
             <!-- Panel Kiri: Daftar Unit -->
             <div class="lg:col-span-5 space-y-3">
               <form onsubmit="submitNewUnit(event)" class="flex gap-2">
-                <input id="newUnitName" type="text" required placeholder="Nama Unit baru..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs" />
-                <button type="submit" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold shrink-0">+ Unit</button>
+                <input id="newUnitName" type="text" required placeholder="Nama Unit baru..." class="flex-1 px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold shrink-0">+ Unit</button>
               </form>
               <div id="adminUnitsList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
             </div>
 
             <!-- Panel Kanan: Nama ruang/kelas untuk Unit terpilih -->
-            <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="lg:col-span-7 bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Nama ruang/kelas</p>
-                  <h3 id="selectedUnitTitle" class="text-sm font-black text-navy">Pilih Unit di sebelah kiri</h3>
+                  <p class="text-xs font-bold text-stone-400 uppercase tracking-wider">Nama ruang/kelas</p>
+                  <h3 id="selectedUnitTitle" class="text-sm font-bold text-navy">Pilih Unit di sebelah kiri</h3>
                 </div>
-                <span id="badgeRoomsCount" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-navy">0 Ruang</span>
+                <span id="badgeRoomsCount" class="px-2 py-0.5 rounded-full bg-white border border-stone-200 text-xs font-bold text-navy">0 Ruang</span>
               </div>
               <form onsubmit="submitNewRoom(event)" class="flex gap-2">
-                <input id="newRoomName" type="text" required placeholder="Tambah Nama ruang/kelas (mis: Kelas 7A / Lab IPA)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">+ Ruang</button>
+                <input id="newRoomName" type="text" required placeholder="Tambah Nama ruang/kelas (mis: Kelas 7A / Lab IPA)" class="flex-1 px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shrink-0">+ Ruang</button>
               </form>
               <div id="adminRoomsList" class="grid sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
             </div>
@@ -407,21 +407,21 @@
         </div>
 
         <!-- Menu Aset -->
-        <div id="secManageAssets" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secManageAssets" class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-black text-navy">Menu Aset Sekolah</h2>
-              <p class="text-xs text-slate-500">Tambahkan inventaris aset beserta ruang/kelas dan fotonya. Angka Total Aset &amp; Kondisi Aset per Unit otomatis tersinkron real-time.</p>
+              <h2 class="text-sm font-bold text-navy">Menu Aset Sekolah</h2>
+              <p class="text-sm text-stone-500">Tambahkan inventaris aset beserta ruang/kelas dan fotonya. Angka Total Aset &amp; Kondisi Aset per Unit otomatis tersinkron real-time.</p>
             </div>
-            <span id="badgeAssetsCount" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold self-start sm:self-auto">0 Aset</span>
+            <span id="badgeAssetsCount" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold self-start sm:self-auto">0 Aset</span>
           </div>
           <div class="grid lg:grid-cols-12 gap-5">
-            <form onsubmit="submitNewAsset(event)" class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-              <h3 class="text-xs font-black text-navy uppercase tracking-wider">Tambah Aset Baru</h3>
+            <form onsubmit="submitNewAsset(event)" class="lg:col-span-5 bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
+              <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Tambah Aset Baru</h3>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-                  <select id="assetUnit" onchange="syncRoomSuggestions('assetUnit', 'assetRoomList')" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                  <label class="block text-[13px] font-bold text-stone-600 mb-1">Unit</label>
+                  <select id="assetUnit" onchange="syncRoomSuggestions('assetUnit', 'assetRoomList')" required class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-sm">
                     <option value="SRD">SRD</option>
                     <option value="SRMP">SRMP</option>
                     <option value="SRMA">SRMA</option>
@@ -432,8 +432,8 @@
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Kondisi</label>
-                  <select id="assetCondition" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                  <label class="block text-[13px] font-bold text-stone-600 mb-1">Kondisi</label>
+                  <select id="assetCondition" required class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-sm">
                     <option value="Baik">Baik</option>
                     <option value="Rusak Ringan">Rusak Ringan</option>
                     <option value="Rusak Berat">Rusak Berat</option>
@@ -441,96 +441,96 @@
                 </div>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-                <input id="assetRoom" list="assetRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Ruang / Kelas</label>
+                <input id="assetRoom" list="assetRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
                 <datalist id="assetRoomList"></datalist>
                 <div id="assetRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Aset</label>
-                  <input id="assetName" type="text" required placeholder="Contoh: Meja Belajar Siswa" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Aset</label>
+                  <input id="assetName" type="text" required placeholder="Contoh: Meja Belajar Siswa" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
-                  <input id="assetQty" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <label class="block text-[13px] font-bold text-stone-600 mb-1">Jumlah</label>
+                  <input id="assetQty" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
                 </div>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Aset (Opsional)</label>
-                <input id="assetPhotoInput" type="file" accept="image/*" onchange="handleAssetPhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white hover:file:bg-navy-dark cursor-pointer" />
-                <img id="assetPhotoPreview" alt="Preview Aset" class="hidden w-full max-h-40 object-cover rounded-xl mt-2 border border-slate-200" />
+                <label class="block text-[13px] font-bold text-stone-600 mb-1">Foto Aset (Opsional)</label>
+                <input id="assetPhotoInput" type="file" accept="image/*" onchange="handleAssetPhotoSelect(event)" class="block w-full text-[13px] text-stone-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[13px] file:font-bold file:bg-navy file:text-white hover:file:bg-navy-dark cursor-pointer" />
+                <img id="assetPhotoPreview" alt="Preview Aset" class="hidden w-full max-h-40 object-cover rounded-xl mt-2 border border-stone-200" />
               </div>
-              <button id="btnSubmitAsset" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-all">Simpan Aset</button>
+              <button id="btnSubmitAsset" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-all">Simpan Aset</button>
             </form>
 
             <div class="lg:col-span-7 space-y-3">
-              <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar Aset Terdaftar</h3>
+              <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Daftar Aset Terdaftar</h3>
               <div id="adminAssetsList" class="grid sm:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
             </div>
           </div>
         </div>
 
         <!-- Kelola & Template Pendaftaran User -->
-        <div id="secUsers" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secUsers" class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-black text-navy">Kelola &amp; Template Pendaftaran User</h2>
-              <p class="text-xs text-slate-500">Daftar user yang tersimpan di Firebase Firestore. Admin dapat menambah, mengedit, dan menghapus user.</p>
+              <h2 class="text-sm font-bold text-navy">Kelola &amp; Template Pendaftaran User</h2>
+              <p class="text-sm text-stone-500">Daftar user yang tersimpan di Firebase Firestore. Admin dapat menambah, mengedit, dan menghapus user.</p>
             </div>
-            <span id="badgeUsersCount" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold self-start sm:self-auto">0 User</span>
+            <span id="badgeUsersCount" class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 text-xs font-bold self-start sm:self-auto">0 User</span>
           </div>
-          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-2.5">
-            <h3 class="text-xs font-black text-navy uppercase tracking-wider">Admin dengan Akun Google</h3>
-            <p class="text-[11px] text-slate-600">Masukkan Gmail yang boleh membuka Dashboard. Orangnya masuk lewat "Lanjutkan dengan Google".</p>
+          <div class="bg-stone-100 border border-sky-200 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Admin dengan Akun Google</h3>
+            <p class="text-[13px] text-stone-600">Masukkan Gmail yang boleh membuka Dashboard. Orangnya masuk lewat "Lanjutkan dengan Google".</p>
             <form onsubmit="addGoogleAdmin(event)" class="flex gap-2">
-              <input id="newAdminEmail" type="email" required placeholder="nama@gmail.com" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-navy text-white text-xs font-extrabold shrink-0">Jadikan Admin</button>
+              <input id="newAdminEmail" type="email" required placeholder="nama@gmail.com" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-navy text-white text-sm font-semibold shrink-0">Jadikan Admin</button>
             </form>
             <div id="adminGoogleList" class="space-y-2"></div>
           </div>
           <div class="grid lg:grid-cols-12 gap-5">
             <div class="lg:col-span-5 space-y-4">
               <!-- Form Satuan (Nama & Password) -->
-              <form onsubmit="adminRegisterUser(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftarkan User Baru</h3>
+              <form onsubmit="adminRegisterUser(event)" class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
+                <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Daftarkan User Baru</h3>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama</label>
-                  <input id="adminUserName" type="text" required placeholder="Contoh: Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama</label>
+                  <input id="adminUserName" type="text" required placeholder="Contoh: Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
-                  <input id="adminUserPass" type="text" required minlength="6" placeholder="Minimal 6 karakter (mis: Sarpras2026)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <label class="block text-[13px] font-bold text-stone-600 mb-1">Password</label>
+                  <input id="adminUserPass" type="text" required minlength="6" placeholder="Minimal 6 karakter (mis: Sarpras2026)" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Peran (Role)</label>
-                  <select id="adminUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                  <label class="block text-[13px] font-bold text-stone-600 mb-1">Peran (Role)</label>
+                  <select id="adminUserRole" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm">
                     <option value="user">USER (Guru / Wali Asrama)</option>
                     
                   </select>
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Daftarkan User</button>
-                <p id="adminUserMsg" class="hidden text-[11px] font-semibold p-2.5 rounded-xl"></p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold transition-all">Daftarkan User</button>
+                <p id="adminUserMsg" class="hidden text-[13px] font-semibold p-2.5 rounded-xl"></p>
               </form>
 
               <!-- Unggah Template Excel / CSV Massal -->
               <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-xs font-black text-emerald-900 uppercase tracking-wider">Unggah Template Excel</h3>
-                  <button type="button" onclick="downloadUserTemplate()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100 transition-all">Unduh Template (.xlsx)</button>
+                  <h3 class="text-sm font-bold text-emerald-900 uppercase tracking-wider">Unggah Template Excel</h3>
+                  <button type="button" onclick="downloadUserTemplate()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-all">Unduh Template (.xlsx)</button>
                 </div>
-                <p class="text-[11px] text-emerald-800/80">Unggah file <strong>Excel (.xlsx / .xls)</strong> atau <strong>.csv</strong> dengan kolom <strong>Nama</strong> (kolom A) dan <strong>Password</strong> (kolom B) terpisah per cell.</p>
-                <input id="bulkUserFile" type="file" accept=".xlsx,.xls,.csv" onchange="handleBulkUserUpload(event)" class="block w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
-                <p id="bulkUserStatus" class="hidden text-[11px] font-semibold text-emerald-900 bg-white border border-emerald-200 rounded-xl p-2"></p>
+                <p class="text-[13px] text-emerald-800/80">Unggah file <strong>Excel (.xlsx / .xls)</strong> atau <strong>.csv</strong> dengan kolom <strong>Nama</strong> (kolom A) dan <strong>Password</strong> (kolom B) terpisah per cell.</p>
+                <input id="bulkUserFile" type="file" accept=".xlsx,.xls,.csv" onchange="handleBulkUserUpload(event)" class="block w-full text-[13px] text-stone-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[13px] file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
+                <p id="bulkUserStatus" class="hidden text-[13px] font-semibold text-emerald-900 bg-white border border-emerald-200 rounded-xl p-2"></p>
               </div>
             </div>
 
             <!-- Daftar User Terdaftar (Edit & Hapus) -->
             <div class="lg:col-span-7 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar User Terdaftar (Firebase)</h3>
-                <button type="button" onclick="copyInviteTemplate()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-all">Salin Template WA</button>
-                <button type="button" onclick="removeStoredPasswords()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition-all">Hapus Password Tersimpan</button>
+                <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Daftar User Terdaftar (Firebase)</h3>
+                <button type="button" onclick="copyInviteTemplate()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-bold transition-all">Salin Template WA</button>
+                <button type="button" onclick="removeStoredPasswords()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-bold transition-all">Hapus Password Tersimpan</button>
               </div>
               <div id="adminUsersList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
             </div>
@@ -541,110 +541,110 @@
   </section>
 
   <!-- MODAL: AUTH (LOGIN / REGISTER) -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
       <span role="img" aria-label="Logo Sekolah Rakyat" class="logo-sr w-20 h-20 mx-auto"></span>
       <div class="flex items-center justify-between">
-        <h3 id="authModalTitle" class="text-lg font-black text-navy">Masuk ke SIM Sarpras</h3>
-        <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 id="authModalTitle" class="text-lg font-bold text-navy">Masuk ke SIM Sarpras</h3>
+        <button onclick="closeModal('authModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
-      <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
-        <button id="tabAuthLogin" onclick="setAuthTab('login')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all">Masuk</button>
-        <button id="tabAuthRegister" onclick="setAuthTab('register')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all">Daftar</button>
+      <div class="flex bg-stone-100 p-1 rounded-xl gap-1">
+        <button id="tabAuthLogin" onclick="setAuthTab('login')" class="flex-1 py-1.5 rounded-lg text-sm font-bold bg-navy text-white shadow-sm transition-all">Masuk</button>
+        <button id="tabAuthRegister" onclick="setAuthTab('register')" class="flex-1 py-1.5 rounded-lg text-sm font-semibold text-stone-600 transition-all">Daftar</button>
       </div>
-      <p id="authErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+      <p id="authErrorMsg" class="hidden text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
       <form onsubmit="handleEmailAuth(event)" class="space-y-3">
         <div id="authNameWrapper" class="hidden">
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Lengkap</label>
-          <input id="authFullName" type="text" placeholder="Nama lengkap Anda" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Lengkap</label>
+          <input id="authFullName" type="text" placeholder="Nama lengkap Anda" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Email atau Nama</label>
-          <input id="authEmail" type="text" required placeholder="nama@email.com atau Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Email atau Nama</label>
+          <input id="authEmail" type="text" required placeholder="nama@email.com atau Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
-          <input id="authPassword" type="password" required placeholder="Minimal 6 karakter" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Password</label>
+          <input id="authPassword" type="password" required placeholder="Minimal 6 karakter" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
         </div>
-        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Masuk dengan Email / Nama</button>
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold transition-all">Masuk dengan Email / Nama</button>
       </form>
       <div class="relative text-center my-2">
-        <span class="bg-white px-2 text-[10px] text-slate-400 font-bold uppercase">atau</span>
+        <span class="bg-white px-2 text-xs text-stone-400 font-bold uppercase">atau</span>
       </div>
-      <button onclick="handleGoogleSignIn()" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition-all">
+      <button onclick="handleGoogleSignIn()" class="w-full py-2.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-sm font-bold flex items-center justify-center gap-2 transition-all">
         Lanjutkan dengan Google
       </button>
     </div>
   </div>
 
   <!-- MODAL: DETAIL LAPORAN -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-navy">Detail Laporan Kerusakan</h3>
-        <button onclick="closeModal('detailModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 class="text-base font-bold text-navy">Detail Laporan Kerusakan</h3>
+        <button onclick="closeModal('detailModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
       <div id="detailModalBody" class="space-y-2"></div>
-      <button onclick="closeModal('detailModal')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Tutup</button>
+      <button onclick="closeModal('detailModal')" class="w-full py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">Tutup</button>
     </div>
   </div>
 
   <!-- MODAL: APPROVAL PENGAJUAN -->
-  <div id="approvalModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="approvalModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="approvalModalTitle" class="text-base font-black text-navy">Persetujuan Pengajuan</h3>
-        <button onclick="closeModal('approvalModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 id="approvalModalTitle" class="text-base font-bold text-navy">Persetujuan Pengajuan</h3>
+        <button onclick="closeModal('approvalModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
-      <p id="approvalItemSummary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
+      <p id="approvalItemSummary" class="text-sm text-stone-600 bg-stone-50 p-3 rounded-xl border border-stone-200"></p>
       <form onsubmit="confirmApprovalAction(event)" class="space-y-3">
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Waka Sarpras</label>
-          <textarea id="approvalAdminNote" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Catatan Waka Sarpras</label>
+          <textarea id="approvalAdminNote" rows="3" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm"></textarea>
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="closeModal('approvalModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Keputusan</button>
+          <button type="button" onclick="closeModal('approvalModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-sm font-bold">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold">Simpan Keputusan</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: EKSPOR CSV -->
-  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-navy">Ekspor Rekap CSV / Excel</h3>
-        <button onclick="closeModal('exportModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 class="text-base font-bold text-navy">Ekspor Rekap CSV / Excel</h3>
+        <button onclick="closeModal('exportModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
-      <p class="text-xs text-slate-500">Pilih jenis data yang ingin diunduh dalam format CSV (siap dibuka di Excel / Google Sheets):</p>
+      <p class="text-sm text-stone-500">Pilih jenis data yang ingin diunduh dalam format CSV (siap dibuka di Excel / Google Sheets):</p>
       <div class="space-y-2">
-        <button onclick="exportDataToCSV('damages')" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold text-left">Laporan Kerusakan Saja (.csv)</button>
-        <button onclick="exportDataToCSV('requests')" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold text-left">Pengajuan Kebutuhan Saja (.csv)</button>
-        <button onclick="exportDataToCSV('all')" class="w-full py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold text-left">Gabungan Lengkap Semua Data (.csv)</button>
+        <button onclick="exportDataToCSV('damages')" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-sm font-bold text-left">Laporan Kerusakan Saja (.csv)</button>
+        <button onclick="exportDataToCSV('requests')" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-sm font-bold text-left">Pengajuan Kebutuhan Saja (.csv)</button>
+        <button onclick="exportDataToCSV('all')" class="w-full py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold text-left">Gabungan Lengkap Semua Data (.csv)</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: EDIT USER -->
-  <div id="editUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="editUserModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-navy">Edit Data User</h3>
-        <button onclick="closeModal('editUserModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 class="text-base font-bold text-navy">Edit Data User</h3>
+        <button onclick="closeModal('editUserModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
       <form onsubmit="confirmEditUser(event)" class="space-y-3">
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Email (Login)</label>
-          <input id="editUserEmail" type="text" disabled class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Email (Login)</label>
+          <input id="editUserEmail" type="text" disabled class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-100 text-stone-500 text-sm" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama</label>
-          <input id="editUserName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama</label>
+          <input id="editUserName" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-          <select id="editUserUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Unit</label>
+          <select id="editUserUnit" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm">
             <option value="-">-</option>
             <option value="SRD">SRD</option>
             <option value="SRMP">SRMP</option>
@@ -656,32 +656,32 @@
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Role</label>
-          <select id="editUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Role</label>
+          <select id="editUserRole" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm">
             <option value="user">USER (Guru / Wali Asrama)</option>
             <option value="admin">ADMIN</option>
           </select>
         </div>
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeModal('editUserModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-          <button id="btnConfirmEditUser" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
+          <button type="button" onclick="closeModal('editUserModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">Batal</button>
+          <button id="btnConfirmEditUser" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold">Simpan Perubahan</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: EDIT LAPORAN KERUSAKAN -->
-  <div id="editDamageModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="editDamageModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-navy">Edit Laporan Kerusakan</h3>
-        <button onclick="closeModal('editDamageModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 class="text-base font-bold text-navy">Edit Laporan Kerusakan</h3>
+        <button onclick="closeModal('editDamageModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
       <form onsubmit="confirmEditDamage(event)" class="space-y-3">
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-            <select id="editDmgUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Unit</label>
+            <select id="editDmgUnit" required class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-sm">
               <option value="SRD">SRD</option>
               <option value="SRMP">SRMP</option>
               <option value="SRMA">SRMA</option>
@@ -692,8 +692,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
-            <select id="editDmgStatus" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Status</label>
+            <select id="editDmgStatus" required class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-sm">
               <option value="Menunggu Cek">Menunggu Cek</option>
               <option value="Sedang Diperbaiki">Sedang Diperbaiki</option>
               <option value="Selesai">Selesai</option>
@@ -701,41 +701,41 @@
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
-          <input id="editDmgTitle" maxlength="150" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Judul Kerusakan</label>
+          <input id="editDmgTitle" maxlength="150" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-          <input id="editDmgRoom" type="text" placeholder="Contoh: Kelas 7A / Lab IPA" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Ruang / Kelas</label>
+          <input id="editDmgRoom" type="text" placeholder="Contoh: Kelas 7A / Lab IPA" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi</label>
-          <textarea id="editDmgDesc" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Deskripsi</label>
+          <textarea id="editDmgDesc" rows="2" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm"></textarea>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Admin (Opsional)</label>
-          <input id="editDmgNote" type="text" placeholder="Catatan tindak lanjut..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Catatan Admin (Opsional)</label>
+          <input id="editDmgNote" type="text" placeholder="Catatan tindak lanjut..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
         </div>
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeModal('editDamageModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-          <button id="btnConfirmEditDmg" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
+          <button type="button" onclick="closeModal('editDamageModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">Batal</button>
+          <button id="btnConfirmEditDmg" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold">Simpan Perubahan</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: EDIT PENGAJUAN KEBUTUHAN -->
-  <div id="editRequestModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="editRequestModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-navy">Edit Pengajuan Kebutuhan</h3>
-        <button onclick="closeModal('editRequestModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 class="text-base font-bold text-navy">Edit Pengajuan Kebutuhan</h3>
+        <button onclick="closeModal('editRequestModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
       <form onsubmit="confirmEditRequest(event)" class="space-y-3">
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-            <select id="editReqUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Unit</label>
+            <select id="editReqUnit" required class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-sm">
               <option value="SRD">SRD</option>
               <option value="SRMP">SRMP</option>
               <option value="SRMA">SRMA</option>
@@ -746,8 +746,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Prioritas</label>
-            <select id="editReqPriority" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Prioritas</label>
+            <select id="editReqPriority" required class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-sm">
               <option value="Normal">Normal</option>
               <option value="Mendesak">Mendesak</option>
               <option value="Sangat Mendesak">Sangat Mendesak</option>
@@ -756,54 +756,54 @@
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div class="col-span-2">
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Kebutuhan</label>
-            <input id="editReqTitle" maxlength="150" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Kebutuhan</label>
+            <input id="editReqTitle" maxlength="150" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
-            <input id="editReqQty" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Jumlah</label>
+            <input id="editReqQty" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-          <input id="editReqRoom" type="text" placeholder="Contoh: Kelas 7A / Lab IPA" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Ruang / Kelas</label>
+          <input id="editReqRoom" type="text" placeholder="Contoh: Kelas 7A / Lab IPA" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
-          <select id="editReqStatus" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Status</label>
+          <select id="editReqStatus" required class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-sm">
             <option value="Menunggu ACC">Menunggu ACC</option>
             <option value="Disetujui">Disetujui</option>
             <option value="Ditunda">Ditunda</option>
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
-          <textarea id="editReqReason" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Alasan Kebutuhan</label>
+          <textarea id="editReqReason" rows="2" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm"></textarea>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Admin (Opsional)</label>
-          <input id="editReqNote" type="text" placeholder="Catatan keputusan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Catatan Admin (Opsional)</label>
+          <input id="editReqNote" type="text" placeholder="Catatan keputusan..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
         </div>
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeModal('editRequestModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-          <button id="btnConfirmEditReq" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
+          <button type="button" onclick="closeModal('editRequestModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">Batal</button>
+          <button id="btnConfirmEditReq" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold">Simpan Perubahan</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: EDIT ASET -->
-  <div id="editAssetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="editAssetModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-navy">Edit Data Aset</h3>
-        <button onclick="closeModal('editAssetModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 class="text-base font-bold text-navy">Edit Data Aset</h3>
+        <button onclick="closeModal('editAssetModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
       <form onsubmit="confirmEditAsset(event)" class="space-y-3">
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-            <select id="editAssetUnit" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Unit</label>
+            <select id="editAssetUnit" required class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-sm">
               <option value="SRD">SRD</option>
               <option value="SRMP">SRMP</option>
               <option value="SRMA">SRMA</option>
@@ -814,8 +814,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Kondisi</label>
-            <select id="editAssetCondition" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Kondisi</label>
+            <select id="editAssetCondition" required class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-sm">
               <option value="Baik">Baik</option>
               <option value="Rusak Ringan">Rusak Ringan</option>
               <option value="Rusak Berat">Rusak Berat</option>
@@ -823,72 +823,72 @@
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-          <input id="editAssetRoom" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Ruang / Kelas</label>
+          <input id="editAssetRoom" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div class="col-span-2">
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Aset</label>
-            <input id="editAssetName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Nama Aset</label>
+            <input id="editAssetName" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
-            <input id="editAssetQty" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+            <label class="block text-[13px] font-bold text-stone-600 mb-1">Jumlah</label>
+            <input id="editAssetQty" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm" />
           </div>
         </div>
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeModal('editAssetModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-          <button id="btnConfirmEditAsset" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Simpan Perubahan</button>
+          <button type="button" onclick="closeModal('editAssetModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">Batal</button>
+          <button id="btnConfirmEditAsset" type="submit" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold">Simpan Perubahan</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: KONFIRMASI HAPUS USER -->
-  <div id="deleteUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="deleteUserModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-rose-700">Hapus Akun User?</h3>
-        <button onclick="closeModal('deleteUserModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 class="text-base font-bold text-rose-700">Hapus Akun User?</h3>
+        <button onclick="closeModal('deleteUserModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
-      <p id="deleteUserSummary" class="text-xs text-slate-600 bg-rose-50 border border-rose-200 rounded-xl p-3 leading-relaxed"></p>
-      <p class="text-[11px] text-slate-500">Data user akan langsung dihapus dari <strong>Firestore Database</strong> dan daftar user terdaftar.</p>
+      <p id="deleteUserSummary" class="text-sm text-stone-600 bg-rose-50 border border-rose-200 rounded-xl p-3 leading-relaxed"></p>
+      <p class="text-[13px] text-stone-500">Data user akan langsung dihapus dari <strong>Firestore Database</strong> dan daftar user terdaftar.</p>
       <div class="flex gap-2 pt-1">
-        <button type="button" onclick="closeModal('deleteUserModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-        <button id="btnConfirmDeleteUser" type="button" onclick="confirmDeleteUser()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Ya, Hapus User</button>
+        <button type="button" onclick="closeModal('deleteUserModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">Batal</button>
+        <button id="btnConfirmDeleteUser" type="button" onclick="confirmDeleteUser()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Ya, Hapus User</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: KONFIRMASI HAPUS LAPORAN / PENGAJUAN -->
-  <div id="deleteItemModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="deleteItemModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="deleteItemModalTitle" class="text-base font-black text-rose-700">Hapus Data?</h3>
-        <button onclick="closeModal('deleteItemModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 id="deleteItemModalTitle" class="text-base font-bold text-rose-700">Hapus Data?</h3>
+        <button onclick="closeModal('deleteItemModal')" class="text-stone-400 hover:text-stone-600 font-bold text-lg">×</button>
       </div>
-      <p id="deleteItemSummary" class="text-xs text-slate-600 bg-rose-50 border border-rose-200 rounded-xl p-3 leading-relaxed"></p>
-      <p class="text-[11px] text-slate-500">Data yang dihapus akan hilang secara permanen dari <strong>Firebase Firestore</strong>.</p>
+      <p id="deleteItemSummary" class="text-sm text-stone-600 bg-rose-50 border border-rose-200 rounded-xl p-3 leading-relaxed"></p>
+      <p class="text-[13px] text-stone-500">Data yang dihapus akan hilang secara permanen dari <strong>Firebase Firestore</strong>.</p>
       <div class="flex gap-2 pt-1">
-        <button type="button" onclick="closeModal('deleteItemModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-        <button id="btnConfirmDeleteItem" type="button" onclick="confirmDeleteItem()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Ya, Hapus</button>
+        <button type="button" onclick="closeModal('deleteItemModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">Batal</button>
+        <button id="btnConfirmDeleteItem" type="button" onclick="confirmDeleteItem()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Ya, Hapus</button>
       </div>
     </div>
   </div>
 
-  <div id="accessModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="accessModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3 text-center">
-      <h3 id="accessTitle" class="text-base font-black text-navy"></h3>
-      <p id="accessText" class="text-xs text-slate-600"></p>
+      <h3 id="accessTitle" class="text-base font-bold text-navy"></h3>
+      <p id="accessText" class="text-sm text-stone-600"></p>
       <div class="flex gap-2">
-        <button onclick="closeModal('accessModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Lihat Portal</button>
-        <button onclick="handleSignOut()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Logout</button>
+        <button onclick="closeModal('accessModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-sm font-bold">Lihat Portal</button>
+        <button onclick="handleSignOut()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold">Logout</button>
       </div>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-navy border border-white/10"></div>
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-sm font-bold text-white bg-navy border border-white/10"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -964,6 +964,17 @@
     function jsArg(v) { return esc(JSON.stringify(String(v ?? ''))); }
     function safeUrl(u) { return /^https:\/\//i.test(String(u || '')) ? esc(u) : ''; }
 
+    function statusClass(status) {
+      const map = {
+        'Menunggu Cek': 'bg-amber-100 text-amber-800', 'Menunggu ACC': 'bg-amber-100 text-amber-800',
+        'Sedang Diperbaiki': 'bg-blue-100 text-blue-800',
+        'Selesai': 'bg-emerald-100 text-emerald-800', 'Disetujui': 'bg-emerald-100 text-emerald-800', 'Baik': 'bg-emerald-100 text-emerald-800',
+        'Ditunda': 'bg-orange-100 text-orange-800', 'Rusak Ringan': 'bg-orange-100 text-orange-800',
+        'Rusak Berat': 'bg-red-100 text-red-800'
+      };
+      return map[status] || 'bg-stone-100 text-stone-700';
+    }
+
     function isPrimaryAdmin() {
       return !!(currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
     }
@@ -1007,19 +1018,19 @@
       if (nav) {
         if (admin) {
           nav.innerHTML = `
-            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
-            <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Dashboard Waka</button>
-            <button id="btnModeUsers" onclick="openUsersMenu()" class="${isPrimaryAdmin() ? '' : 'hidden '}flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-sky-300 hover:bg-white/10">Kelola User${pendingCount > 0 ? ` (${pendingCount})` : ''}</button>
-            <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-amber-300 hover:bg-white/10">Ekspor CSV</button>
+            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-stone-200 hover:bg-white/10">Portal</button>
+            <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-stone-200 hover:bg-white/10">Dashboard Waka</button>
+            <button id="btnModeUsers" onclick="openUsersMenu()" class="${isPrimaryAdmin() ? '' : 'hidden '}flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-stone-200 hover:bg-white/10">Kelola User${pendingCount > 0 ? ` (${pendingCount})` : ''}</button>
+            <button id="btnModeExport" onclick="openExportModal()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-stone-200 hover:bg-white/10">Ekspor CSV</button>
           `;
         } else if (isApproved()) {
           nav.innerHTML = `
-            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
-            <button id="btnModeMobile" onclick="switchAppMode('mobile')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Lapor / Ajukan</button>
+            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-stone-200 hover:bg-white/10">Portal</button>
+            <button id="btnModeMobile" onclick="switchAppMode('mobile')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-stone-200 hover:bg-white/10">Lapor / Ajukan</button>
           `;
         } else {
           nav.innerHTML = `
-            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-amber-300 to-gold text-navy-dark shadow-md shadow-gold/20">
+            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-gold to-gold text-navy-dark shadow-md shadow-gold/20">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
               Portal Utama
             </button>
@@ -1035,17 +1046,17 @@
           const initials = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
           authArea.innerHTML = `
             <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1.5">
-              <div class="w-7 h-7 rounded-xl bg-gold text-navy-dark font-black text-[11px] flex items-center justify-center shrink-0">${esc(initials)}</div>
+              <div class="w-7 h-7 rounded-xl bg-gold text-navy-dark font-bold text-[13px] flex items-center justify-center shrink-0">${esc(initials)}</div>
               <div class="hidden sm:block leading-tight max-w-[140px]">
-                <p class="text-[11px] font-bold text-white truncate">${esc(displayName)}</p>
-                <p class="text-[9px] font-bold text-gold truncate">${roleLabel}</p>
+                <p class="text-[13px] font-bold text-white truncate">${esc(displayName)}</p>
+                <p class="text-[11px] font-bold text-gold truncate">${roleLabel}</p>
               </div>
-              <button onclick="handleSignOut()" class="px-2.5 py-1 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-[10px] font-extrabold transition-all">Logout</button>
+              <button onclick="handleSignOut()" class="px-2.5 py-1 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-xs font-semibold transition-all">Logout</button>
             </div>
           `;
         } else {
           authArea.innerHTML = `
-            <button onclick="openAuthModal()" class="w-full md:w-auto justify-center px-4 py-2 rounded-xl bg-white/10 hover:bg-gold hover:text-navy-dark border border-white/20 hover:border-gold text-white text-xs font-extrabold transition-all duration-200 flex items-center gap-2 shadow-sm">
+            <button onclick="openAuthModal()" class="w-full md:w-auto justify-center px-4 py-2 rounded-xl bg-white/10 hover:bg-gold hover:text-navy-dark border border-white/20 hover:border-gold text-white text-sm font-semibold transition-all duration-200 flex items-center gap-2 shadow-sm">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
               Masuk / Daftar
             </button>
@@ -1058,8 +1069,8 @@
       const box = document.getElementById('toastBox');
       if (!box) return;
       box.textContent = msg;
-      box.className = `fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white border border-white/10 ${
-        type === 'info' ? 'bg-slate-800' : 'bg-navy'
+      box.className = `fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-sm font-bold text-white border border-white/10 ${
+        type === 'info' ? 'bg-stone-800' : 'bg-navy'
       }`;
       box.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
@@ -1081,13 +1092,13 @@
         activeCls.split(' ').forEach(c => el.classList.remove(c));
         if (key === tab) {
           activeCls.split(' ').forEach(c => el.classList.add(c));
-          el.classList.remove('text-slate-200', 'text-sky-300', 'text-amber-300');
+          el.classList.remove('text-stone-200', 'text-stone-200', 'text-stone-200');
         } else if (key === 'users') {
-          el.classList.add('text-sky-300');
+          el.classList.add('text-stone-200');
         } else if (key === 'export') {
-          el.classList.add('text-amber-300');
+          el.classList.add('text-stone-200');
         } else {
-          el.classList.add('text-slate-200');
+          el.classList.add('text-stone-200');
         }
       });
     }
@@ -1171,10 +1182,10 @@
       if (!chipEl) return;
       if (rooms.length) {
         chipEl.innerHTML = rooms.map(r => {
-          return `<button type="button" onclick="document.getElementById('${cfg.inputId}').value=${jsArg(r)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy hover:text-white border border-slate-200 text-[10px] font-bold text-navy transition-all">${esc(r)}</button>`;
+          return `<button type="button" onclick="document.getElementById('${cfg.inputId}').value=${jsArg(r)}" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-navy hover:text-white border border-stone-200 text-xs font-bold text-navy transition-all">${esc(r)}</button>`;
         }).join('');
       } else {
-        chipEl.innerHTML = `<span class="text-[10px] text-slate-500 italic">Belum ada Nama ruang/kelas terdaftar untuk unit ${esc(unitEl.value)}. Anda tetap bisa mengetik manual di kolom atas.</span>`;
+        chipEl.innerHTML = `<span class="text-xs text-stone-500 italic">Belum ada Nama ruang/kelas terdaftar untuk unit ${esc(unitEl.value)}. Anda tetap bisa mengetik manual di kolom atas.</span>`;
       }
     }
 
@@ -1367,14 +1378,14 @@
           const active = u.id === appState.selectedManageUnitId;
           const roomCount = Array.isArray(u.rooms) ? u.rooms.length : 0;
           return `
-            <div onclick="selectManageUnit(${jsArg(u.id)})" class="cursor-pointer p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${active ? 'bg-navy text-white border-navy shadow-md' : 'bg-slate-50 text-navy border-slate-200 hover:border-gold'}">
+            <div onclick="selectManageUnit(${jsArg(u.id)})" class="cursor-pointer p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${active ? 'bg-navy text-white border-navy shadow-md' : 'bg-stone-50 text-navy border-stone-200 hover:border-gold'}">
               <div class="min-w-0">
-                <p class="text-xs font-extrabold truncate">${esc(u.name)}</p>
-                <p class="text-[10px] ${active ? 'text-gold' : 'text-slate-500'}">${roomCount} ruang/kelas</p>
+                <p class="text-sm font-semibold truncate">${esc(u.name)}</p>
+                <p class="text-xs ${active ? 'text-gold' : 'text-stone-500'}">${roomCount} ruang/kelas</p>
               </div>
               <div class="flex gap-1 shrink-0" onclick="event.stopPropagation()">
-                <button type="button" onclick="editUnitItem(${jsArg(u.id)})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-sky-50 text-sky-700'}">Edit</button>
-                <button type="button" onclick="deleteUnitItem(${jsArg(u.id)})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-rose-500/80 text-white hover:bg-rose-600' : 'bg-rose-50 text-rose-700'}">Hapus</button>
+                <button type="button" onclick="editUnitItem(${jsArg(u.id)})" class="px-2 py-1 rounded-lg text-xs font-bold ${active ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-stone-100 text-stone-700'}">Edit</button>
+                <button type="button" onclick="deleteUnitItem(${jsArg(u.id)})" class="px-2 py-1 rounded-lg text-xs font-bold ${active ? 'bg-rose-500/80 text-white hover:bg-rose-600' : 'bg-rose-50 text-rose-700'}">Hapus</button>
               </div>
             </div>
           `;
@@ -1390,14 +1401,14 @@
       if (badgeRooms) badgeRooms.textContent = `${rooms.length} Ruang`;
       if (roomsEl) {
         roomsEl.innerHTML = rooms.length ? rooms.map((r, idx) => `
-          <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-2 text-sm">
             <span class="font-bold text-navy truncate">${esc(r)}</span>
             <div class="flex gap-1 shrink-0">
-              <button type="button" onclick="editRoomItem(${jsArg(selectedUnit.id)}, ${idx})" class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold">Edit</button>
-              <button type="button" onclick="deleteRoomItem(${jsArg(selectedUnit.id)}, ${idx})" class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
+              <button type="button" onclick="editRoomItem(${jsArg(selectedUnit.id)}, ${idx})" class="px-2 py-0.5 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold">Edit</button>
+              <button type="button" onclick="deleteRoomItem(${jsArg(selectedUnit.id)}, ${idx})" class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>
             </div>
           </div>
-        `).join('') : `<p class="col-span-full text-[11px] text-slate-400 text-center py-6 bg-white rounded-xl border border-dashed border-slate-200">Belum ada ruang/kelas di unit ini. Tambahkan menggunakan form di atas.</p>`;
+        `).join('') : `<p class="col-span-full text-[13px] text-stone-400 text-center py-6 bg-white rounded-xl border border-dashed border-stone-200">Belum ada ruang/kelas di unit ini. Tambahkan menggunakan form di atas.</p>`;
       }
     }
 
@@ -1456,8 +1467,8 @@
         if (!btn) return;
         const active = t.toLowerCase() === tab;
         btn.className = active
-          ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
-          : 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-all';
+          ? 'px-4 py-1.5 rounded-lg text-sm font-bold bg-navy text-white shadow-sm transition-all'
+          : 'px-4 py-1.5 rounded-lg text-sm font-semibold text-stone-600 hover:text-navy transition-all';
       });
       renderPortal();
     }
@@ -1478,8 +1489,8 @@
         const el = document.getElementById(id);
         if (!el) return;
         el.className = k === tab
-          ? 'py-2 rounded-2xl text-[10px] font-extrabold text-white bg-navy shadow-sm transition-all'
-          : 'py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all';
+          ? 'flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-semibold text-white bg-navy shadow-sm transition-all'
+          : 'flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-bold text-stone-500 hover:bg-stone-100 transition-all';
       });
       renderMobile();
     }
@@ -1496,11 +1507,11 @@
       document.getElementById('authNameWrapper').classList.toggle('hidden', !isReg);
       document.getElementById('authSubmitBtn').textContent = isReg ? 'Daftar Sekarang' : 'Masuk dengan Email / Nama';
       document.getElementById('tabAuthLogin').className = !isReg
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
+        ? 'flex-1 py-1.5 rounded-lg text-sm font-bold bg-navy text-white shadow-sm transition-all'
+        : 'flex-1 py-1.5 rounded-lg text-sm font-semibold text-stone-600 transition-all';
       document.getElementById('tabAuthRegister').className = isReg
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white shadow-sm transition-all'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
+        ? 'flex-1 py-1.5 rounded-lg text-sm font-bold bg-navy text-white shadow-sm transition-all'
+        : 'flex-1 py-1.5 rounded-lg text-sm font-semibold text-stone-600 transition-all';
       document.getElementById('authErrorMsg').classList.add('hidden');
     }
 
@@ -1979,30 +1990,30 @@
       if (badge) badge.textContent = `${appState.users.length} User`;
       if (!el) return;
       if (!appState.users.length) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Belum ada user terdaftar di Firestore.</p>`;
+        el.innerHTML = `<p class="text-sm text-stone-400 text-center py-6 bg-stone-50 rounded-2xl border border-dashed border-stone-200">Belum ada user terdaftar di Firestore.</p>`;
         return;
       }
       el.innerHTML = [...appState.users].sort((a, b) => (b.status === 'pending') - (a.status === 'pending')).map(u => {
         const isMain = (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
         const roleBadge = isMain
-          ? `<span class="px-2 py-0.5 rounded-full bg-gold/25 text-navy-dark text-[9px] font-black">ADMIN UTAMA</span>`
+          ? `<span class="px-2 py-0.5 rounded-full bg-gold/25 text-navy-dark text-[11px] font-bold">ADMIN UTAMA</span>`
           : (u.role === 'admin'
-            ? `<span class="px-2 py-0.5 rounded-full bg-navy text-gold text-[9px] font-bold">ADMIN</span>`
-            : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold">USER</span>`);
+            ? `<span class="px-2 py-0.5 rounded-full bg-navy text-gold text-[11px] font-bold">ADMIN</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[11px] font-bold">USER</span>`);
         return `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
               <p class="font-bold text-navy truncate">${esc(u.name || '-')}</p>
               ${roleBadge}
             </div>
-            <p class="text-[11px] text-slate-500 truncate">${esc(u.email)} · ${esc(u.unit || '-')}</p>
+            <p class="text-[13px] text-stone-500 truncate">${esc(u.email)} · ${esc(u.unit || '-')}</p>
           </div>
           <div class="flex flex-wrap justify-end gap-1.5 shrink-0">
             ${u.status === 'pending' || u.status === 'rejected' ? `<span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">${u.status === 'pending' ? 'Menunggu ACC' : 'Ditolak'}</span>
             <button onclick="setUserStatus(${jsArg(u.id)},'approved')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">ACC</button>` : ''}
             ${u.status === 'pending' ? `<button onclick="setUserStatus(${jsArg(u.id)},'rejected')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Tolak</button>` : ''}
-            <button onclick="openEditUserModal(${jsArg(u.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
+            <button onclick="openEditUserModal(${jsArg(u.id)})" class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 font-bold">Edit</button>
             ${isMain ? '' : `<button onclick="openDeleteUserModal(${jsArg(u.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>`}
           </div>
         </div>`;
@@ -2016,17 +2027,17 @@
       const heroStats = document.getElementById('portalHeroStats');
       if (heroStats) {
         heroStats.innerHTML = `
-          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-[10px] text-slate-300">Total Aset</p><p class="text-xl font-black text-white">${totalAset}</p></div>
-          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-[10px] text-slate-300">Laporan Aktif</p><p class="text-xl font-black text-rose-300">${aktif}</p></div>
-          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-[10px] text-slate-300">Usulan ACC</p><p class="text-xl font-black text-gold">${usulan}</p></div>
-          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-[10px] text-slate-300">Cakupan</p><p class="text-xl font-black text-emerald-300">7 Unit</p></div>
+          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-xs text-stone-300">Total Aset</p><p class="text-xl font-bold text-white">${totalAset}</p></div>
+          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-xs text-stone-300">Laporan Aktif</p><p class="text-xl font-bold text-rose-300">${aktif}</p></div>
+          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-xs text-stone-300">Usulan ACC</p><p class="text-xl font-bold text-gold">${usulan}</p></div>
+          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-xs text-stone-300">Cakupan</p><p class="text-xl font-bold text-stone-200">7 Unit</p></div>
         `;
       }
       const grid = document.getElementById('portalUnitsGrid');
       if (grid) {
         grid.innerHTML = UNITS_LIST.map(u => {
           const isAct = appState.portalUnit === u;
-          return `<button onclick="filterPortalUnit(${jsArg(u)})" class="p-3 rounded-2xl border text-left transition-all ${isAct ? 'bg-navy text-white border-navy shadow-md' : 'bg-white text-navy border-slate-200 hover:border-gold'}"><p class="text-xs font-extrabold truncate">${esc(u)}</p></button>`;
+          return `<button onclick="filterPortalUnit(${jsArg(u)})" class="p-3 rounded-2xl border text-left transition-all ${isAct ? 'bg-navy text-white border-navy shadow-md' : 'bg-white text-navy border-stone-200 hover:border-gold'}"><p class="text-sm font-semibold leading-snug break-words">${esc(u)}</p></button>`;
         }).join('');
       }
       const feed = document.getElementById('portalFeedList');
@@ -2043,16 +2054,16 @@
       }
       if (appState.portalUnit !== 'Semua Unit') items = items.filter(i => i.unit === appState.portalUnit);
       feed.innerHTML = items.length ? items.map(i => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
-          ${safeUrl(i.photoUrl) ? `<img src="${safeUrl(i.photoUrl)}" class="w-full h-36 object-cover rounded-xl border border-slate-100" />` : ''}
-          <div class="flex items-center justify-between text-[10px] font-bold">
-            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-navy">${i.type} · ${esc(i.unit)}</span>
-            <span class="text-amber-600">${esc(i.badge)}</span>
+        <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-2">
+          ${safeUrl(i.photoUrl) ? `<img src="${safeUrl(i.photoUrl)}" class="w-full h-36 object-cover rounded-xl border border-stone-100" />` : ''}
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="px-2 py-0.5 rounded-full bg-stone-100 text-navy">${i.type} · ${esc(i.unit)}</span>
+            <span class="px-2 py-0.5 rounded-full ${statusClass(i.badge)}">${esc(i.badge)}</span>
           </div>
-          <h3 class="text-sm font-black text-navy">${esc(i.title)}</h3>
-          <p class="text-[11px] text-slate-500">${esc(i.meta)}</p>
+          <h3 class="text-sm font-bold text-navy">${esc(i.title)}</h3>
+          <p class="text-[13px] text-stone-500">${esc(i.meta)}</p>
         </div>
-      `).join('') : `<p class="col-span-full text-center text-xs text-slate-400 py-8">Belum ada data pada filter ini.</p>`;
+      `).join('') : `<p class="col-span-full text-center text-sm text-stone-400 py-8">Belum ada data pada filter ini.</p>`;
     }
 
     function renderDesktop() {
@@ -2065,10 +2076,10 @@
       if (kpis) {
         const totalQty = assets.reduce((s, a) => s + (Number(a.qty) || 0), 0);
         kpis.innerHTML = `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200"><p class="text-[11px] text-slate-500 font-bold">Total Aset</p><p class="text-2xl font-black text-navy">${totalQty}</p></div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200"><p class="text-[11px] text-slate-500 font-bold">Laporan Aktif</p><p class="text-2xl font-black text-rose-600">${damages.filter(d => d.status !== 'Selesai').length}</p></div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200"><p class="text-[11px] text-slate-500 font-bold">Usulan ACC</p><p class="text-2xl font-black text-amber-600">${requests.filter(r => r.status === 'Menunggu ACC').length}</p></div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200"><p class="text-[11px] text-slate-500 font-bold">Unit Terdata</p><p class="text-2xl font-black text-emerald-600">${new Set(assets.map(a => a.unit)).size} / 7</p></div>
+          <div class="bg-white rounded-2xl p-4 border border-stone-200"><p class="text-[13px] text-stone-500 font-bold">Total Aset</p><p class="text-2xl font-bold text-navy">${totalQty}</p></div>
+          <div class="bg-white rounded-2xl p-4 border border-stone-200"><p class="text-[13px] text-stone-500 font-bold">Laporan Aktif</p><p class="text-2xl font-bold text-rose-600">${damages.filter(d => d.status !== 'Selesai').length}</p></div>
+          <div class="bg-white rounded-2xl p-4 border border-stone-200"><p class="text-[13px] text-stone-500 font-bold">Usulan ACC</p><p class="text-2xl font-bold text-amber-600">${requests.filter(r => r.status === 'Menunggu ACC').length}</p></div>
+          <div class="bg-white rounded-2xl p-4 border border-stone-200"><p class="text-[13px] text-stone-500 font-bold">Unit Terdata</p><p class="text-2xl font-bold text-emerald-600">${new Set(assets.map(a => a.unit)).size} / 7</p></div>
         `;
       }
 
@@ -2077,16 +2088,16 @@
       if (dmgBadge) dmgBadge.textContent = `${damages.length} Data`;
       if (dmgList) {
         dmgList.innerHTML = damages.length ? damages.map(d => `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(d.title)}</span><span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${esc(d.status)}</span></div>
-            <p class="text-[11px] text-slate-500">${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''} · ${d.time}</p>
+          <div class="p-3.5 rounded-2xl border border-stone-200 bg-stone-50 space-y-2 text-sm">
+            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(d.title)}</span><span class="px-2 py-0.5 rounded-full text-xs font-bold ${statusClass(d.status)}">${esc(d.status)}</span></div>
+            <p class="text-[13px] text-stone-500">${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''} · ${d.time}</p>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="openDetailModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold">Detail</button>
-              <button onclick="openEditDamageModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
+              <button onclick="openDetailModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-white border border-stone-200 font-bold">Detail</button>
+              <button onclick="openEditDamageModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 font-bold">Edit</button>
               <button onclick="openDeleteItemModal('laporan_kerusakan',${jsArg(d.id)},${jsArg(d.title)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
             </div>
           </div>
-        `).join('') : `<p class="col-span-full text-xs text-slate-400 py-4 text-center">Belum ada laporan kerusakan.</p>`;
+        `).join('') : `<p class="col-span-full text-sm text-stone-400 py-4 text-center">Belum ada laporan kerusakan.</p>`;
       }
 
       const reqList = document.getElementById('desktopRequestsList');
@@ -2094,17 +2105,17 @@
       if (reqBadge) reqBadge.textContent = `${requests.length} Data`;
       if (reqList) {
         reqList.innerHTML = requests.length ? requests.map(r => `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(r.title)} (${esc(r.qty)})</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${esc(r.status)}</span></div>
-            <p class="text-[11px] text-slate-500">${esc(r.unit)}${r.room ? ' · ' + esc(r.room) : ''} · ${esc(r.priority)}</p>
+          <div class="p-3.5 rounded-2xl border border-stone-200 bg-stone-50 space-y-2 text-sm">
+            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(r.title)} (${esc(r.qty)})</span><span class="px-2 py-0.5 rounded-full text-xs font-bold ${statusClass(r.status)}">${esc(r.status)}</span></div>
+            <p class="text-[13px] text-stone-500">${esc(r.unit)}${r.room ? ' · ' + esc(r.room) : ''} · ${esc(r.priority)}</p>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="openApprovalModal(${jsArg(r.id)},'Disetujui')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">ACC</button>
               <button onclick="openApprovalModal(${jsArg(r.id)},'Ditunda')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Tunda</button>
-              <button onclick="openEditRequestModal(${jsArg(r.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
+              <button onclick="openEditRequestModal(${jsArg(r.id)})" class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 font-bold">Edit</button>
               <button onclick="openDeleteItemModal('pengajuan_kebutuhan',${jsArg(r.id)},${jsArg(r.title)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
             </div>
           </div>
-        `).join('') : `<p class="col-span-full text-xs text-slate-400 py-4 text-center">Belum ada pengajuan kebutuhan.</p>`;
+        `).join('') : `<p class="col-span-full text-sm text-stone-400 py-4 text-center">Belum ada pengajuan kebutuhan.</p>`;
       }
 
       const assetList = document.getElementById('adminAssetsList');
@@ -2112,16 +2123,16 @@
       if (assetBadge) assetBadge.textContent = `${assets.length} Aset`;
       if (assetList) {
         assetList.innerHTML = assets.length ? assets.map(a => `
-          <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-            ${safeUrl(a.photoUrl) ? `<img src="${safeUrl(a.photoUrl)}" class="w-full h-28 object-cover rounded-xl border border-slate-200" />` : ''}
+          <div class="p-3 rounded-2xl border border-stone-200 bg-stone-50 space-y-2 text-sm">
+            ${safeUrl(a.photoUrl) ? `<img src="${safeUrl(a.photoUrl)}" class="w-full h-28 object-cover rounded-xl border border-stone-200" />` : ''}
             <p class="font-bold text-navy">${esc(a.name)} (${esc(a.qty)})</p>
-            <p class="text-[11px] text-slate-500">${esc(a.unit)} · ${esc(a.room || '-')} · ${esc(a.condition)}</p>
+            <p class="text-[13px] text-stone-500">${esc(a.unit)} · ${esc(a.room || '-')} · ${esc(a.condition)}</p>
             <div class="flex gap-1.5">
-              <button onclick="openEditAssetModal(${jsArg(a.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
+              <button onclick="openEditAssetModal(${jsArg(a.id)})" class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 font-bold">Edit</button>
               <button onclick="deleteAssetItem(${jsArg(a.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
             </div>
           </div>
-        `).join('') : `<p class="col-span-full text-xs text-slate-400 py-4 text-center">Belum ada aset terdaftar.</p>`;
+        `).join('') : `<p class="col-span-full text-sm text-stone-400 py-4 text-center">Belum ada aset terdaftar.</p>`;
       }
     }
 
@@ -2132,15 +2143,15 @@
         ...appState.requests.filter(r => r.reporterUid === uid).map(r => ({ ...r, type: 'Pengajuan' }))
       ].sort((a, b) => b.sortTime - a.sortTime);
       const card = c => `
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+        <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm space-y-1">
           <div class="flex items-start justify-between gap-2">
             <p class="font-bold text-navy">${esc(c.title)}${c.qty ? ` (${esc(c.qty)})` : ''}</p>
-            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">${esc(c.status)}</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${statusClass(c.status)}">${esc(c.status)}</span>
           </div>
-          <p class="text-[10px] text-slate-500">${c.type} · ${esc(c.unit)}${c.room ? ' · ' + esc(c.room) : ''} · ${c.time}</p>
-          ${c.adminNote ? `<p class="text-[11px] text-navy bg-white border border-slate-200 rounded-lg p-2"><strong>Catatan Admin:</strong> ${esc(c.adminNote)}</p>` : ''}
+          <p class="text-xs text-stone-500">${c.type} · ${esc(c.unit)}${c.room ? ' · ' + esc(c.room) : ''} · ${c.time}</p>
+          ${c.adminNote ? `<p class="text-[13px] text-navy bg-white border border-stone-200 rounded-lg p-2"><strong>Catatan Admin:</strong> ${esc(c.adminNote)}</p>` : ''}
         </div>`;
-      const empty = `<p class="text-xs text-slate-400 text-center py-4">Anda belum mengirim laporan atau pengajuan.</p>`;
+      const empty = `<p class="text-sm text-stone-400 text-center py-4">Anda belum mengirim laporan atau pengajuan.</p>`;
       const recent = document.getElementById('mobileRecentList');
       const hist = document.getElementById('mobileHistoryList');
       if (recent) recent.innerHTML = mine.length ? mine.slice(0, 5).map(card).join('') : empty;
@@ -2484,10 +2495,10 @@
       const el = document.getElementById('adminGoogleList');
       if (!el) return;
       el.innerHTML = emails.length ? emails.map(email => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-stone-200 text-sm">
           <span class="font-bold text-navy truncate">${esc(email)}</span>
           <button type="button" onclick="removeGoogleAdmin(${jsArg(email)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold shrink-0">Cabut</button>
-        </div>`).join('') : '<p class="text-[11px] text-slate-500">Belum ada admin tambahan.</p>';
+        </div>`).join('') : '<p class="text-[13px] text-stone-500">Belum ada admin tambahan.</p>';
     }
 
     async function addGoogleAdmin(e) {
@@ -2538,13 +2549,13 @@
       const item = appState.damages.find(d => d.id === id);
       if (!item) return;
       const photoHtml = safeUrl(item.photoUrl)
-        ? `<img src="${safeUrl(item.photoUrl)}" alt="Foto ${esc(item.title)}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200 mt-2" />`
-        : `<p class="text-[11px] italic text-slate-400 mt-1">Tidak ada lampiran foto.</p>`;
+        ? `<img src="${safeUrl(item.photoUrl)}" alt="Foto ${esc(item.title)}" class="w-full max-h-56 object-cover rounded-xl border border-stone-200 mt-2" />`
+        : `<p class="text-[13px] italic text-stone-400 mt-1">Tidak ada lampiran foto.</p>`;
       document.getElementById('detailModalBody').innerHTML = `
-        <p class="text-xs font-bold text-navy">${esc(item.id)} · ${esc(item.unit)}${item.room ? ' · ' + esc(item.room) : ''} · ${item.time}</p>
-        <h4 class="text-base font-black text-navy">${esc(item.title)}</h4>
-        <p class="text-xs text-slate-600">${esc(item.desc)}</p>
-        <p class="text-xs text-slate-500"><strong>Pelapor:</strong> ${esc(item.reporter)}</p>
+        <p class="text-sm font-bold text-navy">${esc(item.id)} · ${esc(item.unit)}${item.room ? ' · ' + esc(item.room) : ''} · ${item.time}</p>
+        <h4 class="text-base font-bold text-navy">${esc(item.title)}</h4>
+        <p class="text-sm text-stone-600">${esc(item.desc)}</p>
+        <p class="text-sm text-stone-500"><strong>Pelapor:</strong> ${esc(item.reporter)}</p>
         ${photoHtml}
       `;
       document.getElementById('detailModal').classList.remove('hidden');
