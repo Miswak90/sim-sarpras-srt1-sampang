@@ -1701,6 +1701,7 @@
       if (!confirm(`Hapus catatan barang masuk "${item.name}"? Tindakan ini tidak bisa dibatalkan.`)) return;
       try {
         await deleteDoc(doc(db, 'barang_masuk', id));
+        if (item.photoUrl) await deletePhotoFromGoogleDrive(item.photoUrl);
         showToast('Catatan barang masuk dihapus.');
       } catch (err) {
         showToast('Gagal menghapus: ' + (err.message || err), 'info');
@@ -1912,7 +1913,7 @@
       const item = (appState.incoming || []).find(x => x.id === itemId);
       const d = item?.distributions?.[idx];
       if (!d) return;
-      if (!confirm(`Hapus riwayat penyaluran ${d.qty} unit ke ${d.unit}${d.room ? ' · ' + d.room : ''}? Stok dikembalikan dan data aset terkait ikut dihapus.`)) return;
+      if (!confirm(`Hapus riwayat penyaluran ${d.qty} unit ke ${d.unit}${d.room ? ' · ' + d.room : ''}? Stok dikembalikan, data aset dan foto lampiran BAST di Google Drive ikut dihapus.`)) return;
       const asset = d.distId ? appState.assets.find(a => a.distId === d.distId) : null;
       try {
         if (asset) {
@@ -1923,6 +1924,8 @@
           remaining: (item.remaining || 0) + (Number(d.qty) || 0),
           distributions: item.distributions.filter((_, i) => i !== idx)
         });
+        // Foto lampiran BAST ikut dihapus setelah data berhasil dihapus dari database
+        if (d.lampiranUrl) await deletePhotoFromGoogleDrive(d.lampiranUrl);
         showToast(asset || !d.distId
           ? 'Riwayat penyaluran dihapus dan stok dikembalikan.'
           : 'Riwayat dihapus dan stok dikembalikan. Data aset lama tidak terhubung, hapus manual di Menu Aset.', asset || !d.distId ? 'success' : 'info');
