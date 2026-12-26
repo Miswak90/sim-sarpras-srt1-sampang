@@ -525,7 +525,7 @@
               <div id="assetPenerimaWrap" class="hidden grid grid-cols-2 gap-2">
                 <input id="assetPenerima" maxlength="100" placeholder="Nama penerima" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <input id="assetJabatan" maxlength="100" placeholder="Jabatan penerima" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                <input id="assetNip" maxlength="30" placeholder="NIP penerima (opsional)" class="col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="assetNip" maxlength="30" placeholder="Nomor Induk Pegawai (opsional)" class="col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Aset (Opsional)</label>
@@ -977,10 +977,10 @@
       </select>
       <label class="block text-[11px] font-bold text-slate-600">Nama penerima</label>
       <input id="incPenerima" maxlength="100" placeholder="Contoh: Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+      <label class="block text-[11px] font-bold text-slate-600">Nomor Induk Pegawai (opsional)</label>
+      <input id="incNip" maxlength="30" placeholder="Contoh: 199604182026211017" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
       <label class="block text-[11px] font-bold text-slate-600">Jabatan penerima</label>
       <input id="incJabatan" maxlength="100" placeholder="Contoh: Wali Asrama" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-      <label class="block text-[11px] font-bold text-slate-600">NIP penerima (opsional)</label>
-      <input id="incNip" maxlength="30" placeholder="Kosongkan jika tidak ada" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="closeModal('incomingModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
         <button type="button" onclick="confirmDistribute()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Salurkan</button>
