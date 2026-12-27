@@ -73,6 +73,8 @@
     .phone-frame {
       box-shadow: 0 25px 60px -15px rgba(7, 29, 64, 0.35), 0 0 0 10px #0f172a, 0 0 0 12px #334155;
     }
+    body.peran-bendahara [data-admin-only] { display: none !important; }
+    body:not(.peran-bendahara) [data-bendahara-only] { display: none !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
@@ -339,11 +341,11 @@
               <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg>
               Ringkasan
             </button>
-            <button id="sideBtnDamages" onclick="setActiveSidebar('sideBtnDamages'); scrollToSection('secDamages')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
+            <button id="sideBtnDamages" data-admin-only onclick="setActiveSidebar('sideBtnDamages'); scrollToSection('secDamages')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
               <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
               Laporan Kerusakan
             </button>
-            <button id="sideBtnRequests" onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
+            <button id="sideBtnRequests" data-admin-only onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
               <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               Pengajuan Kebutuhan
             </button>
@@ -352,20 +354,25 @@
             <button id="sideBtnIncoming" onclick="setActiveSidebar('sideBtnIncoming'); scrollToSection('secIncoming')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7m-9 4v10"/></svg>
               Barang Masuk
+              <span id="badgeVerifikasi" class="hidden ml-auto px-2 py-0.5 rounded-full bg-amber-400 text-navy-dark text-[10px] font-black">0</span>
+            </button>
+            <button id="sideBtnHabisPakai" onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-200 transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              Barang Habis Pakai
             </button>
             <button id="sideBtnPanduan" onclick="setActiveSidebar('sideBtnPanduan'); scrollToSection('secPanduan')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-200 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
               Buku Panduan
             </button>
-            <button id="sideBtnUnits" onclick="setActiveSidebar('sideBtnUnits'); scrollToSection('secManageUnits')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-gold transition-all">
+            <button id="sideBtnUnits" data-admin-only onclick="setActiveSidebar('sideBtnUnits'); scrollToSection('secManageUnits')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-gold transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
               Data Unit &amp; Ruang
             </button>
-            <button id="sideBtnManageAssets" onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-300 transition-all">
+            <button id="sideBtnManageAssets" data-admin-only onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
               Menu Aset
             </button>
-            <button id="sideBtnUsers" onclick="openUsersMenu()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">
+            <button id="sideBtnUsers" data-admin-only onclick="openUsersMenu()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
               Kelola &amp; Daftar User
             </button>
@@ -410,13 +417,14 @@
         <!-- Menu Dashboard untuk HP / tablet -->
         <nav class="lg:hidden flex gap-1 overflow-x-auto bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm">
             <button id="tab_secOverview" onclick="setActiveSidebar('sideBtnOverview'); scrollToSection('secOverview')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Ringkasan</button>
-            <button id="tab_secDamages" onclick="setActiveSidebar('sideBtnDamages'); scrollToSection('secDamages')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Kerusakan</button>
-            <button id="tab_secRequests" onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Pengajuan</button>
-            <button id="tab_secManageAssets" onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Aset</button>
+            <button id="tab_secDamages" data-admin-only onclick="setActiveSidebar('sideBtnDamages'); scrollToSection('secDamages')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Kerusakan</button>
+            <button id="tab_secRequests" data-admin-only onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Pengajuan</button>
+            <button id="tab_secManageAssets" data-admin-only onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Aset</button>
             <button id="tab_secIncoming" onclick="setActiveSidebar('sideBtnIncoming'); scrollToSection('secIncoming')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Barang Masuk</button>
+            <button id="tab_secConsumables" onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Habis Pakai</button>
             <button id="tab_secPanduan" onclick="setActiveSidebar('sideBtnPanduan'); scrollToSection('secPanduan')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Buku Panduan</button>
-            <button id="tab_secManageUnits" onclick="setActiveSidebar('sideBtnUnits'); scrollToSection('secManageUnits')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Unit & Ruang</button>
-            <button id="tab_secUsers" onclick="setActiveSidebar('sideBtnUsers'); scrollToSection('secUsers')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">User</button>
+            <button id="tab_secManageUnits" data-admin-only onclick="setActiveSidebar('sideBtnUnits'); scrollToSection('secManageUnits')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Unit & Ruang</button>
+            <button id="tab_secUsers" data-admin-only onclick="setActiveSidebar('sideBtnUsers'); scrollToSection('secUsers')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">User</button>
         </nav>
 
         <div id="secOverview" class="space-y-6">
@@ -431,7 +439,7 @@
         </div>
 
         <!-- Daftar Laporan Kerusakan -->
-        <div id="secDamages" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secDamages" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-black text-navy">Laporan Kerusakan</h2>
@@ -443,7 +451,7 @@
         </div>
 
         <!-- Daftar Pengajuan Kebutuhan -->
-        <div id="secRequests" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secRequests" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-black text-navy">Pengajuan Kebutuhan</h2>
@@ -456,6 +464,18 @@
 
         <!-- Barang Masuk (Waka) -->
         <div id="secIncoming" class="space-y-5">
+        <!-- Verifikasi barang dari Bendahara (Admin) -->
+        <div id="verifPanel" data-admin-only class="hidden bg-amber-50 border border-amber-300 rounded-3xl p-5 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-black text-navy">Menunggu Verifikasi dari Bendahara</h2>
+              <p class="text-[11px] text-slate-600">Tentukan apakah barang ini <strong>aset</strong> (dicatat per unit dengan kode) atau <strong>barang habis pakai</strong> (stok berkurang saat dipakai).</p>
+            </div>
+            <span id="verifCount" class="text-xs font-bold text-slate-500 shrink-0"></span>
+          </div>
+          <div id="verifList" class="space-y-2.5"></div>
+        </div>
+
         <!-- Penanggung jawab per unit -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div>
@@ -473,6 +493,12 @@
                   <p class="text-[11px] text-slate-500">Isi nomor surat jalan atau unggah foto bukti, minimal salah satu.</p>
                 </div>
                 <select id="incKategori" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+                <select id="incSumber" data-bendahara-only class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                  <option value="">Sumber pengadaan (wajib)</option>
+                  <option value="Biro Umum">Biro Umum</option>
+                  <option value="PPK">PPK</option>
+                  <option value="Bendahara">Bendahara</option>
+                </select>
                 <details class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
                   <summary class="text-[11px] font-bold text-navy cursor-pointer">Panduan Kode Barang (lihat kategori)</summary>
                   <div class="overflow-x-auto mt-2"><table class="w-full text-[10px]"><tbody id="panduanKodeList"></tbody></table></div>
@@ -492,13 +518,59 @@
                 <textarea id="incNote" maxlength="500" rows="2" placeholder="Catatan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
                 <button id="btnSubmitIncoming" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Simpan Barang Masuk</button>
               </form>
+              <div data-bendahara-only class="mt-5 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+                <div>
+                  <h2 class="text-sm font-black text-navy">Impor Excel Pengadaan Bendahara</h2>
+                  <p class="text-[11px] text-slate-500">Pakai template barang masuk. Semua baris tercatat dengan sumber pengadaan <strong>Bendahara</strong>. Satu baris salah, seluruh file ditolak.</p>
+                </div>
+                <input id="impFile" type="file" accept=".xlsx,.xls" onchange="handleImportBarangFile(event)" class="block w-full text-[11px] text-slate-500" />
+                <p id="impStatus" class="text-[11px] text-slate-500"></p>
+                <div id="impPreview" class="hidden space-y-3"></div>
+              </div>
             </div>
             <div class="lg:col-span-7 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h2 class="text-sm font-black text-navy">Belum Disalurkan</h2>
-                <span id="incomingCount" class="text-xs font-bold text-slate-500"></span>
+                <div class="flex items-center gap-2 flex-wrap justify-end">
+                  <select id="incFilterSumber" onchange="renderIncoming()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] font-bold text-navy">
+                    <option value="">Semua sumber</option>
+                    <option value="Bendahara">Dari Bendahara</option>
+                    <option value="Biro Umum">Dari Biro Umum</option>
+                    <option value="PPK">Dari PPK</option>
+                    <option value="__kosong">Input Admin (tanpa label sumber)</option>
+                  </select>
+                  <span id="incomingCount" class="text-xs font-bold text-slate-500"></span>
+                </div>
               </div>
               <div id="incomingList" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barang Habis Pakai -->
+        <div id="secConsumables" class="space-y-5">
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5">
+              <form data-admin-only onsubmit="catatPemakaian(event)" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+                <div>
+                  <h2 class="text-sm font-black text-navy">Catat Pemakaian</h2>
+                  <p class="text-[11px] text-slate-500">Kurangi stok saat barang habis pakai dipakai.</p>
+                </div>
+                <select id="pakaiItem" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="pakaiQty" type="number" min="1" required placeholder="Jumlah dipakai" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <input id="pakaiDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                </div>
+                <input id="pakaiKet" maxlength="200" placeholder="Keterangan (mis: UKS, Kelas 7A)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Catat Pemakaian</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-black text-navy">Stok Barang Habis Pakai</h2>
+                <span id="consumablesCount" class="text-xs font-bold text-slate-500"></span>
+              </div>
+              <div id="consumablesList" class="space-y-3"></div>
             </div>
           </div>
         </div>
@@ -675,7 +747,7 @@
         </div>
 
         <!-- Menu Data Unit & Nama ruang/kelas -->
-        <div id="secManageUnits" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secManageUnits" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-black text-navy">Data Unit &amp; Nama ruang/kelas</h2>
@@ -712,7 +784,7 @@
         </div>
 
         <!-- Menu Aset -->
-        <div id="secManageAssets" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secManageAssets" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-black text-navy">Menu Aset Sekolah</h2>
@@ -789,7 +861,7 @@
         </div>
 
         <!-- Kelola & Template Pendaftaran User -->
-        <div id="secUsers" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div id="secUsers" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-black text-navy">Kelola &amp; Template Pendaftaran User</h2>
@@ -805,6 +877,15 @@
               <button type="submit" class="px-3.5 py-2 rounded-xl bg-navy text-white text-xs font-extrabold shrink-0">Jadikan Admin</button>
             </form>
             <div id="adminGoogleList" class="space-y-2"></div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs font-black text-navy uppercase tracking-wider">Bendahara dengan Akun Google</h3>
+            <p class="text-[11px] text-slate-600">Bendahara mencatat barang masuk hasil pengadaan dan melihat dashboard. Tidak dapat menyalurkan ke unit, mengubah, atau menghapus data.</p>
+            <form onsubmit="addBendahara(event)" class="flex gap-2">
+              <input id="newBendaharaEmail" type="email" required placeholder="nama@gmail.com" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-navy text-white text-xs font-extrabold shrink-0">Jadikan Bendahara</button>
+            </form>
+            <div id="bendaharaGoogleList" class="space-y-2"></div>
           </div>
           <div class="grid lg:grid-cols-12 gap-5">
             <div class="lg:col-span-5 space-y-4">
@@ -1304,7 +1385,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, deleteField,
-      onSnapshot, serverTimestamp
+      onSnapshot, serverTimestamp, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1378,9 +1459,16 @@
     let extraAdmin = false;   // akun Google yang ditunjuk Admin Utama
     let unsubAdmins = null;
     let unsubAdminUid = null;
+    let extraBendahara = false;   // akun Google yang ditunjuk Admin Utama sebagai Bendahara
+    let bendaharaChecked = false;
+    let unsubBendahara = null;
 
     function isAdminUser() {
       return isPrimaryAdmin() || extraAdmin;
+    }
+
+    function isBendahara() {
+      return !isAdminUser() && extraBendahara;
     }
 
     function formatRelativeTime(ts) {
@@ -1403,6 +1491,8 @@
       const authArea = document.getElementById('headerAuthArea');
       const adminBanner = null;
       const admin = isAdminUser();
+      const bendahara = isBendahara();
+      document.body.classList.toggle('peran-bendahara', bendahara);
       renderProfilMobile();
 
       if (adminBanner) {
@@ -1414,7 +1504,7 @@
       }
 
       if (nav) {
-        if (admin) {
+        if (admin || bendahara) {
           nav.innerHTML = `
             <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
             <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Dashboard Waka</button>
@@ -1439,7 +1529,7 @@
       if (authArea) {
         if (currentUser) {
           const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
-          const roleLabel = isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : (memberStatus === 'approved' ? 'GURU / WALI' : 'BELUM DI-ACC'));
+          const roleLabel = isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : (bendahara ? 'BENDAHARA' : (memberStatus === 'approved' ? 'GURU / WALI' : 'BELUM DI-ACC')));
           const initials = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
           authArea.innerHTML = `
             <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1.5">
@@ -1533,6 +1623,7 @@
         'sideBtnUnits',
         'sideBtnManageAssets',
         'sideBtnIncoming',
+        'sideBtnHabisPakai',
         'sideBtnPanduan',
         'sideBtnUsers',
         'sideBtnExport'
@@ -1873,11 +1964,13 @@
 
     async function submitIncoming(e) {
       e.preventDefault();
-      if (!isAdminUser()) return showToast('Hanya Admin yang dapat mencatat barang masuk.', 'info');
+      if (!isAdminUser() && !isBendahara()) return showToast('Hanya Admin atau Bendahara yang dapat mencatat barang masuk.', 'info');
       const v = id => document.getElementById(id).value.trim();
       const name = v('incName');
       const kategori = v('incKategori');
       if (!kategori) return showToast('Pilih kategori barang sesuai Buku Panduan Kode Barang.', 'info');
+      const sumberPengadaan = isBendahara() ? v('incSumber') : '';
+      if (isBendahara() && !sumberPengadaan) return showToast('Pilih sumber pengadaan: Biro Umum, PPK, atau Bendahara.', 'info');
       const qty = parseInt(v('incQty'), 10);
       const date = v('incDate');
       const suratJalan = v('incSuratJalan');
@@ -1894,7 +1987,7 @@
           photoUrl = await uploadPhotoToGoogleDrive(dataUrl, `barang_masuk_${name}_${date}.jpg`, '', '', judul);
         }
         await addDoc(collection(db, 'barang_masuk'), {
-          name, kategori, kode: '', serialNext: 1, qty, remaining: qty, date,
+          name, kategori, ...(sumberPengadaan ? { sumberPengadaan, verifikasi: 'menunggu' } : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
           supplier: v('incSupplier'), suratJalan, photoUrl,
           note: v('incNote'), distributions: [],
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
@@ -2360,6 +2453,7 @@
       const sumber = [
         d.suratJalan ? `Surat jalan: ${esc(d.suratJalan)}` : 'Tanpa surat jalan',
         `Pemasok: ${esc(d.supplier || '-')}`,
+        ...(d.sumberPengadaan ? [`Sumber pengadaan: ${esc(d.sumberPengadaan)}`] : []),
         `Tanggal masuk: ${esc(tanggalIndonesia(d.masuk))}`
       ].join('<br>');
       const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Berita Acara Serah Terima</title>
@@ -2430,7 +2524,7 @@
     let pendingDistEdit = null;
     function addIncomingRow(preId = '') {
       const list = document.getElementById('incRows');
-      const options = (appState.incoming || []).filter(i => (i.remaining || 0) > 0)
+      const options = (appState.incoming || []).filter(i => (i.remaining || 0) > 0 && jenisVerif(i) === 'aset')
         .map(i => `<option value="${esc(i.id)}">${esc(i.name)} (sisa ${esc(i.remaining)})</option>`).join('');
       const row = document.createElement('div');
       row.className = 'inc-row p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2';
@@ -2529,14 +2623,251 @@
       }
     }
 
+    // Impor Excel Pengadaan Bendahara (mengikuti template barang masuk, sheet "Isian")
+    const SATUAN_IMPOR = ['pcs','buah','bungkus','paket','kotak','box','pack','roll','botol','sachet','strip','tube','ampul','tablet','kapsul','blister','keping','slop','set','setel','lusin','kodi','gross','kg','gram','liter','ml','flash','kal'];
+    let importBarangRows = [];
+
+    function tanggalImpor(v, cadangan) {
+      if (v === '' || v == null) return cadangan || null;
+      let iso = null;
+      if (typeof v === 'number') {
+        const d = new Date(Math.round((v - 25569) * 86400000));
+        if (!isNaN(d)) iso = d.toISOString().slice(0, 10);
+      } else {
+        const s = String(v).trim();
+        const a = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        const b = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (a) iso = `${a[1]}-${a[2].padStart(2, '0')}-${a[3].padStart(2, '0')}`;
+        else if (b) iso = `${b[3]}-${b[2].padStart(2, '0')}-${b[1].padStart(2, '0')}`;
+      }
+      if (!iso) return null;
+      const cek = new Date(iso + 'T00:00:00Z');
+      return !isNaN(cek) && cek.toISOString().slice(0, 10) === iso ? iso : null;
+    }
+
+    function angkaImpor(v) {
+      if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? v : null;
+      const s = String(v ?? '').trim().replace(/[.\s]/g, '');
+      return /^\d+$/.test(s) ? Number(s) : null;
+    }
+
+    async function handleImportBarangFile(e) {
+      const file = e.target.files?.[0];
+      importBarangRows = [];
+      renderImportPreview([], []);
+      const status = document.getElementById('impStatus');
+      const setStatus = t => { if (status) status.textContent = t; };
+      if (!file) return setStatus('');
+      if (!isBendahara()) { e.target.value = ''; return showToast('Impor Excel hanya untuk akun Bendahara.', 'info'); }
+      setStatus('Membaca file...');
+      try {
+        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+        const ws = wb.Sheets['Isian'] || wb.Sheets[wb.SheetNames[0]];
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+        const head = (aoa[0] || []).map(h => String(h).trim().toLowerCase());
+        const kol = nama => head.indexOf(nama);
+        const cNama = kol('nama barang'), cSatuan = kol('satuan'), cHarga = kol('harga barang'), cQty = kol('jumlah masuk');
+        const cTgl = kol('tanggal kwitansi'), cPeng = kol('pengadaan barang');
+        if ([cNama, cSatuan, cHarga, cQty].some(i => i < 0)) throw new Error('header Nama Barang, Satuan, Harga Barang, dan Jumlah Masuk tidak ditemukan. Jangan ubah nama header.');
+        const tglForm = document.getElementById('incDate')?.value || '';
+        const errors = [], rows = [];
+        aoa.slice(1).forEach((r, idx) => {
+          if (r.every(x => String(x).trim() === '')) return;
+          const b = idx + 2;
+          const nama = String(r[cNama] ?? '').trim();
+          const satuan = String(r[cSatuan] ?? '').trim().toLowerCase();
+          const harga = angkaImpor(r[cHarga]);
+          const qtyRaw = r[cQty];
+          const qty = typeof qtyRaw === 'number' ? qtyRaw : Number(String(qtyRaw).trim());
+          const tanggal = tanggalImpor(cTgl >= 0 ? r[cTgl] : '', tglForm);
+          const pengadaan = cPeng >= 0 ? String(r[cPeng] ?? '').trim() : '';
+          if (!nama) errors.push(`Baris ${b}: Nama Barang kosong.`);
+          else if (/^contoh/i.test(nama)) errors.push(`Baris ${b}: masih baris CONTOH, hapus atau ganti.`);
+          if (!SATUAN_IMPOR.includes(satuan)) errors.push(`Baris ${b}: satuan "${satuan || '-'}" tidak ada dalam daftar.`);
+          if (harga === null) errors.push(`Baris ${b}: Harga Barang harus angka.`);
+          if (!Number.isInteger(qty) || qty <= 0) errors.push(`Baris ${b}: Jumlah Masuk harus bilangan bulat lebih dari 0.`);
+          if (!tanggal) errors.push(`Baris ${b}: Tanggal Kwitansi tidak valid (pakai YYYY-MM-DD atau DD/MM/YYYY), dan tanggal di form kosong.`);
+          if (pengadaan.length > 120) errors.push(`Baris ${b}: Pengadaan Barang terlalu panjang (maks 120 karakter).`);
+          rows.push({ nama, satuan, harga, qty, tanggal, pengadaan });
+        });
+        if (!rows.length) errors.push('File tidak berisi baris data.');
+        if (rows.length > 400) errors.push('Maksimal 400 baris per file.');
+        importBarangRows = errors.length ? [] : rows;
+        setStatus(errors.length
+          ? `Ditolak: ${errors.length} kesalahan. Perbaiki file lalu unggah ulang.`
+          : `${rows.length} baris siap disimpan. Pilih kategori lalu simpan.`);
+        renderImportPreview(errors, importBarangRows);
+      } catch (err) {
+        setStatus('Gagal membaca file: ' + (err.message || err));
+        renderImportPreview([String(err.message || err)], []);
+      }
+    }
+
+    function renderImportPreview(errors, rows) {
+      const box = document.getElementById('impPreview');
+      if (!box) return;
+      if (!errors.length && !rows.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.classList.remove('hidden');
+      if (errors.length) {
+        box.innerHTML = `<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-[11px] text-rose-800 space-y-1">
+          <p class="font-bold">File ditolak, belum ada yang tersimpan:</p>
+          ${errors.slice(0, 15).map(x => `<p>• ${esc(x)}</p>`).join('')}
+          ${errors.length > 15 ? `<p>… dan ${errors.length - 15} kesalahan lain.</p>` : ''}
+        </div>`;
+        return;
+      }
+      const total = rows.reduce((t, r) => t + r.qty, 0);
+      box.innerHTML = `
+        <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-[11px]">
+          <thead class="bg-slate-50 text-slate-600"><tr>
+            <th class="px-2 py-1.5 text-left">Tanggal</th><th class="px-2 py-1.5 text-left">Nama Barang</th><th class="px-2 py-1.5 text-left">Pengadaan</th>
+            <th class="px-2 py-1.5 text-left">Satuan</th><th class="px-2 py-1.5 text-right">Harga</th><th class="px-2 py-1.5 text-right">Jumlah</th>
+          </tr></thead>
+          <tbody>${rows.map(r => `<tr class="border-t border-slate-100">
+            <td class="px-2 py-1.5">${esc(r.tanggal)}</td><td class="px-2 py-1.5">${esc(r.nama)}</td><td class="px-2 py-1.5">${esc(r.pengadaan || '-')}</td>
+            <td class="px-2 py-1.5">${esc(r.satuan)}</td><td class="px-2 py-1.5 text-right">${Number(r.harga).toLocaleString('id-ID')}</td><td class="px-2 py-1.5 text-right">${esc(r.qty)}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="impKategori" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"><option value="">— Pilih kategori untuk semua baris —</option>${KATEGORI_BARANG.map(k => `<option value="${esc(k.kode)}">${esc(k.kode)} · ${esc(k.nama)}${k.utama ? '' : ' (tambahan)'}</option>`).join('')}</select>
+          <button type="button" id="btnImpSimpan" onclick="simpanImportBarang()" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold shrink-0">Simpan ${rows.length} baris (${total} unit)</button>
+        </div>`;
+    }
+
+    async function simpanImportBarang() {
+      if (!isBendahara()) return showToast('Impor Excel hanya untuk akun Bendahara.', 'info');
+      const kategori = document.getElementById('impKategori')?.value || '';
+      if (!kategori) return showToast('Pilih kategori untuk semua baris impor.', 'info');
+      if (!importBarangRows.length) return showToast('Tidak ada baris yang siap disimpan.', 'info');
+      const btn = document.getElementById('btnImpSimpan');
+      if (btn) btn.disabled = true;
+      try {
+        // Satu batch: semua baris tersimpan atau tidak sama sekali
+        const batch = writeBatch(db);
+        for (const r of importBarangRows) {
+          batch.set(doc(collection(db, 'barang_masuk')), {
+            name: r.nama, kategori, sumberPengadaan: 'Bendahara', verifikasi: 'menunggu', pengadaan: r.pengadaan,
+            satuan: r.satuan, harga: r.harga, kode: '', serialNext: 1, qty: r.qty, remaining: r.qty,
+            date: r.tanggal, supplier: '', suratJalan: '', photoUrl: '', note: 'Impor Excel Bendahara',
+            distributions: [], createdAt: serverTimestamp(), createdBy: currentUser.email || ''
+          });
+        }
+        await batch.commit();
+        const n = importBarangRows.length;
+        importBarangRows = [];
+        document.getElementById('impFile').value = '';
+        document.getElementById('impStatus').textContent = '';
+        renderImportPreview([], []);
+        showToast(`${n} barang masuk dari Excel tersimpan.`);
+      } catch (err) {
+        showToast('Impor BELUM tersimpan: ' + (err.message || err), 'info');
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // Jenis barang: 'aset' (default, termasuk input Admin), 'menunggu' (dari Bendahara), 'habis_pakai'
+    function jenisVerif(i) { return i.verifikasi || 'aset'; }
+
+    let jumlahVerifSebelumnya = -1;
+    function renderVerifikasi() {
+      const list = document.getElementById('verifList');
+      if (!list) return;
+      const panel = document.getElementById('verifPanel');
+      const badge = document.getElementById('badgeVerifikasi');
+      const menunggu = (appState.incoming || []).filter(i => i.verifikasi === 'menunggu');
+      if (badge) { badge.textContent = menunggu.length; badge.classList.toggle('hidden', !menunggu.length); }
+      if (panel) panel.classList.toggle('hidden', !menunggu.length);
+      const countEl = document.getElementById('verifCount');
+      if (countEl) countEl.textContent = `${menunggu.length} barang`;
+      if (jumlahVerifSebelumnya >= 0 && menunggu.length > jumlahVerifSebelumnya && isAdminUser())
+        showToast(`Barang baru dari Bendahara menunggu verifikasi (${menunggu.length}).`, 'info');
+      jumlahVerifSebelumnya = menunggu.length;
+      list.innerHTML = menunggu.map(i => `
+        <div class="p-3.5 rounded-2xl bg-white border border-amber-200 space-y-2.5">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· ${esc(i.qty)} ${esc(i.satuan || 'unit')}</span></p>
+            <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Pengadaan: ${esc(i.pengadaan || '-')} · Tanggal ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'aset')" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Jadikan Aset</button>
+            <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'habis_pakai')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Barang Habis Pakai</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function verifikasiBarang(id, jenis) {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat memverifikasi barang.', 'info');
+      if (!['aset', 'habis_pakai'].includes(jenis)) return;
+      try {
+        await updateDoc(doc(db, 'barang_masuk', id), { verifikasi: jenis, verifiedBy: currentUser.email || '', verifiedAt: serverTimestamp() });
+        showToast(jenis === 'aset' ? 'Diverifikasi sebagai aset. Silakan salurkan ke unit.' : 'Diverifikasi sebagai barang habis pakai.');
+      } catch (err) {
+        showToast('Verifikasi gagal: ' + (err.message || err), 'info');
+      }
+    }
+
+    function renderConsumables() {
+      const list = document.getElementById('consumablesList');
+      if (!list) return;
+      const items = (appState.incoming || []).filter(i => i.verifikasi === 'habis_pakai');
+      const countEl = document.getElementById('consumablesCount');
+      if (countEl) countEl.textContent = `${items.length} jenis barang`;
+      const sel = document.getElementById('pakaiItem');
+      if (sel) {
+        const cur = sel.value;
+        const pilih = items.filter(i => (i.remaining || 0) > 0);
+        sel.innerHTML = '<option value="">— Pilih barang —</option>' + pilih.map(i =>
+          `<option value="${esc(i.id)}">${esc(i.name)} (stok ${esc(i.remaining)} ${esc(i.satuan || '')})</option>`).join('');
+        if (pilih.some(i => i.id === cur)) sel.value = cur;
+      }
+      list.innerHTML = items.length ? items.map(i => {
+        const pakai = (i.pemakaian || []).slice(-3).reverse();
+        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+          <div>
+            <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· stok ${esc(i.remaining)} dari ${esc(i.qty)} ${esc(i.satuan || '')}</span></p>
+            <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Sumber: ${esc(i.sumberPengadaan || '-')} · Masuk ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
+          </div>
+          ${pakai.length ? `<div class="border-t border-slate-200 pt-2 space-y-1">${pakai.map(p => `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)}${p.keterangan ? ' · ' + esc(p.keterangan) : ''}</p>`).join('')}</div>` : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>'}
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Belum ada barang habis pakai. Barang dari Bendahara yang diverifikasi sebagai habis pakai tampil di sini.</p>';
+    }
+
+    async function catatPemakaian(e) {
+      e.preventDefault();
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat mencatat pemakaian.', 'info');
+      const id = document.getElementById('pakaiItem').value;
+      const qty = parseInt(document.getElementById('pakaiQty').value, 10);
+      const date = document.getElementById('pakaiDate').value;
+      const ket = document.getElementById('pakaiKet').value.trim();
+      const item = (appState.incoming || []).find(x => x.id === id && x.verifikasi === 'habis_pakai');
+      if (!item) return showToast('Pilih barang habis pakai.', 'info');
+      if (!(qty > 0) || qty > (item.remaining || 0)) return showToast(`Jumlah pemakaian harus antara 1 dan ${item.remaining}.`, 'info');
+      if (!date) return showToast('Isi tanggal pemakaian.', 'info');
+      try {
+        await updateDoc(doc(db, 'barang_masuk', id), {
+          remaining: item.remaining - qty,
+          pemakaian: [...(item.pemakaian || []), { date, qty, keterangan: ket, by: currentUser.email || '', at: Date.now() }]
+        });
+        e.target.reset();
+        document.getElementById('pakaiDate').value = todayLocal();
+        showToast(`Pemakaian ${qty} ${item.satuan || 'unit'} "${item.name}" dicatat.`);
+      } catch (err) {
+        showToast('Pemakaian BELUM tercatat: ' + (err.message || err), 'info');
+      }
+    }
+
     function renderIncoming() {
       refreshIncomingOptions();
+      renderVerifikasi();
+      renderConsumables();
       const list = document.getElementById('incomingList');
       if (!list) return;
       const dateEl = document.getElementById('incDate');
       if (dateEl && !dateEl.value) dateEl.value = todayLocal();
-      const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0);
-      const shown = (appState.incoming || []).filter(i => (i.remaining || 0) > 0 || (i.distributions || []).length);
+      const filSumber = document.getElementById('incFilterSumber')?.value || '';
+      const cocokSumber = i => !filSumber || (filSumber === '__kosong' ? !i.sumberPengadaan : i.sumberPengadaan === filSumber);
+      const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0 && jenisVerif(i) === 'aset' && cocokSumber(i));
+      const shown = (appState.incoming || []).filter(i => ((i.remaining || 0) > 0 || (i.distributions || []).length) && jenisVerif(i) === 'aset' && cocokSumber(i));
       const countEl = document.getElementById('incomingCount');
       if (countEl) countEl.textContent = `${open.length} jenis barang · ${open.reduce((t, i) => t + (i.remaining || 0), 0)} unit menunggu`;
       const now = Date.now();
@@ -2549,7 +2880,7 @@
             ${photo ? `<img src="${photo}" alt="Bukti" class="w-14 h-14 rounded-xl object-cover shrink-0" />` : ''}
             <div class="min-w-0 flex-1">
               <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· sisa ${esc(i.remaining)} dari ${esc(i.qty)}</span></p>
-              <p class="text-[11px] text-slate-500">Masuk ${esc(i.date)} (${days} hari lalu)${i.supplier ? ' · ' + esc(i.supplier) : ''}</p>
+              <p class="text-[11px] text-slate-500">Masuk ${esc(i.date)} (${days} hari lalu)${i.supplier ? ' · ' + esc(i.supplier) : ''}${i.sumberPengadaan ? ' · Sumber: ' + esc(i.sumberPengadaan) : ''}${i.pengadaan ? ' · Pengadaan: ' + esc(i.pengadaan) : ''}${i.satuan ? ' · ' + esc(i.satuan) : ''}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
               <p class="text-[11px] text-slate-500">${i.suratJalan ? 'Surat jalan: ' + esc(i.suratJalan) : 'Tanpa nomor surat jalan'}</p>
               ${late ? '<p class="text-[11px] font-bold text-rose-700">Sudah lebih dari 7 hari belum disalurkan</p>' : ''}
             </div>
@@ -2560,16 +2891,16 @@
               <div class="flex gap-1 shrink-0">
                 <button type="button" onclick="cetakLabelSeri(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-navy font-bold">Label</button>
                 <button type="button" onclick="printBAST(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-navy font-bold">BAST</button>
-                <button type="button" onclick="openEditDistribution(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-navy font-bold">Edit</button>
-                <button type="button" onclick="deleteDistribution(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+                <button type="button" data-admin-only onclick="openEditDistribution(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-navy font-bold">Edit</button>
+                <button type="button" data-admin-only onclick="deleteDistribution(${jsArg(i.id)}, ${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
               </div>
             </div>`).join('')}
           </div>` : ''}
           <div class="flex gap-2">
             <button type="button" onclick="cetakLabelJenis(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Label</button>
-            ${i.remaining > 0 ? `<button type="button" onclick="openDistribute(${jsArg(i.id)})" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Salurkan ke Unit</button>` : '<span class="flex-1 py-2 text-center text-xs font-bold text-emerald-700">Sudah habis disalurkan</span>'}
-            <button type="button" onclick="openEditIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Edit</button>
-            <button type="button" onclick="deleteIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>
+            ${i.remaining > 0 ? `<button type="button" data-admin-only onclick="openDistribute(${jsArg(i.id)})" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Salurkan ke Unit</button>` : '<span class="flex-1 py-2 text-center text-xs font-bold text-emerald-700">Sudah habis disalurkan</span>'}
+            <button type="button" data-admin-only onclick="openEditIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Edit</button>
+            <button type="button" data-admin-only onclick="deleteIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>
           </div>
         </div>`;
       }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Tidak ada barang yang menunggu disalurkan.</p>';
@@ -2578,6 +2909,7 @@
     function openDistribute(id) {
       const item = (appState.incoming || []).find(x => x.id === id);
       if (!item) return;
+      if (jenisVerif(item) !== 'aset') return showToast('Barang ini belum diverifikasi sebagai aset.', 'info');
       document.getElementById('incUnit').innerHTML = getActiveUnitsData().map(u => `<option value="${esc(u.name)}">${esc(u.name)}</option>`).join('');
       fillIncomingRooms();
       document.getElementById('incRows').innerHTML = '';
@@ -2735,7 +3067,7 @@
             remaining: line.item.remaining - line.qty,
             distributions: [...(line.item.distributions || []), {
               unit, room, qty: line.qty, penerima, jabatan, nomor, nip, distId, bastId, lampiranUrl, date: today, kode, seri,
-              itemName: line.item.name, suratJalan: line.item.suratJalan || '', supplier: line.item.supplier || '', masuk: line.item.date || ''
+              itemName: line.item.name, suratJalan: line.item.suratJalan || '', supplier: line.item.supplier || '', masuk: line.item.date || '', sumberPengadaan: line.item.sumberPengadaan || ''
             }]
           });
         }
@@ -2755,7 +3087,7 @@
       renderUnitsManager();
     }
 
-    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secPanduan', 'secManageUnits', 'secUsers'];
+    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secConsumables', 'secPanduan', 'secManageUnits', 'secUsers'];
     let activePanel = 'secOverview';
 
     function scrollToSection(id) {
@@ -2775,7 +3107,7 @@
 
     function switchAppMode(mode) {
       if (mode === 'mobile' && !isApproved()) mode = 'portal';
-      if (mode === 'desktop' && !isAdminUser()) mode = 'portal';
+      if (mode === 'desktop' && !isAdminUser() && !isBendahara()) mode = 'portal';
       appState.currentMode = mode;
       const vPortal = document.getElementById('viewPortal');
       const vDesktop = document.getElementById('viewDesktop');
@@ -2995,7 +3327,7 @@
     function refreshIncomingOptions() {
       const sel = document.getElementById('assetFromIncoming');
       if (!sel) return;
-      const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0);
+      const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0 && jenisVerif(i) === 'aset');
       sel.innerHTML = '<option value="">— Input manual —</option>' + open.map(i =>
         `<option value="${esc(i.id)}">${esc(i.name)} (sisa ${esc(i.remaining)})</option>`).join('');
       if (linkedIncomingId && !open.some(i => i.id === linkedIncomingId)) linkedIncomingId = null;
@@ -3053,7 +3385,7 @@
             remaining: linked.remaining - qty,
             distributions: [...(linked.distributions || []), {
               unit, room, qty, penerima, jabatan, nip, distId, date: todayLocal(),
-              itemName: linked.name, suratJalan: linked.suratJalan || '', supplier: linked.supplier || '', masuk: linked.date || ''
+              itemName: linked.name, suratJalan: linked.suratJalan || '', supplier: linked.supplier || '', masuk: linked.date || '', sumberPengadaan: linked.sumberPengadaan || ''
             }]
           });
           linkedIncomingId = null;
@@ -3856,12 +4188,13 @@
       let next = 'guest';
       if (currentUser) {
         if (isAdminUser()) next = 'admin';
-        else if (!adminChecked || !memberStatus) return;   // tunggu hasil pengecekan
+        else if (isBendahara()) next = 'bendahara';
+        else if (!adminChecked || !bendaharaChecked || !memberStatus) return;   // tunggu hasil pengecekan
         else next = memberStatus;
       }
       if (next === accessState) return;
       accessState = next;
-      switchAppMode(next === 'admin' ? 'desktop' : next === 'approved' ? 'mobile' : 'portal');
+      switchAppMode(next === 'admin' || next === 'bendahara' ? 'desktop' : next === 'approved' ? 'mobile' : 'portal');
       showAccessNotice(next);
     }
 
@@ -3884,6 +4217,11 @@
       if (unsubAdminUid) unsubAdminUid();
       unsubUsers = unsubAdmins = unsubAdminUid = null;
       extraAdmin = false;
+      if (unsubBendahara) unsubBendahara();
+      unsubBendahara = null;
+      extraBendahara = false;
+      bendaharaChecked = false;
+      renderBendaharaList([]);
       memberStatus = null;
       adminChecked = false;
       pendingCount = -1;
@@ -3905,6 +4243,9 @@
         unsubAdmins = onSnapshot(collection(db, 'admins'), (snapshot) => {
           renderAdminList(snapshot.docs.map(d => ({ id: d.id, label: d.data().name ? `${d.data().name} (${d.data().email || d.id})` : d.id })));
         }, err => showToast('Gagal memuat daftar admin: ' + err.message, 'info'));
+        unsubBendahara = onSnapshot(collection(db, 'bendahara'), (snapshot) => {
+          renderBendaharaList(snapshot.docs.map(d => ({ id: d.id, label: d.id })));
+        }, err => showToast('Gagal memuat daftar bendahara: ' + err.message, 'info'));
         return;
       }
 
@@ -3916,6 +4257,13 @@
         unsubAdmins = onSnapshot(doc(db, 'admins', user.email.toLowerCase()), (snap) => { byEmail = snap.exists(); refresh(); }, err => { refresh(); failed(err); });
       } else {
         adminChecked = true;
+      }
+      if (user.email && user.emailVerified) {
+        unsubBendahara = onSnapshot(doc(db, 'bendahara', user.email.toLowerCase()), (snap) => {
+          extraBendahara = snap.exists(); bendaharaChecked = true; applyAccess();
+        }, err => { bendaharaChecked = true; applyAccess(); failed(err); });
+      } else {
+        bendaharaChecked = true;
       }
       unsubAdminUid = onSnapshot(doc(db, 'admins', user.uid), (snap) => { byUid = snap.exists(); refresh(); }, err => { refresh(); failed(err); });
       unsubUsers = onSnapshot(doc(db, 'users', user.uid), async (snap) => {
@@ -3975,6 +4323,41 @@
         showToast(`Hak admin ${email} dicabut.`);
       } catch (err) {
         showToast('Gagal mencabut admin: ' + err.message, 'info');
+      }
+    }
+
+    function renderBendaharaList(items) {
+      const el = document.getElementById('bendaharaGoogleList');
+      if (!el) return;
+      el.innerHTML = items.length ? items.map(item => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+          <span class="font-bold text-navy truncate">${esc(item.label)}</span>
+          <button type="button" onclick="removeBendahara(${jsArg(item.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold shrink-0">Cabut</button>
+        </div>`).join('') : '<p class="text-[11px] text-slate-500">Belum ada bendahara.</p>';
+    }
+
+    async function addBendahara(e) {
+      e.preventDefault();
+      if (!isPrimaryAdmin()) return showToast('Hanya Admin Utama yang dapat menambah bendahara.', 'info');
+      const form = e.target;
+      const email = document.getElementById('newBendaharaEmail').value.trim().toLowerCase();
+      if (!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(email)) return showToast('Alamat email tidak valid.', 'info');
+      try {
+        await setDoc(doc(db, 'bendahara', email), { createdAt: serverTimestamp() });
+        form.reset();
+        showToast(`${email} sekarang menjadi bendahara.`);
+      } catch (err) {
+        showToast('Gagal menambah bendahara: ' + err.message, 'info');
+      }
+    }
+
+    async function removeBendahara(email) {
+      if (!isPrimaryAdmin() || !confirm(`Cabut peran bendahara ${email}?`)) return;
+      try {
+        await deleteDoc(doc(db, 'bendahara', email));
+        showToast(`Peran bendahara ${email} dicabut.`);
+      } catch (err) {
+        showToast('Gagal mencabut bendahara: ' + err.message, 'info');
       }
     }
 
@@ -4122,7 +4505,7 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser,
-      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, setUserStatus,
+      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
