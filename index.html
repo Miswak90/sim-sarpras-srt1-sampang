@@ -508,14 +508,21 @@
                   <input id="incQty" type="number" min="1" required placeholder="Jumlah" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                   <input id="incDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 </div>
-                <input id="incSupplier" maxlength="120" placeholder="Pemasok / pengirim" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                <input id="incSuratJalan" maxlength="60" placeholder="Nomor surat jalan" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <div data-bendahara-only class="space-y-3">
+                  <input id="incPengadaan" maxlength="120" placeholder="Pengadaan Barang (mis: Kebersihan Diri Siswa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <div class="grid grid-cols-2 gap-2">
+                    <select id="incSatuan" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"><option value="">Satuan</option><option value="pcs">pcs</option><option value="buah">buah</option><option value="bungkus">bungkus</option><option value="paket">paket</option><option value="kotak">kotak</option><option value="box">box</option><option value="pack">pack</option><option value="roll">roll</option><option value="botol">botol</option><option value="sachet">sachet</option><option value="strip">strip</option><option value="tube">tube</option><option value="ampul">ampul</option><option value="tablet">tablet</option><option value="kapsul">kapsul</option><option value="blister">blister</option><option value="keping">keping</option><option value="slop">slop</option><option value="set">set</option><option value="setel">setel</option><option value="lusin">lusin</option><option value="kodi">kodi</option><option value="gross">gross</option><option value="kg">kg</option><option value="gram">gram</option><option value="liter">liter</option><option value="ml">ml</option><option value="flash">flash</option><option value="kal">kal</option></select>
+                    <input id="incHarga" type="number" min="0" step="1" placeholder="Harga Barang (angka)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  </div>
+                </div>
+                <input id="incSupplier" data-admin-only maxlength="120" placeholder="Pemasok / pengirim" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="incSuratJalan" data-admin-only maxlength="60" placeholder="Nomor surat jalan" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto bukti</label>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto bukti<span data-bendahara-only class="font-normal text-rose-600"> (foto kwitansi, wajib)</span></label>
                   <input id="incPhotoInput" type="file" accept="image/*" onchange="handleIncomingPhotoSelect(event)" class="block w-full text-[11px] text-slate-500" />
                   <img id="incPhotoPreview" alt="Preview foto bukti" class="hidden mt-2 w-full max-h-40 object-cover rounded-xl" />
                 </div>
-                <textarea id="incNote" maxlength="500" rows="2" placeholder="Catatan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
+                <textarea id="incNote" data-admin-only maxlength="500" rows="2" placeholder="Catatan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
                 <button id="btnSubmitIncoming" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Simpan Barang Masuk</button>
               </form>
               <div data-bendahara-only class="mt-5 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
@@ -539,6 +546,7 @@
                     <option value="PPK">Dari PPK</option>
                     <option value="__kosong">Input Admin (tanpa label sumber)</option>
                   </select>
+                  <button type="button" data-admin-only onclick="exportBendaharaExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Export Excel Bendahara</button>
                   <span id="incomingCount" class="text-xs font-bold text-slate-500"></span>
                 </div>
               </div>
@@ -2000,6 +2008,9 @@
       if (!kategori) return showToast('Pilih kategori barang sesuai Buku Panduan Kode Barang.', 'info');
       const sumberPengadaan = isBendahara() ? v('incSumber') : '';
       if (isBendahara() && !sumberPengadaan) return showToast('Pilih sumber pengadaan: Biro Umum, PPK, atau Bendahara.', 'info');
+      const bendaharaExtra = isBendahara() ? { pengadaan: v('incPengadaan'), satuan: v('incSatuan'), harga: parseInt(v('incHarga'), 10) } : null;
+      if (bendaharaExtra && !SATUAN_IMPOR.includes(bendaharaExtra.satuan)) return showToast('Pilih satuan barang.', 'info');
+      if (bendaharaExtra && !(bendaharaExtra.harga >= 0)) return showToast('Isi Harga Barang dengan angka (boleh 0).', 'info');
       const qty = parseInt(v('incQty'), 10);
       const date = v('incDate');
       const suratJalan = v('incSuratJalan');
@@ -2008,6 +2019,7 @@
       if (btn) btn.disabled = true;
       try {
         const dataUrl = await pendingIncomingPhoto;
+        if (bendaharaExtra && !dataUrl) throw new Error('unggah foto kwitansi (wajib untuk Bendahara).');
         if (!suratJalan && !dataUrl) throw new Error('isi nomor surat jalan atau unggah foto bukti.');
         let photoUrl = '';
         if (dataUrl) {
@@ -2016,7 +2028,7 @@
           photoUrl = await uploadPhotoToGoogleDrive(dataUrl, `barang_masuk_${name}_${date}.jpg`, '', '', judul);
         }
         await addDoc(collection(db, 'barang_masuk'), {
-          name, kategori, ...(sumberPengadaan ? { sumberPengadaan, verifikasi: 'menunggu' } : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
+          name, kategori, ...(sumberPengadaan ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga } : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
           supplier: v('incSupplier'), suratJalan, photoUrl,
           note: v('incNote'), distributions: [],
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
@@ -2883,6 +2895,20 @@
       } catch (err) {
         showToast('Pemakaian BELUM tercatat: ' + (err.message || err), 'info');
       }
+    }
+
+    function exportBendaharaExcel() {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat mengekspor.', 'info');
+      if (typeof XLSX === 'undefined') return showToast('Library Excel belum siap. Muat ulang halaman.', 'info');
+      const rows = (appState.incoming || []).filter(i => i.sumberPengadaan === 'Bendahara')
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      if (!rows.length) return showToast('Belum ada barang dari Bendahara.', 'info');
+      const aoa = [['No', 'Tanggal Kwitansi', 'Nama Barang', 'Pengadaan Barang', 'Satuan', 'Harga Barang', 'Jumlah Masuk'],
+        ...rows.map((r, idx) => [idx + 1, r.date || '', r.name || '', r.pengadaan || '', r.satuan || '', r.harga ?? 0, r.qty || 0])];
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Isian');
+      XLSX.writeFile(wb, `barang_masuk_bendahara_${todayLocal()}.xlsx`);
     }
 
     function renderIncoming() {
@@ -4534,7 +4560,7 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser,
-      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, setUserStatus,
+      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
