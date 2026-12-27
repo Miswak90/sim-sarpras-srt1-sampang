@@ -36,6 +36,36 @@
       box-shadow: 0 0 0 1px rgba(122, 87, 8, 0.45), 0 6px 18px -4px rgba(245, 197, 24, 0.55); }
     .panel-off { display: none !important; }
     .fade-in { animation: fadeIn 0.25s ease-out; }
+    /* Animasi dashboard: hanya aktif jika pengguna tidak meminta gerakan dikurangi */
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .kartu-muncul {
+        animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        animation-delay: var(--d, 0s);
+      }
+      .kartu-kaca {
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      }
+      .kartu-kaca:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 22px 40px -14px rgba(27, 47, 91, 0.28);
+        border-color: rgba(159, 180, 230, 0.75);
+      }
+      .scroll-reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .scroll-reveal.sudah-muncul { opacity: 1; transform: none; }
+      button.menu-sidebar {
+        transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+      }
+      button.menu-sidebar:hover { transform: scale(1.03); }
+      button.menu-sidebar:active { transform: scale(0.97); }
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -4058,5 +4088,95 @@
       startFirestoreListeners();
     };
   </script>
+<script>
+/* Animasi dashboard admin: angka naik, kartu muncul berurutan, dan bagian bawah muncul saat di-scroll.
+   Hanya membaca dan menambah kelas/teks pada elemen yang sudah ada. Data dan tata letak tidak diubah. */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
+  var nilaiTerakhir = new Map();
+
+  // Mengenali angka bulat dengan atau tanpa pemisah ribuan, dengan awalan/akhiran seperti "Rp" atau "%"
+  function bacaAngka(teks) {
+    var m = String(teks).match(/^(\D*?)(\d{1,3}(?:[.,]\d{3})+|\d+)(\D*)$/);
+    if (!m) return null;
+    return { awal: m[1], akhir: Number(m[2].replace(/[.,]/g, '')), pemisah: /[.,]/.test(m[2]), akhirTeks: m[3] };
+  }
+
+  function tulisAngka(el, n, info) {
+    var angka = info.pemisah ? n.toLocaleString('id-ID') : String(n);
+    el.textContent = info.awal + angka + info.akhirTeks;
+  }
+
+  // Angka naik dari nilai sebelumnya (atau 0) ke nilai akhir dalam 1,2 detik
+  function animasiAngka(el, dari, info) {
+    if (reduce || dari === info.akhir) return tulisAngka(el, info.akhir, info);
+    var mulai = performance.now();
+    var langkah = function (now) {
+      var t = Math.min(1, (now - mulai) / 1200);
+      tulisAngka(el, Math.round(dari + (info.akhir - dari) * easeOut(t)), info);
+      if (t < 1) requestAnimationFrame(langkah);
+    };
+    requestAnimationFrame(langkah);
+  }
+
+  function terapkanKpi(wadah) {
+    var kartu = Array.prototype.slice.call(wadah.children);
+    var sudahMuncul = wadah.dataset.muncul === '1';
+    kartu.forEach(function (c, i) {
+      c.classList.add('kartu-kaca');
+      if (!sudahMuncul) {
+        c.classList.add('kartu-muncul');
+        c.style.setProperty('--d', (i * 0.08).toFixed(2) + 's');
+      }
+      var el = c.querySelector('p.text-4xl');
+      var labelEl = c.querySelector('p');
+      if (!el) return;
+      var info = bacaAngka(el.textContent.trim());
+      if (!info) return;
+      var label = labelEl ? labelEl.textContent : '';
+      var dari = nilaiTerakhir.has(label) ? nilaiTerakhir.get(label) : 0;
+      nilaiTerakhir.set(label, info.akhir);
+      animasiAngka(el, dari, info);
+    });
+    if (kartu.length) wadah.dataset.muncul = '1';
+  }
+
+  function pasangDashboard() {
+    var kpi = document.getElementById('desktopKpis');
+    if (kpi) {
+      new MutationObserver(function () { terapkanKpi(kpi); }).observe(kpi, { childList: true });
+      if (kpi.children.length) terapkanKpi(kpi);
+    }
+
+    // Panel grafik ikut masuk berurutan setelah kartu statistik
+    var grafik = document.getElementById('secAssets');
+    if (grafik) {
+      grafik.classList.add('kartu-kaca', 'kartu-muncul');
+      grafik.style.setProperty('--d', '0.32s');
+    }
+
+    // Menu sidebar: hover dan perpindahan status aktif yang halus
+    document.querySelectorAll('[id^="sideBtn"]').forEach(function (b) { b.classList.add('menu-sidebar'); });
+
+    // Bagian bawah muncul saat di-scroll
+    if (!reduce && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entri) {
+        entri.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('sudah-muncul'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+      ['secDamages', 'secRequests', 'secIncoming', 'secManageAssets', 'secManageUnits', 'secUsers', 'secPanduan'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.add('scroll-reveal'); io.observe(el); }
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasangDashboard);
+  else pasangDashboard();
+})();
+</script>
 </body>
 </html>
