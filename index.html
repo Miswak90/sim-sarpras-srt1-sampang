@@ -2622,7 +2622,7 @@
       renderUnitsManager();
     }
 
-    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secManageUnits', 'secUsers'];
+    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secPanduan', 'secManageUnits', 'secUsers'];
     let activePanel = 'secOverview';
 
     function scrollToSection(id) {
@@ -2784,7 +2784,7 @@
 
     function openExportModal() {
       lastHeaderTabBeforeExport = document.getElementById('btnModeUsers')?.classList.contains('bg-gold') ? 'users' : 'desktop';
-      lastSidebarBeforeExport = { secOverview: 'sideBtnOverview', secDamages: 'sideBtnDamages', secRequests: 'sideBtnRequests', secManageAssets: 'sideBtnManageAssets', secManageUnits: 'sideBtnUnits', secUsers: 'sideBtnUsers' }[activePanel];
+      lastSidebarBeforeExport = { secOverview: 'sideBtnOverview', secDamages: 'sideBtnDamages', secRequests: 'sideBtnRequests', secManageAssets: 'sideBtnManageAssets', secManageUnits: 'sideBtnUnits', secPanduan: 'sideBtnPanduan', secUsers: 'sideBtnUsers' }[activePanel];
       setHeaderActiveTab('export');
       setActiveSidebar('sideBtnExport');
       document.getElementById('exportModal').classList.remove('hidden');
