@@ -331,15 +331,15 @@
         <div class="space-y-6">
           <div class="pb-4 border-b border-white/10">
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-[10px] font-bold text-gold uppercase tracking-widest mb-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-gold"></span> Panel Admin
+              <span class="w-1.5 h-1.5 rounded-full bg-gold"></span> <span id="labelPanelPill">Panel Admin</span>
             </div>
-            <h2 class="text-lg font-black tracking-tight">Dashboard Waka</h2>
+            <h2 id="judulPanelSidebar" class="text-lg font-black tracking-tight">Dashboard Waka</h2>
           </div>
           <nav class="space-y-1.5 text-xs font-bold">
             <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Monitoring</p>
             <button id="sideBtnOverview" onclick="setActiveSidebar('sideBtnOverview'); scrollToSection('secOverview')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl bg-white/15 text-white shadow-sm ring-1 ring-white/20 transition-all">
               <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg>
-              Ringkasan
+              <span id="labelSideBeranda">Ringkasan</span>
             </button>
             <button id="sideBtnDamages" data-admin-only onclick="setActiveSidebar('sideBtnDamages'); scrollToSection('secDamages')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
               <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
@@ -353,14 +353,14 @@
             <p class="px-3 pt-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Kelola Data</p>
             <button id="sideBtnIncoming" onclick="setActiveSidebar('sideBtnIncoming'); scrollToSection('secIncoming')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7m-9 4v10"/></svg>
-              Barang Masuk
+              <span id="labelSideData">Barang Masuk</span>
               <span id="badgeVerifikasi" class="hidden ml-auto px-2 py-0.5 rounded-full bg-amber-400 text-navy-dark text-[10px] font-black">0</span>
             </button>
-            <button id="sideBtnHabisPakai" onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-200 transition-all">
+            <button id="sideBtnHabisPakai" data-admin-only onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-200 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
               Barang Habis Pakai
             </button>
-            <button id="sideBtnPanduan" onclick="setActiveSidebar('sideBtnPanduan'); scrollToSection('secPanduan')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-200 transition-all">
+            <button id="sideBtnPanduan" data-admin-only onclick="setActiveSidebar('sideBtnPanduan'); scrollToSection('secPanduan')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-200 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
               Buku Panduan
             </button>
@@ -376,13 +376,13 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
               Kelola &amp; Daftar User
             </button>
-            <button id="sideBtnExport" onclick="openExportModal()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
+            <button id="sideBtnExport" data-admin-only onclick="openExportModal()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Ekspor Rekap CSV
             </button>
           </nav>
         </div>
-        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 text-xs">
+        <div data-admin-only class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 text-xs">
           <div class="w-9 h-9 rounded-xl bg-gold text-navy-dark font-black flex items-center justify-center shrink-0">BM</div>
           <div class="min-w-0">
             <p class="font-bold text-white truncate">Bpk. Miswak</p>
@@ -421,8 +421,8 @@
             <button id="tab_secRequests" data-admin-only onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Pengajuan</button>
             <button id="tab_secManageAssets" data-admin-only onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Aset</button>
             <button id="tab_secIncoming" onclick="setActiveSidebar('sideBtnIncoming'); scrollToSection('secIncoming')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Barang Masuk</button>
-            <button id="tab_secConsumables" onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Habis Pakai</button>
-            <button id="tab_secPanduan" onclick="setActiveSidebar('sideBtnPanduan'); scrollToSection('secPanduan')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Buku Panduan</button>
+            <button id="tab_secConsumables" data-admin-only onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Habis Pakai</button>
+            <button id="tab_secPanduan" data-admin-only onclick="setActiveSidebar('sideBtnPanduan'); scrollToSection('secPanduan')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Buku Panduan</button>
             <button id="tab_secManageUnits" data-admin-only onclick="setActiveSidebar('sideBtnUnits'); scrollToSection('secManageUnits')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Unit & Ruang</button>
             <button id="tab_secUsers" data-admin-only onclick="setActiveSidebar('sideBtnUsers'); scrollToSection('secUsers')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">User</button>
         </nav>
@@ -477,7 +477,7 @@
         </div>
 
         <!-- Penanggung jawab per unit -->
-        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div>
             <h2 class="text-sm font-black text-navy">Penanggung Jawab Unit</h2>
             <p class="text-[11px] text-slate-500">Dipakai otomatis sebagai penerima saat penyaluran dan di BAST. Nama, NIP, dan jabatan diambil dari akun user.</p>
@@ -528,7 +528,7 @@
                 <div id="impPreview" class="hidden space-y-3"></div>
               </div>
             </div>
-            <div class="lg:col-span-7 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div data-admin-only class="lg:col-span-7 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h2 class="text-sm font-black text-navy">Belum Disalurkan</h2>
                 <div class="flex items-center gap-2 flex-wrap justify-end">
@@ -1504,11 +1504,17 @@
       }
 
       if (nav) {
-        if (admin || bendahara) {
+        if (admin) {
           nav.innerHTML = `
             <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
             <button id="btnModeDesktop" onclick="switchAppMode('desktop')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Dashboard Waka</button>
 
+          `;
+        } else if (bendahara) {
+          nav.innerHTML = `
+            <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
+            <button id="btnModeDesktop" onclick="bukaBeranda()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Beranda</button>
+            <button id="btnModeData" onclick="bukaDataBendahara()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Data</button>
           `;
         } else if (isApproved()) {
           nav.innerHTML = `
@@ -1525,6 +1531,14 @@
         }
         setHeaderActiveTab(appState.currentMode || 'portal');
       }
+
+      const txt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      txt('judulPanelSidebar', bendahara ? 'Panel Bendahara' : 'Dashboard Waka');
+      txt('labelPanelPill', bendahara ? 'Panel Bendahara' : 'Panel Admin');
+      txt('labelSideBeranda', bendahara ? 'Beranda' : 'Ringkasan');
+      txt('labelSideData', bendahara ? 'Data' : 'Barang Masuk');
+      txt('tab_secOverview', bendahara ? 'Beranda' : 'Ringkasan');
+      txt('tab_secIncoming', bendahara ? 'Data' : 'Barang Masuk');
 
       if (authArea) {
         if (currentUser) {
@@ -1594,7 +1608,8 @@
         desktop: 'btnModeDesktop',
         users: 'btnModeUsers',
         export: 'btnModeExport',
-        mobile: 'btnModeMobile'
+        mobile: 'btnModeMobile',
+        data: 'btnModeData'
       };
       const activeCls = 'bg-gold text-navy-dark shadow-sm font-bold';
       Object.entries(map).forEach(([key, id]) => {
@@ -1612,6 +1627,20 @@
           el.classList.add('text-slate-200');
         }
       });
+    }
+
+    function bukaBeranda() {
+      switchAppMode('desktop');
+      scrollToSection('secOverview');
+      setActiveSidebar('sideBtnOverview');
+      setHeaderActiveTab('desktop');
+    }
+
+    function bukaDataBendahara() {
+      switchAppMode('desktop');
+      scrollToSection('secIncoming');
+      setActiveSidebar('sideBtnIncoming');
+      setHeaderActiveTab('data');
     }
 
     function setActiveSidebar(btnId) {
@@ -4505,7 +4534,7 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser,
-      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, setUserStatus,
+      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
