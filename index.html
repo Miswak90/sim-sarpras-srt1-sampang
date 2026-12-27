@@ -356,7 +356,11 @@
               <span id="labelSideData">Barang Masuk</span>
               <span id="badgeVerifikasi" class="hidden ml-auto px-2 py-0.5 rounded-full bg-amber-400 text-navy-dark text-[10px] font-black">0</span>
             </button>
-            <button id="sideBtnHabisPakai" data-admin-only onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-200 transition-all">
+            <button id="sideBtnBendAset" data-bendahara-only onclick="bukaMenuBendahara('secBendAset', 'sideBtnBendAset')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-200 transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14v18H5zM9 7h6M9 11h6M9 15h4"/></svg>
+              Aset
+            </button>
+            <button id="sideBtnHabisPakai" onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-200 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
               Barang Habis Pakai
             </button>
@@ -395,9 +399,9 @@
       <main class="flex-1 p-5 sm:p-8 space-y-6 overflow-x-hidden">
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p class="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Ringkasan Administrasi</p>
-            <h1 class="text-2xl font-black text-navy tracking-tight">Dashboard Waka Sarpras</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Kelola laporan kerusakan, persetujuan pengajuan, kondisi aset, dan akun user secara real-time.</p>
+            <p id="labelEyebrowBeranda" class="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Ringkasan Administrasi</p>
+            <h1 id="judulBeranda" class="text-2xl font-black text-navy tracking-tight">Dashboard Waka Sarpras</h1>
+            <p id="subJudulBeranda" class="text-xs text-slate-500 mt-0.5">Kelola laporan kerusakan, persetujuan pengajuan, kondisi aset, dan akun user secara real-time.</p>
           </div>
           <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-2xl border border-slate-200 self-start sm:self-auto">
             <svg class="w-4 h-4 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
@@ -421,7 +425,8 @@
             <button id="tab_secRequests" data-admin-only onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Pengajuan</button>
             <button id="tab_secManageAssets" data-admin-only onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Aset</button>
             <button id="tab_secIncoming" onclick="setActiveSidebar('sideBtnIncoming'); scrollToSection('secIncoming')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Barang Masuk</button>
-            <button id="tab_secConsumables" data-admin-only onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Habis Pakai</button>
+            <button id="tab_secBendAset" data-bendahara-only onclick="bukaMenuBendahara('secBendAset', 'sideBtnBendAset')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Aset</button>
+            <button id="tab_secConsumables" onclick="setActiveSidebar('sideBtnHabisPakai'); scrollToSection('secConsumables')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Habis Pakai</button>
             <button id="tab_secPanduan" data-admin-only onclick="setActiveSidebar('sideBtnPanduan'); scrollToSection('secPanduan')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Buku Panduan</button>
             <button id="tab_secManageUnits" data-admin-only onclick="setActiveSidebar('sideBtnUnits'); scrollToSection('secManageUnits')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Unit & Ruang</button>
             <button id="tab_secUsers" data-admin-only onclick="setActiveSidebar('sideBtnUsers'); scrollToSection('secUsers')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">User</button>
@@ -580,6 +585,20 @@
               </div>
               <div id="consumablesList" class="space-y-3"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- Aset dari Bendahara (menu Bendahara, hanya lihat) -->
+        <div id="secBendAset" data-bendahara-only class="space-y-5">
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-black text-navy">Aset dari Bendahara</h2>
+                <p class="text-[11px] text-slate-500">Barang pengadaan Bendahara yang sudah diverifikasi Admin sebagai aset.</p>
+              </div>
+              <span id="bendAsetCount" class="text-xs font-bold text-slate-500 shrink-0"></span>
+            </div>
+            <div id="bendAsetList" class="space-y-3"></div>
           </div>
         </div>
 
@@ -1523,6 +1542,8 @@
             <button id="btnModePortal" onclick="switchAppMode('portal')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Portal</button>
             <button id="btnModeDesktop" onclick="bukaBeranda()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Beranda</button>
             <button id="btnModeData" onclick="bukaDataBendahara()" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Data</button>
+            <button id="btnModeAset" onclick="bukaMenuBendahara('secBendAset', 'sideBtnBendAset')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Aset</button>
+            <button id="btnModeHabisPakai" onclick="bukaMenuBendahara('secConsumables', 'sideBtnHabisPakai')" class="flex-1 md:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-200 hover:bg-white/10">Habis Pakai</button>
           `;
         } else if (isApproved()) {
           nav.innerHTML = `
@@ -1544,6 +1565,9 @@
       txt('judulPanelSidebar', bendahara ? 'Panel Bendahara' : 'Dashboard Waka');
       txt('labelPanelPill', bendahara ? 'Panel Bendahara' : 'Panel Admin');
       txt('labelSideBeranda', bendahara ? 'Beranda' : 'Ringkasan');
+      txt('labelEyebrowBeranda', bendahara ? 'Ringkasan Bendahara' : 'Ringkasan Administrasi');
+      txt('judulBeranda', bendahara ? 'Dashboard Bendahara' : 'Dashboard Waka Sarpras');
+      txt('subJudulBeranda', bendahara ? 'Lihat aset dan barang habis pakai dari pengadaan Bendahara yang sudah diverifikasi Admin.' : 'Kelola laporan kerusakan, persetujuan pengajuan, kondisi aset, dan akun user secara real-time.');
       txt('labelSideData', bendahara ? 'Data' : 'Barang Masuk');
       txt('tab_secOverview', bendahara ? 'Beranda' : 'Ringkasan');
       txt('tab_secIncoming', bendahara ? 'Data' : 'Barang Masuk');
@@ -1660,6 +1684,7 @@
         'sideBtnUnits',
         'sideBtnManageAssets',
         'sideBtnIncoming',
+        'sideBtnBendAset',
         'sideBtnHabisPakai',
         'sideBtnPanduan',
         'sideBtnUsers',
@@ -2850,7 +2875,7 @@
     function renderConsumables() {
       const list = document.getElementById('consumablesList');
       if (!list) return;
-      const items = (appState.incoming || []).filter(i => i.verifikasi === 'habis_pakai');
+      const items = (appState.incoming || []).filter(i => i.verifikasi === 'habis_pakai' && (!isBendahara() || i.sumberPengadaan === 'Bendahara'));
       const countEl = document.getElementById('consumablesCount');
       if (countEl) countEl.textContent = `${items.length} jenis barang`;
       const sel = document.getElementById('pakaiItem');
@@ -2897,6 +2922,32 @@
       }
     }
 
+    function renderBendAset() {
+      const list = document.getElementById('bendAsetList');
+      if (!list) return;
+      const items = (appState.incoming || []).filter(i => i.sumberPengadaan === 'Bendahara' && jenisVerif(i) === 'aset');
+      const countEl = document.getElementById('bendAsetCount');
+      if (countEl) countEl.textContent = `${items.length} barang`;
+      list.innerHTML = items.length ? items.map(i => {
+        const dist = i.distributions || [];
+        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+          <div>
+            <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· ${esc(i.qty)} ${esc(i.satuan || 'unit')} · sisa ${esc(i.remaining)}</span></p>
+            <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Pengadaan: ${esc(i.pengadaan || '-')} · Tanggal ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
+          </div>
+          ${dist.length
+            ? `<div class="border-t border-slate-200 pt-2 space-y-1">${dist.map(d => `<p class="text-[11px] text-slate-600">→ ${esc(d.unit || '-')} · ${esc(d.qty)} ${esc(i.satuan || 'unit')} · kode ${esc(d.kode || '-')} · ${esc(d.date || '')}</p>`).join('')}</div>`
+            : '<p class="text-[11px] text-amber-700">Belum disalurkan ke unit.</p>'}
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Belum ada aset dari Bendahara yang diverifikasi Admin.</p>';
+    }
+
+    function bukaMenuBendahara(panel, sideBtn) {
+      switchAppMode('desktop');
+      setActiveSidebar(sideBtn);
+      scrollToSection(panel);
+    }
+
     function exportBendaharaExcel() {
       if (!isAdminUser()) return showToast('Hanya Admin yang dapat mengekspor.', 'info');
       if (typeof XLSX === 'undefined') return showToast('Library Excel belum siap. Muat ulang halaman.', 'info');
@@ -2915,6 +2966,7 @@
       refreshIncomingOptions();
       renderVerifikasi();
       renderConsumables();
+      renderBendAset();
       const list = document.getElementById('incomingList');
       if (!list) return;
       const dateEl = document.getElementById('incDate');
@@ -3142,7 +3194,7 @@
       renderUnitsManager();
     }
 
-    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secConsumables', 'secPanduan', 'secManageUnits', 'secUsers'];
+    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secConsumables', 'secBendAset', 'secPanduan', 'secManageUnits', 'secUsers'];
     let activePanel = 'secOverview';
 
     function scrollToSection(id) {
@@ -4560,7 +4612,7 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser,
-      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, setUserStatus,
+      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
