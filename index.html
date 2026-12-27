@@ -1767,6 +1767,14 @@
       return t.toISOString().slice(0, 10);
     }
 
+    // YYYY-MM-DD -> "DD MMMM YYYY", mis. 05 Desember 2026
+    function tanggalIndonesia(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return iso || '-';
+      const bulan = new Date(Number(m[1]), Number(m[2]) - 1, 1).toLocaleDateString('id-ID', { month: 'long' });
+      return `${m[3]} ${bulan} ${m[1]}`;
+    }
+
     function handleIncomingPhotoSelect(e) {
       const input = e.target;
       const preview = document.getElementById('incPhotoPreview');
@@ -2240,7 +2248,7 @@
       const tableRows = rows.map((r, n) => `<tr><td>${n + 1}</td><td>${esc(r._name)}</td><td>${esc(r.qty)} unit</td><td>${[
         r.suratJalan ? `Surat jalan: ${esc(r.suratJalan)}` : 'Tanpa surat jalan',
         `Pemasok: ${esc(r.supplier || '-')}`,
-        `Tanggal masuk: ${esc(r.masuk || '-')}`
+        `Tanggal masuk: ${esc(tanggalIndonesia(r.masuk))}`
       ].join('<br>')}</td></tr>`).join('');
       const kopHtml = `
         <div class="kop">
@@ -2273,7 +2281,7 @@
       const sumber = [
         d.suratJalan ? `Surat jalan: ${esc(d.suratJalan)}` : 'Tanpa surat jalan',
         `Pemasok: ${esc(d.supplier || '-')}`,
-        `Tanggal masuk: ${esc(d.masuk || '-')}`
+        `Tanggal masuk: ${esc(tanggalIndonesia(d.masuk))}`
       ].join('<br>');
       const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Berita Acara Serah Terima</title>
         <style>
