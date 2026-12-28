@@ -1571,6 +1571,8 @@
       const admin = isAdminUser();
       const bendahara = isBendahara();
       document.body.classList.toggle('peran-bendahara', bendahara);
+      // Peran bisa baru diketahui setelah data barang sudah dirender, jadi laporan dirender ulang di sini.
+      if (typeof renderBendAsetAtauHP === 'function') renderBendAsetAtauHP();
       renderProfilMobile();
 
       if (adminBanner) {
