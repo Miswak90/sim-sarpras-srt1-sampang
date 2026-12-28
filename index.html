@@ -2997,10 +2997,32 @@
       st.textContent = `
         .lap-kartu { animation: lapMasuk .45s cubic-bezier(.2,.7,.2,1) both; }
         .lap-bar { transition: width .9s cubic-bezier(.2,.7,.2,1); }
+        .lap-rincian { animation: lapMasuk .4s cubic-bezier(.2,.7,.2,1) both; }
         @keyframes lapMasuk { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
-        @media (prefers-reduced-motion: reduce) { .lap-kartu { animation:none; } .lap-bar { transition:none; } }`;
+        @media (prefers-reduced-motion: reduce) { .lap-kartu, .lap-rincian { animation:none; } .lap-bar { transition:none; } }`;
       document.head.appendChild(st);
     })();
+
+    function rincianPenyaluran(i) {
+      const dists = i.distributions || [];
+      if (!dists.length) return '<p class="text-[11px] text-slate-400 border-t border-slate-200 pt-2">Belum disalurkan ke unit.</p>';
+      return `<div class="border-t border-slate-200 pt-2.5 space-y-2">
+        <p class="text-[10px] font-black uppercase tracking-wider text-slate-500">Rincian penyaluran (${dists.length})</p>
+        ${dists.map((d, k) => {
+          const seri = Array.isArray(d.seri) ? d.seri : [];
+          const rentang = seri.length > 1 ? `${seri[0]} s/d ${seri[seri.length - 1]}` : (seri[0] || d.kode || '-');
+          const lampiran = safeUrl(d.lampiranUrl);
+          return `<div class="lap-rincian rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-600 space-y-0.5" style="animation-delay:${k * 90}ms">
+            <p class="font-bold text-navy">→ ${esc(d.unit || '-')}${d.room ? ' · ' + esc(d.room) : ''} · ${esc(d.qty)} ${esc(i.satuan || 'unit')}</p>
+            <p>Tanggal ${esc(d.date || '-')} · Penerima ${esc(d.penerima || '-')}${d.jabatan ? ' (' + esc(d.jabatan) + ')' : ''}</p>
+            ${d.nip ? `<p>NIP ${esc(d.nip)}</p>` : ''}
+            <p>BAST ${esc(d.nomor || '-')} · Kode ${esc(d.kode || '-')}</p>
+            <p>Nomor seri ${esc(rentang)}</p>
+            ${lampiran ? `<a href="${lampiran}" target="_blank" rel="noopener" class="inline-block pt-0.5 text-sky-700 font-bold underline">Lihat lampiran</a>` : ''}
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
 
     function renderLaporanBendahara(items, o) {
       const cari = (document.getElementById(o.cariId)?.value || '').trim().toLowerCase();
@@ -3033,9 +3055,7 @@
         else st = sisa <= 0 ? ['Habis', 'bg-rose-100 text-rose-700'] : pct <= 20 ? ['Menipis', 'bg-amber-100 text-amber-800'] : ['Tersedia', 'bg-emerald-100 text-emerald-700'];
         const harga = i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : '';
         const sub = o.mode === 'aset'
-          ? ((i.distributions || []).length
-              ? `<div class="border-t border-slate-200 pt-2 space-y-1">${(i.distributions || []).map(d => `<p class="text-[11px] text-slate-600">→ ${esc(d.unit || '-')} · ${esc(d.qty)} ${esc(i.satuan || 'unit')} · kode ${esc(d.kode || '-')} · ${esc(d.date || '')}</p>`).join('')}</div>`
-              : '')
+          ? rincianPenyaluran(i)
           : ((i.pemakaian || []).length
               ? `<div class="border-t border-slate-200 pt-2 space-y-1">${(i.pemakaian || []).slice(-3).reverse().map(p => `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)}${p.keterangan ? ' · ' + esc(p.keterangan) : ''}</p>`).join('')}</div>`
               : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>');
