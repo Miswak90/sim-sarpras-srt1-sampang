@@ -1012,6 +1012,7 @@
                   <select id="adminUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                     <option value="user">USER (Guru / Wali Asrama)</option>
                     <option value="admin">ADMIN (Waka / Pengelola Sarpras)</option>
+                    <option value="bendahara">BENDAHARA (Keuangan)</option>
                   </select>
                 </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Daftarkan User</button>
@@ -1147,7 +1148,7 @@
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama</label>
           <input id="editUserName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
         </div>
-        <div>
+        <div id="editUserUnitWrap">
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
           <select id="editUserUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
             <option value="-">-</option>
@@ -1164,15 +1165,16 @@
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor Induk Pegawai (NIP)</label>
           <input id="editUserNip" type="text" maxlength="30" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
         </div>
-        <div>
+        <div id="editUserJabatanWrap">
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Jabatan</label>
           <input id="editUserJabatan" type="text" maxlength="100" placeholder="Contoh: Wali Asrama" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Role</label>
-          <select id="editUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+          <select id="editUserRole" onchange="updateEditUserFields()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
             <option value="user">USER (Guru / Wali Asrama)</option>
-            <option value="admin">ADMIN</option>
+            <option value="admin">ADMIN (Waka / Pengelola Sarpras)</option>
+            <option value="bendahara">BENDAHARA (Keuangan)</option>
           </select>
         </div>
         <div class="flex gap-2 pt-1">
@@ -1569,6 +1571,7 @@
     let extraBendahara = false;   // akun Google yang ditunjuk Admin Utama sebagai Bendahara
     let bendaharaChecked = false;
     let unsubBendahara = null;
+    let unsubBendaharaUid = null;
 
     function isAdminUser() {
       return isPrimaryAdmin() || extraAdmin;
@@ -4021,6 +4024,7 @@
         const oldDocs = appState.users.filter(u => (u.email || '').toLowerCase() === email && u.id !== cred.user.uid);
         await setDoc(doc(db, 'users', cred.user.uid), { name, email, role, unit: '-', status: 'approved', createdAt: serverTimestamp() });
         if (role === 'admin') await setDoc(doc(db, 'admins', cred.user.uid), { name, email, createdAt: serverTimestamp() });
+        if (role === 'bendahara') await setDoc(doc(db, 'bendahara', cred.user.uid), { name, email, createdAt: serverTimestamp() });
         for (const old of oldDocs) await deleteDoc(doc(db, 'users', old.id));
       } catch (err) {
         await deleteUser(cred.user).catch(() => {});
@@ -4120,7 +4124,8 @@
           const password = String(r[1] || '').trim();
           if (!name || !password) continue;
           try {
-            const role = String(r[2] || '').trim().toLowerCase() === 'admin' ? 'admin' : 'user';
+            const peranTxt = String(r[2] || '').trim().toLowerCase();
+            const role = peranTxt === 'admin' ? 'admin' : (peranTxt === 'bendahara' ? 'bendahara' : 'user');
             await createAccount(name, password, role);
             count++;
           } catch (err) {
@@ -4189,8 +4194,27 @@
       document.getElementById('editUserJabatan').value = u.jabatan || '';
       const roleEl = document.getElementById('editUserRole');
       roleEl.value = isMain ? 'admin' : (u.role || 'user');
-      roleEl.disabled = true;
+      roleEl.disabled = isMain || !isPrimaryAdmin();
+      updateEditUserFields();
       document.getElementById('editUserModal').classList.remove('hidden');
+    }
+
+    // Kolom yang tampil mengikuti kebutuhan peran: Unit & Jabatan hanya untuk USER (Guru / Wali).
+    function updateEditUserFields() {
+      const role = document.getElementById('editUserRole').value;
+      const isUser = role === 'user';
+      document.getElementById('editUserUnitWrap').classList.toggle('hidden', !isUser);
+      document.getElementById('editUserJabatanWrap').classList.toggle('hidden', !isUser);
+    }
+
+    // Menyesuaikan dokumen peran (admins / bendahara) dengan peran baru akun.
+    async function syncRoleDocs(uid, email, oldRole, newRole) {
+      const name = document.getElementById('editUserName').value.trim();
+      const meta = { name, email, updatedAt: serverTimestamp() };
+      if (newRole === 'admin' && oldRole !== 'admin') await setDoc(doc(db, 'admins', uid), { ...meta, createdAt: serverTimestamp() });
+      if (oldRole === 'admin' && newRole !== 'admin') await deleteDoc(doc(db, 'admins', uid)).catch(() => {});
+      if (newRole === 'bendahara' && oldRole !== 'bendahara') await setDoc(doc(db, 'bendahara', uid), { ...meta, createdAt: serverTimestamp() });
+      if (oldRole === 'bendahara' && newRole !== 'bendahara') await deleteDoc(doc(db, 'bendahara', uid)).catch(() => {});
     }
 
     async function confirmEditUser(e) {
@@ -4202,14 +4226,18 @@
       if (btn) btn.disabled = true;
       try {
         const nextRole = isMain ? 'admin' : (isPrimaryAdmin() ? document.getElementById('editUserRole').value : (existing?.role || 'user'));
+        const isUser = nextRole === 'user';
         await updateDoc(doc(db, 'users', pendingEditUserId), {
           name: document.getElementById('editUserName').value.trim(),
-          unit: document.getElementById('editUserUnit').value,
+          unit: isUser ? document.getElementById('editUserUnit').value : '-',
           nip: document.getElementById('editUserNip').value.trim(),
-          jabatan: document.getElementById('editUserJabatan').value.trim(),
+          jabatan: isUser ? document.getElementById('editUserJabatan').value.trim() : '',
           role: nextRole,
           updatedAt: serverTimestamp()
         });
+        if (existing && nextRole !== (existing.role || 'user')) {
+          await syncRoleDocs(pendingEditUserId, existing.email || '', existing.role || 'user', nextRole);
+        }
         closeModal('editUserModal');
         showToast('Data user berhasil diperbarui.');
       } catch (err) {
@@ -4235,7 +4263,9 @@
           ? `<span class="px-2 py-0.5 rounded-full bg-gold/25 text-navy-dark text-[9px] font-black">ADMIN UTAMA</span>`
           : (u.role === 'admin'
             ? `<span class="px-2 py-0.5 rounded-full bg-navy text-gold text-[9px] font-bold">ADMIN</span>`
-            : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold">USER</span>`);
+            : (u.role === 'bendahara'
+              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold">BENDAHARA</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold">USER</span>`));
         return `
         <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
           <div class="min-w-0">
@@ -4715,7 +4745,8 @@
       unsubUsers = unsubAdmins = unsubAdminUid = null;
       extraAdmin = false;
       if (unsubBendahara) unsubBendahara();
-      unsubBendahara = null;
+      if (unsubBendaharaUid) unsubBendaharaUid();
+      unsubBendahara = unsubBendaharaUid = null;
       extraBendahara = false;
       bendaharaChecked = false;
       renderBendaharaList([]);
@@ -4741,7 +4772,7 @@
           renderAdminList(snapshot.docs.map(d => ({ id: d.id, label: d.data().name ? `${d.data().name} (${d.data().email || d.id})` : d.id })));
         }, err => showToast('Gagal memuat daftar admin: ' + err.message, 'info'));
         unsubBendahara = onSnapshot(collection(db, 'bendahara'), (snapshot) => {
-          renderBendaharaList(snapshot.docs.map(d => ({ id: d.id, label: d.id })));
+          renderBendaharaList(snapshot.docs.map(d => ({ id: d.id, label: d.data().name ? `${d.data().name} (${d.data().email || d.id})` : d.id })));
         }, err => showToast('Gagal memuat daftar bendahara: ' + err.message, 'info'));
         return;
       }
@@ -4755,13 +4786,12 @@
       } else {
         adminChecked = true;
       }
+      let bByEmail = false, bByUid = false;
+      const refreshBend = () => { extraBendahara = bByEmail || bByUid; bendaharaChecked = true; applyAccess(); };
       if (user.email && user.emailVerified) {
-        unsubBendahara = onSnapshot(doc(db, 'bendahara', user.email.toLowerCase()), (snap) => {
-          extraBendahara = snap.exists(); bendaharaChecked = true; applyAccess();
-        }, err => { bendaharaChecked = true; applyAccess(); failed(err); });
-      } else {
-        bendaharaChecked = true;
+        unsubBendahara = onSnapshot(doc(db, 'bendahara', user.email.toLowerCase()), (snap) => { bByEmail = snap.exists(); refreshBend(); }, err => { refreshBend(); failed(err); });
       }
+      unsubBendaharaUid = onSnapshot(doc(db, 'bendahara', user.uid), (snap) => { bByUid = snap.exists(); refreshBend(); }, err => { refreshBend(); failed(err); });
       unsubAdminUid = onSnapshot(doc(db, 'admins', user.uid), (snap) => { byUid = snap.exists(); refresh(); }, err => { refresh(); failed(err); });
       unsubUsers = onSnapshot(doc(db, 'users', user.uid), async (snap) => {
         if (snap.exists()) {
@@ -5001,7 +5031,7 @@
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
-      openEditUserModal, confirmEditUser,
+      openEditUserModal, confirmEditUser, updateEditUserFields,
       openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, renderBendAsetAtauHP, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
