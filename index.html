@@ -3057,6 +3057,18 @@
       requestAnimationFrame(langkah);
     }
 
+    // Animasi diulang setiap bagian laporan benar-benar tampil di layar (termasuk saat refresh).
+    function animasiLaporan(sec) {
+      sec.querySelectorAll('.lap-bar').forEach(b => { b.style.transition = 'none'; b.style.width = '0%'; });
+      void sec.offsetWidth;
+      sec.querySelectorAll('.lap-bar').forEach(b => { b.style.transition = ''; b.style.width = b.dataset.pct + '%'; });
+      sec.querySelectorAll('[data-hitung]').forEach(el => { el.textContent = '0'; hitungAngka(el); });
+    }
+    if ('IntersectionObserver' in window) {
+      const pengamatLaporan = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) animasiLaporan(en.target); }), { threshold: 0.1 });
+      ['secBendAset', 'secConsumables'].forEach(id => { const el = document.getElementById(id); if (el) pengamatLaporan.observe(el); });
+    }
+
     function renderBendAsetAtauHP() { renderConsumables(); renderBendAset(); }
 
     function renderBendAset() {
