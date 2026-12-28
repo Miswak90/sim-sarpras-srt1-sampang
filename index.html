@@ -545,6 +545,14 @@
                   <p class="text-[11px] text-slate-500">Isi nomor surat jalan atau unggah foto bukti, minimal salah satu.</p>
                 </div>
                 <select id="incKategori" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+                <div data-admin-only class="space-y-1.5">
+                  <select id="incJenis" onchange="aturJenisIncoming()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                    <option value="">Jenis barang (wajib)</option>
+                    <option value="aset">Aset (barang tahan lama, diberi QR per unit)</option>
+                    <option value="habis_pakai">Barang habis pakai (stok, diminta lewat QR)</option>
+                  </select>
+                  <select id="incSatuanAdmin" class="hidden w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+                </div>
                 <select id="incSumber" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                   <option value="">Sumber pengadaan (wajib)</option>
                   <option value="Biro Umum">Biro Umum</option>
@@ -2167,6 +2175,20 @@
       });
     }
 
+    function isiSatuanAdmin() {
+      const sel = document.getElementById('incSatuanAdmin');
+      if (!sel || sel.options.length > 1) return;
+      sel.innerHTML = '<option value="">Satuan (wajib untuk barang habis pakai)</option>' + SATUAN_IMPOR.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    }
+
+    function aturJenisIncoming() {
+      isiSatuanAdmin();
+      const habis = document.getElementById('incJenis')?.value === 'habis_pakai';
+      document.getElementById('incSatuanAdmin')?.classList.toggle('hidden', !habis);
+      const sel = document.getElementById('incSatuanAdmin');
+      if (sel) sel.required = habis;
+    }
+
     async function submitIncoming(e) {
       e.preventDefault();
       if (!isAdminUser() && !isBendahara()) return showToast('Hanya Admin atau Bendahara yang dapat mencatat barang masuk.', 'info');
@@ -2177,6 +2199,10 @@
       const sumberPengadaan = v('incSumber');
       if (!sumberPengadaan) return showToast('Pilih sumber pengadaan: Biro Umum, PPK, atau Bendahara.', 'info');
       const bendaharaExtra = isBendahara() ? { pengadaan: v('incPengadaan'), satuan: v('incSatuan'), harga: parseInt(v('incHarga'), 10) } : null;
+      const jenisAdmin = isAdminUser() ? v('incJenis') : '';
+      if (isAdminUser() && !jenisAdmin) return showToast('Pilih jenis barang: Aset atau Barang habis pakai.', 'info');
+      const satuanAdmin = jenisAdmin === 'habis_pakai' ? v('incSatuanAdmin') : '';
+      if (jenisAdmin === 'habis_pakai' && !SATUAN_IMPOR.includes(satuanAdmin)) return showToast('Pilih satuan untuk barang habis pakai.', 'info');
       if (bendaharaExtra && !SATUAN_IMPOR.includes(bendaharaExtra.satuan)) return showToast('Pilih satuan barang.', 'info');
       if (bendaharaExtra && !(bendaharaExtra.harga >= 0)) return showToast('Isi Harga Barang dengan angka (boleh 0).', 'info');
       const qty = parseInt(v('incQty'), 10);
@@ -2199,12 +2225,13 @@
           photoUrl = await uploadPhotoToGoogleDrive(dataUrl, `barang_masuk_${name}_${date}.jpg`, '', '', judul);
         }
         await addDoc(collection(db, 'barang_masuk'), {
-          name, kategori, ...(sumberPengadaan ? (bendaharaExtra ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga } : { sumberPengadaan }) : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
+          name, kategori, ...(jenisAdmin === 'habis_pakai' ? { verifikasi: 'habis_pakai', satuan: satuanAdmin, remaining: qty, pemakaian: [] } : {}), ...(sumberPengadaan ? (bendaharaExtra ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga } : { sumberPengadaan }) : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
           supplier: sumberPengadaan ? 'Bendahara' : v('incSupplier'), suratJalan: sumberPengadaan ? (suratJalan || '-') : suratJalan, photoUrl,
           note: '', unitLokasi, lokasi, distributions: [],
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
         });
         e.target.reset();
+        aturJenisIncoming();
         pendingIncomingPhoto = '';
         document.getElementById('incPhotoPreview')?.classList.add('hidden');
         document.getElementById('incDate').value = todayLocal();
@@ -5828,7 +5855,7 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
-      openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin, ajukanPermintaanHabis, serahkanPermintaanHabis, setJenisPengajuan, cetakPosterPermintaanHabis, bukaAjukanDariQrHabis, tolakPermintaanHabis,
+      openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin, ajukanPermintaanHabis, serahkanPermintaanHabis, setJenisPengajuan, cetakPosterPermintaanHabis, bukaAjukanDariQrHabis, aturJenisIncoming, tolakPermintaanHabis,
       setujuiPinjam, tolakPinjam, konfirmasiKembali, bukaWa, catatTeguran, tandaiKondisiDicek, hapusRiwayatPinjam,
       openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, renderBendAsetAtauHP, setUserStatus,
       openEditDamageModal, confirmEditDamage,
