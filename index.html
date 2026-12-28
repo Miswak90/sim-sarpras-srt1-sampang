@@ -307,6 +307,7 @@
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih barang <span class="font-normal text-rose-600">(wajib)</span></label>
                 <select id="reqTersediaItem" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white"></select>
+                <p id="reqTersediaStok" class="mt-1.5 text-[11px] font-bold text-emerald-700"></p>
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah diminta <span class="font-normal text-rose-600">(wajib)</span></label>
@@ -5718,6 +5719,7 @@
     let katalogSiap = false;
     let pendingPreselectHabis = null;
     setJenisPengajuan('baru');
+    document.getElementById('reqTersediaItem').addEventListener('change', updateStokInfo);
 
     // Katalog barang habis pakai yang tersedia (ditulis admin, dibaca anggota)
     function pantauKatalogHabis() {
@@ -5741,6 +5743,24 @@
         if (katalogHabis.some(k => k.id === pendingPreselectHabis)) sel.value = pendingPreselectHabis;
         else showToast('Barang ini sedang tidak tersedia.', 'info');
         pendingPreselectHabis = null;
+      }
+      updateStokInfo();
+    }
+
+    function updateStokInfo() {
+      const sel = document.getElementById('reqTersediaItem');
+      const info = document.getElementById('reqTersediaStok');
+      const qty = document.getElementById('reqTersediaQty');
+      if (!sel || !info || !qty) return;
+      const pilih = katalogHabis.find(k => k.id === sel.value);
+      if (!pilih) { info.textContent = ''; qty.max = 1000; return; }
+      if (typeof pilih.stok === 'number') {
+        info.textContent = `Stok tersedia: ${pilih.stok} ${pilih.satuan || ''}`.trim();
+        qty.max = pilih.stok;
+        if (Number(qty.value) > pilih.stok) qty.value = pilih.stok;
+      } else {
+        info.textContent = 'Stok belum tercatat, Waka akan memastikan jumlahnya.';
+        qty.max = 1000;
       }
     }
 
@@ -5767,6 +5787,7 @@
       const jumlah = parseInt(v('reqTersediaQty'), 10);
       const keperluan = v('reqTersediaKet');
       if (!pilih) return showToast('Pilih barang yang tersedia.', 'info');
+      if (typeof pilih.stok === 'number' && jumlah > pilih.stok) return showToast(`Jumlah melebihi stok tersedia (${pilih.stok} ${pilih.satuan || ''}).`, 'info');
       if (!(jumlah > 0) || jumlah > 1000) return showToast('Isi jumlah antara 1 dan 1000.', 'info');
       if (!keperluan) return showToast('Isi keperluan permintaan.', 'info');
       const room = pickRoom(v('mobReqUnit'), v('mobReqRoom'));
@@ -5797,7 +5818,7 @@
       if (!isAdminUser() || !db) return;
       const target = {};
       (appState.incoming || []).filter(x => x.verifikasi === 'habis_pakai').forEach(x => {
-        target[x.id] = { nama: x.name || '-', satuan: x.satuan || '', tersedia: (x.remaining || 0) > 0 };
+        target[x.id] = { nama: x.name || '-', satuan: x.satuan || '', tersedia: (x.remaining || 0) > 0, stok: Number(x.remaining) || 0 };
       });
       const ubah = [];
       Object.keys(target).forEach(id => { if (JSON.stringify(target[id]) !== JSON.stringify(katalogTerakhir[id])) ubah.push(['set', id, target[id]]); });
