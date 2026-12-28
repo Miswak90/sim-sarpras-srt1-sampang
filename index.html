@@ -996,7 +996,7 @@
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Menunggu persetujuan</h3><div id="pinjamMenunggu" class="space-y-2"></div></div>
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Menunggu konfirmasi pengembalian</h3><div id="pinjamKembali" class="space-y-2"></div></div>
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Sedang dipinjam</h3><div id="pinjamDipinjam" class="space-y-2"></div></div>
-          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Riwayat terakhir</h3><div id="pinjamRiwayat" class="space-y-2"></div></div>
+          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Riwayat <span id="pinjamRiwayatJumlah" class="font-normal normal-case text-slate-500"></span></h3><div id="pinjamRiwayat" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div></div>
         </div>
         <div id="secUsers" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -3835,15 +3835,20 @@
         return kartu(l, tags, `<p class="text-[11px] text-slate-700">Kembali paling lambat: <b>${esc(tglTampil(l.tglJatuhTempo))}</b></p>`, aksi);
       }).join('') : kosong('Tidak ada barang yang sedang dipinjam.');
 
-      const riwayat = urut(pinjamList.filter(l => l.status === 'kembali' || l.status === 'ditolak')).slice(0, 15);
+      const riwayat = urut(pinjamList.filter(l => l.status === 'kembali' || l.status === 'ditolak'));
+      const jumlahEl = document.getElementById('pinjamRiwayatJumlah');
+      if (jumlahEl) jumlahEl.textContent = riwayat.length ? `(${riwayat.length} pinjaman)` : '';
       document.getElementById('pinjamRiwayat').innerHTML = riwayat.length ? riwayat.map(l => {
         const rusak = l.kondisiKembali && l.kondisiKembali !== 'Baik';
         const tags = l.status === 'ditolak' ? tag('bg-rose-100 text-rose-800', 'Ditolak') : tag('bg-emerald-100 text-emerald-800', 'Sudah kembali')
           + (rusak ? tag('bg-rose-100 text-rose-800', 'Rusak · tanggung jawab peminjam') : '')
           + (l.teguran ? tag('bg-amber-100 text-amber-800', 'Sudah ditegur') : '');
-        const aksi = rusak && !l.kondisiDicek ? tombol('bg-navy text-white', 'Tandai kondisi sudah dicek di menu Aset', `tandaiKondisiDicek(${jsArg(l.id)})`) : '';
+        const aksi = [
+          rusak && !l.kondisiDicek ? tombol('bg-navy text-white', 'Tandai kondisi sudah dicek di menu Aset', `tandaiKondisiDicek(${jsArg(l.id)})`) : '',
+          tombol('bg-rose-50 text-rose-700', 'Hapus riwayat', `hapusRiwayatPinjam(${jsArg(l.id)})`)
+        ].join('');
         const body = rusak && !l.kondisiDicek ? `<p class="text-[11px] text-amber-800">Ubah kondisi aset di menu Aset, lalu tandai sudah dicek.</p>` : '';
-        return kartu(l, tags, body, aksi);
+        return kartu(l, tags, body, aksi).replace('class="p-3 rounded-2xl', 'class="lap-kartu p-3 rounded-2xl');
       }).join('') : kosong('Belum ada riwayat.');
     }
 
@@ -3874,6 +3879,19 @@
         showToast('Teguran dicatat. Kirim pengingat WA bila perlu.');
       } catch (err) {
         showToast('Gagal mencatat teguran: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function hapusRiwayatPinjam(id) {
+      if (!isAdminUser()) return;
+      const l = pinjamList.find(x => x.id === id);
+      if (!l || (l.status !== 'kembali' && l.status !== 'ditolak')) return showToast('Hanya riwayat pinjaman yang sudah kembali atau ditolak yang bisa dihapus.', 'info');
+      if (!confirm(`Hapus riwayat pinjaman ${l.itemNama || l.seri} oleh ${l.peminjamNama || '-'}?`)) return;
+      try {
+        await deleteDoc(doc(db, 'peminjaman', id));
+        showToast('Riwayat pinjaman dihapus.');
+      } catch (err) {
+        showToast('Gagal menghapus riwayat: ' + (err.message || err), 'info');
       }
     }
 
@@ -5485,7 +5503,7 @@
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
       openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin,
-      setujuiPinjam, tolakPinjam, konfirmasiKembali, bukaWa, catatTeguran, tandaiKondisiDicek,
+      setujuiPinjam, tolakPinjam, konfirmasiKembali, bukaWa, catatTeguran, tandaiKondisiDicek, hapusRiwayatPinjam,
       openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, renderBendAsetAtauHP, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
