@@ -3185,19 +3185,21 @@
       const filSumber = document.getElementById('incFilterSumber')?.value || '';
       const cocokSumber = i => !filSumber || (filSumber === '__kosong' ? !i.sumberPengadaan : i.sumberPengadaan === filSumber);
       const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0 && jenisVerif(i) === 'aset' && cocokSumber(i));
-      const shown = (appState.incoming || []).filter(i => ((i.remaining || 0) > 0 || (i.distributions || []).length) && jenisVerif(i) === 'aset' && cocokSumber(i));
+      const shown = (appState.incoming || []).filter(i => ((i.remaining || 0) > 0 || (i.distributions || []).length || (i.pemakaian || []).length) && ['aset', 'habis_pakai'].includes(jenisVerif(i)) && cocokSumber(i));
       const countEl = document.getElementById('incomingCount');
       if (countEl) countEl.textContent = `${open.length} jenis barang · ${open.reduce((t, i) => t + (i.remaining || 0), 0)} unit menunggu`;
       const now = Date.now();
       list.innerHTML = shown.length ? shown.map(i => {
         const days = i.createdAt?.toMillis ? Math.floor((now - i.createdAt.toMillis()) / 86400000) : 0;
-        const late = days >= 7;
+        const habis = i.verifikasi === 'habis_pakai';
+        const late = !habis && days >= 7;
+        const terpakai = (i.pemakaian || []).reduce((t, p) => t + (Number(p.qty) || 0), 0);
         const photo = safeUrl(i.photoUrl);
         return `<div class="p-3.5 rounded-2xl border ${late ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50'} space-y-2.5">
           <div class="flex items-start gap-3">
             ${photo ? `<img src="${photo}" alt="Bukti" class="w-14 h-14 rounded-xl object-cover shrink-0" />` : ''}
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· sisa ${esc(i.remaining)} dari ${esc(i.qty)}</span></p>
+              <p class="text-xs font-bold text-navy">${esc(i.name)} ${habis ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-black align-middle">Habis pakai</span>' : ''} <span class="font-semibold text-slate-500">· sisa ${esc(i.remaining)} dari ${esc(i.qty)}</span></p>
               <p class="text-[11px] text-slate-500">Masuk ${esc(i.date)} (${days} hari lalu)${i.supplier ? ' · ' + esc(i.supplier) : ''}${i.sumberPengadaan ? ' · Sumber: ' + esc(i.sumberPengadaan) : ''}${i.pengadaan ? ' · Pengadaan: ' + esc(i.pengadaan) : ''}${i.satuan ? ' · ' + esc(i.satuan) : ''}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
               <p class="text-[11px] text-slate-500">${i.suratJalan ? 'Surat jalan: ' + esc(i.suratJalan) : 'Tanpa nomor surat jalan'}</p>
               ${late ? '<p class="text-[11px] font-bold text-rose-700">Sudah lebih dari 7 hari belum disalurkan</p>' : ''}
@@ -3215,8 +3217,9 @@
             </div>`).join('')}
           </div>` : ''}
           <div class="flex gap-2">
-            <button type="button" onclick="cetakLabelJenis(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Label</button>
-            ${i.remaining > 0 ? `<button type="button" data-admin-only onclick="openDistribute(${jsArg(i.id)})" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Salurkan ke Unit</button>` : '<span class="flex-1 py-2 text-center text-xs font-bold text-emerald-700">Sudah habis disalurkan</span>'}
+            ${habis ? '' : `<button type="button" onclick="cetakLabelJenis(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Label</button>`}
+            ${habis ? `<span class="flex-1 py-2 text-center text-xs font-bold text-sky-700">Barang habis pakai · terpakai ${terpakai} ${esc(i.satuan || '')}</span>`
+              : (i.remaining > 0 ? `<button type="button" data-admin-only onclick="openDistribute(${jsArg(i.id)})" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Salurkan ke Unit</button>` : '<span class="flex-1 py-2 text-center text-xs font-bold text-emerald-700">Sudah habis disalurkan</span>')}
             <button type="button" data-admin-only onclick="openEditIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Edit</button>
             <button type="button" data-admin-only onclick="deleteIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>
           </div>
