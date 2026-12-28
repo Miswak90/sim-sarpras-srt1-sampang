@@ -3006,15 +3006,16 @@
       const list = document.getElementById('consumablesList');
       if (!list) return;
       const semua = (appState.incoming || []).filter(i => i.verifikasi === 'habis_pakai' && (!isBendahara() || i.sumberPengadaan === 'Bendahara'));
-      const items = semua.filter(i => (Number(i.remaining) || 0) > 0);
-      const riwayatHabis = semua.filter(i => (Number(i.remaining) || 0) <= 0);
+      const sudahDipakai = i => (i.pemakaian || []).length > 0;
+      const items = semua.filter(i => (Number(i.remaining) || 0) > 0 && sudahDipakai(i));
+      const riwayatHabis = semua.filter(i => (Number(i.remaining) || 0) <= 0 && sudahDipakai(i));
       renderRiwayatHabis(riwayatHabis);
       const countEl = document.getElementById('consumablesCount');
       if (countEl) countEl.textContent = `${items.length} jenis barang`;
       const sel = document.getElementById('pakaiItem');
       if (sel) {
         const cur = sel.value;
-        const pilih = items.filter(i => (i.remaining || 0) > 0);
+        const pilih = semua.filter(i => (i.remaining || 0) > 0);
         sel.innerHTML = '<option value="">— Pilih barang —</option>' + pilih.map(i =>
           `<option value="${esc(i.id)}">${esc(i.name)} (stok ${esc(i.remaining)} ${esc(i.satuan || '')})</option>`).join('');
         if (pilih.some(i => i.id === cur)) sel.value = cur;
