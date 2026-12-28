@@ -551,7 +551,7 @@
                 <input id="incSuratJalan" data-admin-only maxlength="60" placeholder="Nomor surat jalan" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <div data-admin-only class="space-y-1.5">
                   <label class="block text-[11px] font-bold text-slate-600">Lokasi penempatan barang <span class="font-normal text-rose-600">(wajib)</span></label>
-                  <select id="incUnit" onchange="refreshLokasiOptions()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+                  <select id="lokUnit" onchange="refreshLokasiOptions()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
                   <div class="flex gap-2">
                     <select id="incLokasi" disabled class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs disabled:bg-slate-50 disabled:text-slate-400"></select>
                     <button type="button" onclick="tambahRuanganDariForm()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">+ Ruangan</button>
@@ -2153,7 +2153,7 @@
       const qty = parseInt(v('incQty'), 10);
       const date = v('incDate');
       const suratJalan = v('incSuratJalan');
-      const unitLokasi = isAdminUser() ? v('incUnit') : '';
+      const unitLokasi = isAdminUser() ? v('lokUnit') : '';
       const lokasi = isAdminUser() ? v('incLokasi') : '';
       if (!name || !(qty > 0) || !date) return showToast('Nama, jumlah, dan tanggal wajib diisi.', 'info');
       if (isAdminUser() && (!unitLokasi || !lokasi)) return showToast('Pilih unit dan ruangan penempatan barang.', 'info');
@@ -4201,7 +4201,7 @@
     let linkedIncomingId = null;
 
     function refreshUnitOptions() {
-      const unitSel = document.getElementById('incUnit');
+      const unitSel = document.getElementById('lokUnit');
       if (!unitSel) return;
       const cur = unitSel.value;
       const units = getActiveUnitsData().map(u => u.name);
@@ -4211,7 +4211,7 @@
     }
 
     function refreshLokasiOptions() {
-      const unitSel = document.getElementById('incUnit');
+      const unitSel = document.getElementById('lokUnit');
       const roomSel = document.getElementById('incLokasi');
       if (!unitSel || !roomSel) return;
       const unit = getActiveUnitsData().find(u => u.name === unitSel.value);
@@ -4227,7 +4227,7 @@
 
     async function tambahRuanganDariForm() {
       if (!isAdminUser()) return showToast('Hanya Admin yang dapat menambah ruangan.', 'info');
-      const unitName = document.getElementById('incUnit').value;
+      const unitName = document.getElementById('lokUnit').value;
       if (!unitName) return showToast('Pilih unit terlebih dahulu.', 'info');
       const nama = (prompt(`Nama ruangan baru di ${unitName}:`) || '').trim().replace(/\s+/g, ' ');
       if (!nama) return;
