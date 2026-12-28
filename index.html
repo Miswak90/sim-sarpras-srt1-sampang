@@ -2127,7 +2127,7 @@
         }
         await addDoc(collection(db, 'barang_masuk'), {
           name, kategori, ...(sumberPengadaan ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga } : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
-          supplier: v('incSupplier'), suratJalan, photoUrl,
+          supplier: sumberPengadaan ? 'Bendahara' : v('incSupplier'), suratJalan: sumberPengadaan ? (suratJalan || '-') : suratJalan, photoUrl,
           note: v('incNote'), distributions: [],
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
         });
@@ -2492,8 +2492,8 @@
       set('incEditName', item.name);
       set('incEditQty', item.qty);
       set('incEditDate', item.date);
-      set('incEditSupplier', item.supplier);
-      set('incEditSJ', item.suratJalan);
+      set('incEditSupplier', item.supplier || (item.sumberPengadaan === 'Bendahara' ? 'Bendahara' : ''));
+      set('incEditSJ', item.suratJalan || (item.sumberPengadaan === 'Bendahara' ? '-' : ''));
       set('incEditNote', item.note);
       const done = jumlahTerpakai(item);
       const habis = item.verifikasi === 'habis_pakai';
@@ -2921,7 +2921,7 @@
           batch.set(doc(collection(db, 'barang_masuk')), {
             name: r.nama, kategori, sumberPengadaan: 'Bendahara', verifikasi: 'menunggu', pengadaan: r.pengadaan,
             satuan: r.satuan, harga: r.harga, kode: '', serialNext: 1, qty: r.qty, remaining: r.qty,
-            date: r.tanggal, supplier: '', suratJalan: '', photoUrl: '', note: 'Impor Excel Bendahara',
+            date: r.tanggal, supplier: 'Bendahara', suratJalan: '-', photoUrl: '', note: 'Impor Excel Bendahara',
             distributions: [], createdAt: serverTimestamp(), createdBy: currentUser.email || ''
           });
         }
@@ -2982,7 +2982,8 @@
     function isiDataPakai() {
       const item = (appState.incoming || []).find(x => x.id === document.getElementById('pakaiItem')?.value);
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-      set('pakaiPemasok', item ? (item.supplier || '-') : '');
+      const bend = item && item.sumberPengadaan === 'Bendahara';
+      set('pakaiPemasok', item ? (item.supplier || (bend ? 'Bendahara' : '-')) : '');
       set('pakaiSJ', item ? (item.suratJalan || '-') : '');
     }
 
