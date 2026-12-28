@@ -333,9 +333,10 @@
         <div class="space-y-6">
           <div class="pb-4 border-b border-white/10">
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-[10px] font-bold text-gold uppercase tracking-widest mb-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-gold"></span> <span id="labelPanelPill">Panel Admin</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-gold"></span> <span id="labelPanelPill">ADMIN</span>
             </div>
-            <h2 id="judulPanelSidebar" class="text-lg font-black tracking-tight">Dashboard Waka</h2>
+            <h2 id="judulPanelSidebar" class="text-lg font-black tracking-tight">SIM Sarpras</h2>
+            <p class="text-[11px] font-bold text-slate-300 leading-snug mt-0.5">Sekolah Rakyat Terintegrasi 1 Sampang</p>
           </div>
           <nav class="space-y-1.5 text-xs font-bold">
             <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Monitoring</p>
@@ -1561,8 +1562,8 @@
       }
 
       const txt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-      txt('judulPanelSidebar', bendahara ? 'Panel Bendahara' : 'Dashboard Waka');
-      txt('labelPanelPill', bendahara ? 'Panel Bendahara' : 'Panel Admin');
+      txt('judulPanelSidebar', 'SIM Sarpras');
+      txt('labelPanelPill', isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : (bendahara ? 'BENDAHARA' : 'GURU / WALI')));
       txt('labelSideBeranda', bendahara ? 'Beranda' : 'Ringkasan');
       txt('labelEyebrowBeranda', bendahara ? 'Ringkasan Bendahara' : 'Ringkasan Administrasi');
       txt('judulBeranda', bendahara ? 'Dashboard Bendahara' : 'Dashboard Waka Sarpras');
@@ -1612,8 +1613,8 @@
         return;
       }
       const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
-      const peran = isAdminUser() ? 'Admin' : (memberStatus === 'approved' ? 'Guru / Wali' : 'Belum di-ACC');
-      const status = memberStatus === 'approved' ? 'Disetujui' : 'Menunggu persetujuan';
+      const peran = isPrimaryAdmin() ? 'ADMIN UTAMA' : (isAdminUser() ? 'ADMIN' : (isBendahara() ? 'BENDAHARA' : (memberStatus === 'approved' ? 'GURU / WALI' : 'BELUM DI-ACC')));
+      const status = (isAdminUser() || isBendahara() || memberStatus === 'approved') ? 'Disetujui' : 'Menunggu persetujuan';
       nama.textContent = displayName;
       email.textContent = currentUser.email || '-';
       inisial.textContent = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
