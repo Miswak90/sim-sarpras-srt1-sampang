@@ -583,14 +583,22 @@
                   <h2 class="text-sm font-black text-navy">Catat Pemakaian</h2>
                   <p class="text-[11px] text-slate-500">Kurangi stok saat barang habis pakai dipakai.</p>
                 </div>
-                <select id="pakaiItem" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+                <select id="pakaiItem" required onchange="isiDataPakai()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="pakaiPemasok" readonly tabindex="-1" placeholder="Pemasok (otomatis)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600" />
+                  <input id="pakaiSJ" readonly tabindex="-1" placeholder="Nomor surat jalan (otomatis)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600" />
+                </div>
                 <div class="grid grid-cols-2 gap-2">
                   <input id="pakaiQty" type="number" min="1" required placeholder="Jumlah dipakai" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                   <input id="pakaiDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 </div>
                 <input id="pakaiPengambil" required maxlength="120" placeholder="Diambil oleh (nama pengambil)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="pakaiPenerima" required maxlength="120" placeholder="Penerima" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <input id="pakaiJabatan" required maxlength="120" placeholder="Jabatan" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                </div>
                 <input id="pakaiPeruntukan" required maxlength="120" placeholder="Peruntukan (mis: UKS, Kelas 7A)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                <input id="pakaiKet" maxlength="200" placeholder="Catatan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="pakaiKet" maxlength="200" placeholder="Keperluan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Catat Pemakaian</button>
               </form>
             </div>
@@ -2468,7 +2476,7 @@
 
     function barisPemakaian(i, p) {
       const untuk = p.peruntukan || p.keterangan || '-';
-      return `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)} · Diambil oleh ${esc(p.pengambil || '-')} · Untuk ${esc(untuk)}${p.keterangan && p.peruntukan ? ' (' + esc(p.keterangan) + ')' : ''}</p>`;
+      return `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)} · Diambil oleh ${esc(p.pengambil || '-')}${p.penerima ? ' · Penerima ' + esc(p.penerima) + (p.jabatan ? ' (' + esc(p.jabatan) + ')' : '') : ''} · Untuk ${esc(untuk)}${p.keterangan && p.peruntukan ? ' (' + esc(p.keterangan) + ')' : ''}</p>`;
     }
 
     function jumlahTerpakai(item) {
@@ -2971,6 +2979,13 @@
       }
     }
 
+    function isiDataPakai() {
+      const item = (appState.incoming || []).find(x => x.id === document.getElementById('pakaiItem')?.value);
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      set('pakaiPemasok', item ? (item.supplier || '-') : '');
+      set('pakaiSJ', item ? (item.suratJalan || '-') : '');
+    }
+
     function renderRiwayatHabis(items) {
       const box = document.getElementById('consumablesRiwayat');
       if (!box) return;
@@ -3019,6 +3034,7 @@
         sel.innerHTML = '<option value="">— Pilih barang —</option>' + pilih.map(i =>
           `<option value="${esc(i.id)}">${esc(i.name)} (stok ${esc(i.remaining)} ${esc(i.satuan || '')})</option>`).join('');
         if (pilih.some(i => i.id === cur)) sel.value = cur;
+        isiDataPakai();
       }
       if (isBendahara()) return renderLaporanBendahara(items, { mode: 'hp', listId: 'consumablesList', kpiId: 'consumablesKpi', waktuId: 'consumablesWaktu', cariId: 'consumablesCari',
         kosong: '<p class="text-xs text-slate-400 text-center py-6">Belum ada barang habis pakai. Barang dari Bendahara yang diverifikasi sebagai habis pakai tampil di sini.</p>' });
@@ -3050,15 +3066,18 @@
       const ket = document.getElementById('pakaiKet').value.trim();
       const pengambil = document.getElementById('pakaiPengambil').value.trim();
       const peruntukan = document.getElementById('pakaiPeruntukan').value.trim();
+      const penerima = document.getElementById('pakaiPenerima').value.trim();
+      const jabatan = document.getElementById('pakaiJabatan').value.trim();
       const item = (appState.incoming || []).find(x => x.id === id && x.verifikasi === 'habis_pakai');
       if (!item) return showToast('Pilih barang habis pakai.', 'info');
       if (!(qty > 0) || qty > (item.remaining || 0)) return showToast(`Jumlah pemakaian harus antara 1 dan ${item.remaining}.`, 'info');
       if (!date) return showToast('Isi tanggal pemakaian.', 'info');
       if (!pengambil || !peruntukan) return showToast('Isi nama pengambil dan peruntukan.', 'info');
+      if (!penerima || !jabatan) return showToast('Isi penerima dan jabatan.', 'info');
       try {
         await updateDoc(doc(db, 'barang_masuk', id), {
           remaining: item.remaining - qty,
-          pemakaian: [...(item.pemakaian || []), { date, qty, pengambil, peruntukan, keterangan: ket, by: currentUser.email || '', at: Date.now() }]
+          pemakaian: [...(item.pemakaian || []), { date, qty, pengambil, penerima, jabatan, peruntukan, keterangan: ket, by: currentUser.email || '', at: Date.now() }]
         });
         e.target.reset();
         document.getElementById('pakaiDate').value = todayLocal();
@@ -4900,7 +4919,7 @@
       cetakBukuPanduan,
       cetakLabelJenis, cetakLabelSeri,
       addIncomingRow, syncIncRow, handleIncRowPhoto, pickIncomingForAsset,
-      setUnitPJ, printBAST, hapusPemakaian, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      setUnitPJ, printBAST, hapusPemakaian, isiDataPakai, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
