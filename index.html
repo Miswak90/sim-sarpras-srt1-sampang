@@ -332,6 +332,19 @@
   </section>
 
   <!-- VIEW 2: DASHBOARD DESKTOP ADMIN WAKA SARPRAS -->
+  <section id="viewAset" class="hidden min-h-screen bg-slate-50">
+    <div class="max-w-md mx-auto px-4 py-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <span role="img" aria-label="Logo Sekolah Rakyat" class="logo-sr w-12 h-12 rounded-2xl shrink-0"></span>
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold tracking-widest text-navy uppercase">SIM Sarpras</p>
+          <p class="text-sm font-extrabold text-navy leading-tight">Sekolah Rakyat Terintegrasi 1 Sampang</p>
+          <p class="text-[10px] font-bold text-amber-700 leading-tight">Sistem Informasi Manajemen Sarana dan Prasarana</p>
+        </div>
+      </div>
+      <div id="asetBody" class="space-y-4"></div>
+    </div>
+  </section>
   <section id="viewDesktop" class="hidden fade-in min-h-screen bg-slate-100">
     <div class="flex min-h-screen">
       <!-- Sidebar Admin -->
@@ -385,6 +398,10 @@
             <button id="sideBtnManageAssets" data-admin-only onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-emerald-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
               Menu Aset
+            </button>
+            <button id="sideBtnPinjam" data-admin-only onclick="openPinjamMenu()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              Peminjaman Barang
             </button>
             <button id="sideBtnUsers" data-admin-only onclick="openUsersMenu()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-sky-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -971,6 +988,16 @@
         </div>
 
         <!-- Kelola & Template Pendaftaran User -->
+        <div id="secPinjam" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-base font-black text-navy">Peminjaman Barang</h2>
+            <p class="text-[11px] text-slate-500">Pengajuan dari scan QR code pada label. Masa pinjam 1 hari.</p>
+          </div>
+          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Menunggu persetujuan</h3><div id="pinjamMenunggu" class="space-y-2"></div></div>
+          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Menunggu konfirmasi pengembalian</h3><div id="pinjamKembali" class="space-y-2"></div></div>
+          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Sedang dipinjam</h3><div id="pinjamDipinjam" class="space-y-2"></div></div>
+          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Riwayat terakhir</h3><div id="pinjamRiwayat" class="space-y-2"></div></div>
+        </div>
         <div id="secUsers" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -2294,7 +2321,7 @@
     function labelHtml(l) {
       const tahunBerjalan = String(new Date().getFullYear());
       // Isi QR: saat dipindai HP muncul data lengkap barang
-      const isi = [
+      const isi = l.url || [
         `Kode: ${l.code}`,
         `Nama Barang: ${l.name}`,
         `Perolehan: ${l.perolehan || '-'}`,
@@ -2484,7 +2511,7 @@
       // Penanggung jawab = penerima barang pada serah terima ini
       const pj = [d.penerima || '', d.jabatan ? '(' + d.jabatan + ')' : ''].filter(Boolean).join(' ');
       const lokasi = `${d.unit}${d.room ? ' / ' + d.room : ''}`;
-      openLabelMenu(d.seri.map(sn => ({ name: d.itemName || item.name, code: sn, perolehan: d.supplier || '', pj, lokasi })));
+      openLabelMenu(d.seri.map(sn => ({ name: d.itemName || item.name, code: sn, perolehan: d.supplier || '', pj, lokasi, url: asetUrl(sn, d.itemName || item.name) })));
     }
 
     function distributedOf(item) {
@@ -3525,6 +3552,407 @@
       }
     }
 
+    // ===== Peminjaman barang lewat QR =====
+    const _paramAset = new URLSearchParams(location.search);
+    let asetParam = _paramAset.get('aset');          // nomor seri dari QR, mis. ELK-KIP1226-002
+    let asetNamaParam = _paramAset.get('n') || '';   // nama barang untuk tampilan sebelum ada data pinjam
+    let asetLive = null;
+    let unsubAsetLive = null;
+    let pinjamList = [];
+    let asetPinjamAdmin = {};
+    let unsubPinjamAdmin = null;
+    let unsubAsetAdmin = null;
+
+    function tglIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function tambahHariIso(iso, n) { const [y, m, d] = iso.split('-').map(Number); return tglIso(new Date(y, m - 1, d + n)); }
+    function tglTampil(iso) {
+      if (!iso) return '-';
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    function asetUrl(seri, nama) {
+      return `${location.origin}${location.pathname}?aset=${encodeURIComponent(seri)}&n=${encodeURIComponent(nama || '')}`;
+    }
+    function statusPinjamTampil(a) {
+      const st = (a && a.status) || 'tersedia';
+      if (st === 'dipinjam' && a.tglJatuhTempo && a.tglJatuhTempo < tglIso(new Date())) return 'terlambat';
+      return st;
+    }
+    const LABEL_PINJAM = { tersedia: 'Tersedia', dipinjam: 'Dipinjam', terlambat: 'Terlambat', menunggu_kembali: 'Menunggu konfirmasi pengembalian' };
+    const BADGE_PINJAM = {
+      tersedia: 'bg-emerald-100 text-emerald-800', dipinjam: 'bg-amber-100 text-amber-800',
+      terlambat: 'bg-rose-100 text-rose-800', menunggu_kembali: 'bg-sky-100 text-sky-800'
+    };
+
+    function showAsetView(on) {
+      document.getElementById('viewAset')?.classList.toggle('hidden', !on);
+      ['viewPortal', 'viewDesktop', 'viewMobile'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', on));
+      const h = document.querySelector('header');
+      if (h) h.classList.toggle('hidden', on);
+    }
+
+    let unsubPengajuan = null;
+    let pengajuanKey = '';
+    let pengajuanSaya = null;
+
+    // Pengajuan yang masih menunggu dari akun yang sedang login (mencegah pengajuan ganda)
+    function pantauPengajuan() {
+      if (!asetParam || !db || !currentUser) {
+        if (unsubPengajuan) { unsubPengajuan(); unsubPengajuan = null; }
+        pengajuanKey = ''; pengajuanSaya = null;
+        return;
+      }
+      const key = `${currentUser.uid}__${asetParam}`;
+      if (key === pengajuanKey) return;
+      if (unsubPengajuan) unsubPengajuan();
+      pengajuanKey = key; pengajuanSaya = null;
+      unsubPengajuan = onSnapshot(doc(db, 'pengajuan_pinjam', key), (snap) => {
+        pengajuanSaya = snap.exists() ? snap.data() : null;
+        renderAsetPublik();
+      }, () => { pengajuanSaya = null; renderAsetPublik(); });
+    }
+
+    function pantauAsetPublik() {
+      pantauPengajuan();
+      if (!asetParam || !db || unsubAsetLive) return;
+      unsubAsetLive = onSnapshot(doc(db, 'aset_pinjam', asetParam), (snap) => {
+        asetLive = snap.exists() ? snap.data() : null;
+        renderAsetPublik();
+      }, () => { asetLive = null; renderAsetPublik(); });
+    }
+
+    function renderAsetPublik() {
+      const el = document.getElementById('asetBody');
+      if (!el || !asetParam) return;
+      const a = asetLive || {};
+      const nama = a.nama || asetNamaParam || '-';
+      const st = statusPinjamTampil(a);
+      const boleh = !!currentUser && (isAdminUser() || isBendahara() || memberStatus === 'approved');
+      const saya = !!currentUser && !!a.peminjamUid && a.peminjamUid === currentUser.uid;
+      const badge = `<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${BADGE_PINJAM[st] || BADGE_PINJAM.tersedia}">${LABEL_PINJAM[st] || 'Tersedia'}</span>`;
+
+      const info = `
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div>
+            <p class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Nama barang</p>
+            <p class="text-lg font-black text-navy">${esc(nama)}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Kode</p><p class="font-mono font-bold text-navy break-all">${esc(asetParam)}</p></div>
+            <div><p class="text-[10px] font-bold text-slate-500 uppercase">Status</p>${badge}</div>
+            <div><p class="text-[10px] font-bold text-slate-500 uppercase">Masa pinjam</p><p class="font-bold text-navy">1 hari</p></div>
+            ${st !== 'tersedia' && a.peminjamNama ? `<div><p class="text-[10px] font-bold text-slate-500 uppercase">Peminjam</p><p class="font-bold text-navy">${esc(a.peminjamNama)}</p></div>` : ''}
+            ${st !== 'tersedia' && a.tglJatuhTempo ? `<div><p class="text-[10px] font-bold text-slate-500 uppercase">Kembali paling lambat</p><p class="font-bold text-navy">${esc(tglTampil(a.tglJatuhTempo))}</p></div>` : ''}
+            ${st !== 'tersedia' ? `<div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Disetujui oleh</p><p class="font-bold text-navy">Waka Sarpras</p></div>` : ''}
+          </div>
+        </div>`;
+
+      let aksi = '';
+      if (!currentUser) {
+        aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <p class="text-sm text-slate-700">Masuk terlebih dahulu untuk meminjam atau mengembalikan barang ini.</p>
+          <button type="button" onclick="keluarDariAsetKeLogin()" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Masuk</button>
+        </div>`;
+      } else if (!boleh) {
+        aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Akun Anda belum disetujui untuk meminjam barang. Hubungi Waka Sarpras.</div>`;
+      } else if (saya && (st === 'dipinjam' || st === 'terlambat')) {
+        aksi = `<form onsubmit="ajukanKembaliQr(event)" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="text-xs font-black text-navy uppercase tracking-wider">Kembalikan barang</h3>
+          <p class="text-[11px] text-slate-500">Pilih kondisi barang saat dikembalikan. Waka Sarpras akan mengonfirmasi. Kerusakan menjadi tanggung jawab peminjam.</p>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Kondisi</label>
+            <select id="asetKondisi" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              <option value="Baik">Baik</option>
+              <option value="Rusak Ringan">Rusak Ringan</option>
+              <option value="Rusak Berat">Rusak Berat</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Keterangan <span class="font-normal text-slate-500">(wajib jika rusak)</span></label>
+            <textarea id="asetKetKembali" rows="2" maxlength="300" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Ajukan pengembalian</button>
+        </form>`;
+      } else if (saya && st === 'menunggu_kembali') {
+        aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Pengembalian Anda sedang menunggu konfirmasi Waka Sarpras.</div>`;
+      } else if (st === 'tersedia' && pengajuanSaya) {
+        aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Pengajuan pinjam Anda sedang menunggu persetujuan Waka Sarpras.</div>`;
+      } else if (st === 'tersedia') {
+        aksi = `<form onsubmit="ajukanPinjamQr(event)" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="text-xs font-black text-navy uppercase tracking-wider">Ajukan pinjam</h3>
+          <p class="text-[11px] text-slate-500">Tanggal pinjam hari ini. Kembalikan paling lambat besok. Pengajuan disetujui oleh Waka Sarpras.</p>
+          <div class="text-[11px] text-rose-800 bg-rose-50 border border-rose-100 rounded-xl p-2.5">Keterlambatan dikenai teguran. Kerusakan barang menjadi tanggung jawab peminjam.</div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Keperluan <span class="font-normal text-rose-600">(wajib)</span></label>
+            <textarea id="asetKeperluan" required rows="2" maxlength="300" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" placeholder="Contoh: Kegiatan kelas 7A, pembelajaran IPA"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor WA aktif <span class="font-normal text-rose-600">(wajib)</span></label>
+            <input id="asetWa" type="tel" required inputmode="tel" maxlength="16" placeholder="Contoh: 081234567890" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+            <p class="text-[10px] text-slate-500 mt-1">Dipakai Waka Sarpras untuk mengirim info persetujuan dan pengingat pengembalian.</p>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Ajukan pinjam</button>
+        </form>`;
+      } else {
+        aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Barang sedang dipinjam. Silakan tunggu hingga dikembalikan.</div>`;
+      }
+      el.innerHTML = info + aksi;
+    }
+
+    function keluarDariAsetKeLogin() {
+      try { sessionStorage.setItem('asetKembali', JSON.stringify({ seri: asetParam, n: asetNamaParam })); } catch (e) {}
+      asetParam = null; asetNamaParam = '';
+      pantauPengajuan();
+      if (unsubAsetLive) { unsubAsetLive(); unsubAsetLive = null; }
+      asetLive = null;
+      history.replaceState(null, '', location.pathname);
+      accessState = null;
+      showAsetView(false);
+      applyAccess();
+    }
+
+    function waNormal(v) {
+      let d = String(v || '').replace(/\D/g, '');
+      if (d.startsWith('0')) d = '62' + d.slice(1);
+      else if (d.startsWith('8')) d = '62' + d;
+      return d;
+    }
+
+    async function ajukanPinjamQr(e) {
+      e.preventDefault();
+      if (!currentUser || !asetParam) return;
+      const keperluan = document.getElementById('asetKeperluan').value.trim();
+      const wa = waNormal(document.getElementById('asetWa').value);
+      if (!keperluan) return showToast('Isi keperluan peminjaman.', 'info');
+      if (!/^62\d{8,13}$/.test(wa)) return showToast('Nomor WA tidak valid. Contoh: 081234567890.', 'info');
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        const key = `${currentUser.uid}__${asetParam}`;
+        await setDoc(doc(db, 'pengajuan_pinjam', key), { seri: asetParam, peminjamUid: currentUser.uid, createdAt: serverTimestamp() });
+        await addDoc(collection(db, 'peminjaman'), {
+          seri: asetParam,
+          itemNama: (asetLive && asetLive.nama) || asetNamaParam || '-',
+          peminjamUid: currentUser.uid,
+          peminjamNama: currentUser.displayName || (currentUser.email || '').split('@')[0],
+          peminjamEmail: currentUser.email || '',
+          peminjamWa: wa,
+          keperluan,
+          status: 'menunggu',
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('Pengajuan pinjam terkirim. Menunggu persetujuan Waka Sarpras.');
+      } catch (err) {
+        showToast('Gagal mengajukan pinjam: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function ajukanKembaliQr(e) {
+      e.preventDefault();
+      const a = asetLive;
+      if (!a || !a.loanId) return;
+      const kondisi = document.getElementById('asetKondisi').value;
+      const ket = document.getElementById('asetKetKembali').value.trim();
+      if (kondisi !== 'Baik' && !ket) return showToast('Isi keterangan kerusakan barang.', 'info');
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        await updateDoc(doc(db, 'peminjaman', a.loanId), {
+          status: 'menunggu_kembali', kondisiKembali: kondisi, keteranganKembali: ket, kembaliDiajukanAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, 'aset_pinjam', asetParam), { status: 'menunggu_kembali' });
+        showToast('Pengembalian diajukan. Menunggu konfirmasi Waka Sarpras.');
+      } catch (err) {
+        showToast('Gagal mengajukan pengembalian: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // ----- Sisi admin -----
+    function startPinjamAdmin() {
+      if (unsubPinjamAdmin) return;
+      unsubPinjamAdmin = onSnapshot(collection(db, 'peminjaman'), (snap) => {
+        pinjamList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderPinjamAdmin();
+      }, err => showToast('Gagal memuat peminjaman: ' + err.message, 'info'));
+      unsubAsetAdmin = onSnapshot(collection(db, 'aset_pinjam'), (snap) => {
+        asetPinjamAdmin = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+        renderPinjamAdmin();
+      }, err => showToast('Gagal memuat status aset: ' + err.message, 'info'));
+    }
+
+    function stopPinjamAdmin() {
+      if (unsubPinjamAdmin) { unsubPinjamAdmin(); unsubPinjamAdmin = null; }
+      if (unsubAsetAdmin) { unsubAsetAdmin(); unsubAsetAdmin = null; }
+      pinjamList = []; asetPinjamAdmin = {};
+    }
+
+    function renderPinjamAdmin() {
+      const elMenunggu = document.getElementById('pinjamMenunggu');
+      if (!elMenunggu) return;
+      const urut = (arr) => [...arr].sort((x, y) => ((y.createdAt?.toMillis?.() || 0) - (x.createdAt?.toMillis?.() || 0)));
+      const kosong = (t) => `<p class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">${t}</p>`;
+      const tag = (cls, t) => `<span class="px-2 py-0.5 rounded-full ${cls} text-[9px] font-bold">${t}</span>`;
+      const tombol = (cls, label, fn) => `<button type="button" onclick="${fn}" class="px-2.5 py-1 rounded-lg ${cls} font-bold">${label}</button>`;
+      const kartu = (l, tags, body, aksi) => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <p class="font-bold text-navy">${esc(l.itemNama || '-')}</p>
+            <span class="font-mono text-[10px] text-slate-500">${esc(l.seri)}</span>
+            ${tags || ''}
+          </div>
+          <p class="text-[11px] text-slate-600">Peminjam: <b>${esc(l.peminjamNama || '-')}</b>${l.peminjamWa ? ' · WA ' + esc(l.peminjamWa) : ''} · Keperluan: ${esc(l.keperluan || '-')}</p>
+          ${body || ''}
+          ${aksi ? `<div class="flex flex-wrap gap-1.5 pt-1">${aksi}</div>` : ''}
+        </div>`;
+      const hariIni = tglIso(new Date());
+
+      const menunggu = urut(pinjamList.filter(l => l.status === 'menunggu'));
+      elMenunggu.innerHTML = menunggu.length ? menunggu.map(l => kartu(l, '', '', 
+        tombol('bg-emerald-600 text-white', 'Setujui', `setujuiPinjam(${jsArg(l.id)})`) +
+        tombol('bg-rose-50 text-rose-700', 'Tolak', `tolakPinjam(${jsArg(l.id)})`))).join('') : kosong('Tidak ada pengajuan.');
+
+      const kembali = urut(pinjamList.filter(l => l.status === 'menunggu_kembali'));
+      document.getElementById('pinjamKembali').innerHTML = kembali.length ? kembali.map(l => kartu(l,
+        l.kondisiKembali && l.kondisiKembali !== 'Baik' ? tag('bg-rose-100 text-rose-800', 'Rusak · tanggung jawab peminjam') : '',
+        `<p class="text-[11px] text-slate-700">Kondisi: <b>${esc(l.kondisiKembali || 'Baik')}</b>${l.keteranganKembali ? ' · ' + esc(l.keteranganKembali) : ''}</p>`,
+        tombol('bg-navy text-white', 'Konfirmasi kembali', `konfirmasiKembali(${jsArg(l.id)})`))).join('') : kosong('Tidak ada pengembalian yang menunggu.');
+
+      const dipinjam = urut(pinjamList.filter(l => l.status === 'dipinjam'));
+      document.getElementById('pinjamDipinjam').innerHTML = dipinjam.length ? dipinjam.map(l => {
+        const telat = l.tglJatuhTempo && l.tglJatuhTempo < hariIni;
+        const tags = (telat ? tag('bg-rose-100 text-rose-800', 'Terlambat') : '') + (l.teguran ? tag('bg-amber-100 text-amber-800', 'Sudah ditegur') : '');
+        const aksi = [
+          tombol('bg-emerald-50 text-emerald-700', 'Kirim info WA', `bukaWa(${jsArg(l.id)},'setujui')`),
+          tombol('bg-emerald-600 text-white', 'Kirim pengingat WA', `bukaWa(${jsArg(l.id)},'pengingat')`),
+          telat && !l.teguran ? tombol('bg-amber-500 text-white', 'Catat teguran', `catatTeguran(${jsArg(l.id)})`) : '',
+          tombol('bg-slate-100 text-slate-700', 'Tandai sudah kembali', `konfirmasiKembali(${jsArg(l.id)})`)
+        ].join('');
+        return kartu(l, tags, `<p class="text-[11px] text-slate-700">Kembali paling lambat: <b>${esc(tglTampil(l.tglJatuhTempo))}</b></p>`, aksi);
+      }).join('') : kosong('Tidak ada barang yang sedang dipinjam.');
+
+      const riwayat = urut(pinjamList.filter(l => l.status === 'kembali' || l.status === 'ditolak')).slice(0, 15);
+      document.getElementById('pinjamRiwayat').innerHTML = riwayat.length ? riwayat.map(l => {
+        const rusak = l.kondisiKembali && l.kondisiKembali !== 'Baik';
+        const tags = l.status === 'ditolak' ? tag('bg-rose-100 text-rose-800', 'Ditolak') : tag('bg-emerald-100 text-emerald-800', 'Sudah kembali')
+          + (rusak ? tag('bg-rose-100 text-rose-800', 'Rusak · tanggung jawab peminjam') : '')
+          + (l.teguran ? tag('bg-amber-100 text-amber-800', 'Sudah ditegur') : '');
+        const aksi = rusak && !l.kondisiDicek ? tombol('bg-navy text-white', 'Tandai kondisi sudah dicek di menu Aset', `tandaiKondisiDicek(${jsArg(l.id)})`) : '';
+        const body = rusak && !l.kondisiDicek ? `<p class="text-[11px] text-amber-800">Ubah kondisi aset di menu Aset, lalu tandai sudah dicek.</p>` : '';
+        return kartu(l, tags, body, aksi);
+      }).join('') : kosong('Belum ada riwayat.');
+    }
+
+    function pesanSetujui(l) {
+      return `Assalamu'alaikum ${l.peminjamNama}. Pinjaman ${l.itemNama} (${l.seri}) disetujui. Kembalikan paling lambat ${tglTampil(l.tglJatuhTempo)} melalui scan QR barang. Keterlambatan dikenai teguran dan kerusakan menjadi tanggung jawab peminjam. Terima kasih. - SIM Sarpras SRT 1 Sampang`;
+    }
+
+    function pesanPengingat(l) {
+      const telat = l.tglJatuhTempo && l.tglJatuhTempo < tglIso(new Date());
+      let t = `Assalamu'alaikum ${l.peminjamNama}. Pengingat dari SIM Sarpras SRT 1 Sampang: barang ${l.itemNama} (${l.seri}) harus dikembalikan paling lambat ${tglTampil(l.tglJatuhTempo)}.`;
+      if (telat) t += ' Peminjaman ini sudah melewati batas waktu dan dikenai teguran.';
+      t += ' Kerusakan barang menjadi tanggung jawab peminjam. Terima kasih.';
+      return t;
+    }
+
+    function bukaWa(id, jenis) {
+      if (!isAdminUser()) return;
+      const l = pinjamList.find(x => x.id === id);
+      if (!l || !l.peminjamWa) return showToast('Nomor WA peminjam tidak tersedia.', 'info');
+      const pesan = jenis === 'setujui' ? pesanSetujui(l) : pesanPengingat(l);
+      window.open(`https://wa.me/${l.peminjamWa}?text=${encodeURIComponent(pesan)}`, '_blank', 'noopener');
+    }
+
+    async function catatTeguran(id) {
+      if (!isAdminUser()) return;
+      try {
+        await updateDoc(doc(db, 'peminjaman', id), { teguran: true, tegurDiberiAt: serverTimestamp() });
+        showToast('Teguran dicatat. Kirim pengingat WA bila perlu.');
+      } catch (err) {
+        showToast('Gagal mencatat teguran: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function tandaiKondisiDicek(id) {
+      if (!isAdminUser()) return;
+      try {
+        await updateDoc(doc(db, 'peminjaman', id), { kondisiDicek: true, kondisiDicekAt: serverTimestamp() });
+        showToast('Kondisi aset ditandai sudah dicek.');
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function setujuiPinjam(id) {
+      if (!isAdminUser()) return;
+      const l = pinjamList.find(x => x.id === id);
+      if (!l) return;
+      const aktif = asetPinjamAdmin[l.seri];
+      if (aktif && aktif.status && aktif.status !== 'tersedia') return showToast('Barang ini sedang dipinjam atau menunggu pengembalian.', 'info');
+      const hariIni = tglIso(new Date());
+      const jatuh = tambahHariIso(hariIni, 1);
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, 'peminjaman', id), { status: 'dipinjam', tglPinjam: hariIni, tglJatuhTempo: jatuh, disetujuiOleh: 'Waka Sarpras', disetujuiAt: serverTimestamp() });
+        batch.set(doc(db, 'aset_pinjam', l.seri), {
+          nama: l.itemNama || '-', kode: l.seri, status: 'dipinjam', loanId: id,
+          peminjamUid: l.peminjamUid, peminjamNama: l.peminjamNama,
+          tglPinjam: hariIni, tglJatuhTempo: jatuh, disetujuiOleh: 'Waka Sarpras', updatedAt: serverTimestamp()
+        });
+        batch.delete(doc(db, 'pengajuan_pinjam', `${l.peminjamUid}__${l.seri}`));
+        await batch.commit();
+        showToast(`Pinjam disetujui. Kembali paling lambat ${tglTampil(jatuh)}. Kirim info WA ke peminjam.`);
+      } catch (err) {
+        showToast('Gagal menyetujui: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function tolakPinjam(id) {
+      if (!isAdminUser()) return;
+      const l = pinjamList.find(x => x.id === id);
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, 'peminjaman', id), { status: 'ditolak', ditolakAt: serverTimestamp() });
+        if (l) batch.delete(doc(db, 'pengajuan_pinjam', `${l.peminjamUid}__${l.seri}`));
+        await batch.commit();
+        showToast('Pengajuan pinjam ditolak.');
+      } catch (err) {
+        showToast('Gagal menolak: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function konfirmasiKembali(id) {
+      if (!isAdminUser()) return;
+      const l = pinjamList.find(x => x.id === id);
+      if (!l) return;
+      try {
+        const rusak = l.kondisiKembali && l.kondisiKembali !== 'Baik';
+        const batch = writeBatch(db);
+        const perubahan = { status: 'kembali', kembaliAt: serverTimestamp(), kembaliDikonfirmasiOleh: 'Waka Sarpras' };
+        if (rusak) { perubahan.tanggungJawab = 'peminjam'; perubahan.kondisiDicek = false; }
+        batch.update(doc(db, 'peminjaman', id), perubahan);
+        batch.set(doc(db, 'aset_pinjam', l.seri), {
+          nama: l.itemNama || '-', kode: l.seri, status: 'tersedia', loanId: '',
+          peminjamUid: '', peminjamNama: '', tglJatuhTempo: '', disetujuiOleh: '', updatedAt: serverTimestamp()
+        });
+        await batch.commit();
+        showToast(rusak ? 'Barang kembali rusak. Tanggung jawab peminjam. Ubah kondisi di menu Aset, lalu tandai sudah dicek.' : 'Barang dikonfirmasi kembali dan tersedia.');
+      } catch (err) {
+        showToast('Gagal mengonfirmasi: ' + (err.message || err), 'info');
+      }
+    }
+
+    function openPinjamMenu() {
+      if (appState.currentMode !== 'desktop') switchAppMode('desktop');
+      setHeaderActiveTab('users');
+      setActiveSidebar('sideBtnPinjam');
+      setTimeout(() => scrollToSection('secPinjam'), 80);
+    }
+
     function renderAll() {
       syncUnitDropdowns();
       renderPortal();
@@ -3534,7 +3962,7 @@
       renderUnitsManager();
     }
 
-    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secConsumables', 'secBendAset', 'secPanduan', 'secManageUnits', 'secUsers'];
+    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secConsumables', 'secBendAset', 'secPanduan', 'secManageUnits', 'secPinjam', 'secUsers'];
     let activePanel = 'secOverview';
 
     function scrollToSection(id) {
@@ -3553,6 +3981,7 @@
     }
 
     function switchAppMode(mode) {
+      if (asetParam) { showAsetView(true); return; }
       if (mode === 'mobile' && !isApproved()) mode = 'portal';
       if (mode === 'desktop' && !isAdminUser() && !isBendahara()) mode = 'portal';
       appState.currentMode = mode;
@@ -4713,8 +5142,24 @@
       return !!currentUser && (isAdminUser() || memberStatus === 'approved');
     }
 
+    function ambilAsetKembali() {
+      try {
+        const v = sessionStorage.getItem('asetKembali');
+        sessionStorage.removeItem('asetKembali');
+        return v ? JSON.parse(v) : null;
+      } catch (e) { return null; }
+    }
+
     function applyAccess() {
       renderHeaderAuth();
+      if (!asetParam && currentUser) {
+        const k = ambilAsetKembali();
+        if (k && k.seri) {
+          asetParam = k.seri; asetNamaParam = k.n || '';
+          history.replaceState(null, '', `${location.pathname}?aset=${encodeURIComponent(k.seri)}&n=${encodeURIComponent(asetNamaParam)}`);
+        }
+      }
+      if (asetParam) { showAsetView(true); pantauAsetPublik(); renderAsetPublik(); return; }
       let next = 'guest';
       if (currentUser) {
         if (isAdminUser()) next = 'admin';
@@ -4747,6 +5192,7 @@
       if (unsubAdminUid) unsubAdminUid();
       unsubUsers = unsubAdmins = unsubAdminUid = null;
       extraAdmin = false;
+      stopPinjamAdmin();
       if (unsubBendahara) unsubBendahara();
       if (unsubBendaharaUid) unsubBendaharaUid();
       unsubBendahara = unsubBendaharaUid = null;
@@ -4777,6 +5223,7 @@
         unsubBendahara = onSnapshot(collection(db, 'bendahara'), (snapshot) => {
           renderBendaharaList(snapshot.docs.map(d => ({ id: d.id, label: d.data().name ? `${d.data().name} (${d.data().email || d.id})` : d.id })));
         }, err => showToast('Gagal memuat daftar bendahara: ' + err.message, 'info'));
+        startPinjamAdmin();
         return;
       }
 
@@ -4890,6 +5337,8 @@
         showToast('Gagal mencabut bendahara: ' + err.message, 'info');
       }
     }
+
+    if (asetParam) { showAsetView(true); pantauAsetPublik(); renderAsetPublik(); }
 
     if (auth) {
       onAuthStateChanged(auth, (user) => {
@@ -5035,6 +5484,8 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
+      openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin,
+      setujuiPinjam, tolakPinjam, konfirmasiKembali, bukaWa, catatTeguran, tandaiKondisiDicek,
       openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, renderBendAsetAtauHP, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
