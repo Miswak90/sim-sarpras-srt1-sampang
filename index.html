@@ -588,7 +588,9 @@
                   <input id="pakaiQty" type="number" min="1" required placeholder="Jumlah dipakai" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                   <input id="pakaiDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 </div>
-                <input id="pakaiKet" maxlength="200" placeholder="Keterangan (mis: UKS, Kelas 7A)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="pakaiPengambil" required maxlength="120" placeholder="Diambil oleh (nama pengambil)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="pakaiPeruntukan" required maxlength="120" placeholder="Peruntukan (mis: UKS, Kelas 7A)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="pakaiKet" maxlength="200" placeholder="Catatan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Catat Pemakaian</button>
               </form>
             </div>
@@ -2463,6 +2465,11 @@
       return (item.distributions || []).reduce((t, d) => t + (Number(d.qty) || 0), 0);
     }
 
+    function barisPemakaian(i, p) {
+      const untuk = p.peruntukan || p.keterangan || '-';
+      return `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)} · Diambil oleh ${esc(p.pengambil || '-')} · Untuk ${esc(untuk)}${p.keterangan && p.peruntukan ? ' (' + esc(p.keterangan) + ')' : ''}</p>`;
+    }
+
     function jumlahTerpakai(item) {
       if (item.verifikasi === 'habis_pakai') return (item.pemakaian || []).reduce((t, p) => t + (Number(p.qty) || 0), 0);
       return distributedOf(item);
@@ -2959,14 +2966,14 @@
       if (isBendahara()) return renderLaporanBendahara(items, { mode: 'hp', listId: 'consumablesList', kpiId: 'consumablesKpi', waktuId: 'consumablesWaktu', cariId: 'consumablesCari',
         kosong: '<p class="text-xs text-slate-400 text-center py-6">Belum ada barang habis pakai. Barang dari Bendahara yang diverifikasi sebagai habis pakai tampil di sini.</p>' });
       list.innerHTML = items.length ? items.map(i => {
-        const pakai = (i.pemakaian || []).slice(-3).reverse();
+        const pakai = (i.pemakaian || []).slice(-5).reverse();
         const bisaHapus = jumlahTerpakai(i) === 0;
         return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
           <div>
             <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· stok ${esc(i.remaining)} dari ${esc(i.qty)} ${esc(i.satuan || '')}</span></p>
             <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Sumber: ${esc(i.sumberPengadaan || '-')} · Masuk ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
           </div>
-          ${pakai.length ? `<div class="border-t border-slate-200 pt-2 space-y-1">${pakai.map(p => `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)}${p.keterangan ? ' · ' + esc(p.keterangan) : ''}</p>`).join('')}</div>` : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>'}
+          ${pakai.length ? `<div class="border-t border-slate-200 pt-2 space-y-1">${pakai.map(p => `${barisPemakaian(i, p)}`).join('')}</div>` : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>'}
           <div class="flex gap-2 pt-1">
             <button type="button" onclick="openEditIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Edit</button>
             <button type="button" onclick="deleteIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl ${bisaHapus ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-400'} text-xs font-bold" title="${bisaHapus ? '' : 'Sudah pernah dipakai, tidak bisa dihapus'}">Hapus</button>
@@ -2982,14 +2989,17 @@
       const qty = parseInt(document.getElementById('pakaiQty').value, 10);
       const date = document.getElementById('pakaiDate').value;
       const ket = document.getElementById('pakaiKet').value.trim();
+      const pengambil = document.getElementById('pakaiPengambil').value.trim();
+      const peruntukan = document.getElementById('pakaiPeruntukan').value.trim();
       const item = (appState.incoming || []).find(x => x.id === id && x.verifikasi === 'habis_pakai');
       if (!item) return showToast('Pilih barang habis pakai.', 'info');
       if (!(qty > 0) || qty > (item.remaining || 0)) return showToast(`Jumlah pemakaian harus antara 1 dan ${item.remaining}.`, 'info');
       if (!date) return showToast('Isi tanggal pemakaian.', 'info');
+      if (!pengambil || !peruntukan) return showToast('Isi nama pengambil dan peruntukan.', 'info');
       try {
         await updateDoc(doc(db, 'barang_masuk', id), {
           remaining: item.remaining - qty,
-          pemakaian: [...(item.pemakaian || []), { date, qty, keterangan: ket, by: currentUser.email || '', at: Date.now() }]
+          pemakaian: [...(item.pemakaian || []), { date, qty, pengambil, peruntukan, keterangan: ket, by: currentUser.email || '', at: Date.now() }]
         });
         e.target.reset();
         document.getElementById('pakaiDate').value = todayLocal();
@@ -3070,7 +3080,7 @@
         const sub = o.mode === 'aset'
           ? rincianPenyaluran(i)
           : ((i.pemakaian || []).length
-              ? `<div class="border-t border-slate-200 pt-2 space-y-1">${(i.pemakaian || []).slice(-3).reverse().map(p => `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)}${p.keterangan ? ' · ' + esc(p.keterangan) : ''}</p>`).join('')}</div>`
+              ? `<div class="border-t border-slate-200 pt-2 space-y-1">${(i.pemakaian || []).slice(-5).reverse().map(p => `${barisPemakaian(i, p)}`).join('')}</div>`
               : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>');
         return `<div class="lap-kartu p-3.5 rounded-2xl border border-slate-200 bg-white hover:shadow-md transition-all space-y-2.5" style="animation-delay:${Math.min(idxKartu++, 12) * 60}ms">
           <div class="flex items-start justify-between gap-2">
