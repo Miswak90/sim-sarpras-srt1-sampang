@@ -505,7 +505,7 @@
                   <p class="text-[11px] text-slate-500">Isi nomor surat jalan atau unggah foto bukti, minimal salah satu.</p>
                 </div>
                 <select id="incKategori" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
-                <select id="incSumber" data-bendahara-only class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                <select id="incSumber" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                   <option value="">Sumber pengadaan (wajib)</option>
                   <option value="Biro Umum">Biro Umum</option>
                   <option value="PPK">PPK</option>
@@ -2105,8 +2105,8 @@
       const name = v('incName');
       const kategori = v('incKategori');
       if (!kategori) return showToast('Pilih kategori barang sesuai Buku Panduan Kode Barang.', 'info');
-      const sumberPengadaan = isBendahara() ? v('incSumber') : '';
-      if (isBendahara() && !sumberPengadaan) return showToast('Pilih sumber pengadaan: Biro Umum, PPK, atau Bendahara.', 'info');
+      const sumberPengadaan = v('incSumber');
+      if (!sumberPengadaan) return showToast('Pilih sumber pengadaan: Biro Umum, PPK, atau Bendahara.', 'info');
       const bendaharaExtra = isBendahara() ? { pengadaan: v('incPengadaan'), satuan: v('incSatuan'), harga: parseInt(v('incHarga'), 10) } : null;
       if (bendaharaExtra && !SATUAN_IMPOR.includes(bendaharaExtra.satuan)) return showToast('Pilih satuan barang.', 'info');
       if (bendaharaExtra && !(bendaharaExtra.harga >= 0)) return showToast('Isi Harga Barang dengan angka (boleh 0).', 'info');
@@ -2127,7 +2127,7 @@
           photoUrl = await uploadPhotoToGoogleDrive(dataUrl, `barang_masuk_${name}_${date}.jpg`, '', '', judul);
         }
         await addDoc(collection(db, 'barang_masuk'), {
-          name, kategori, ...(sumberPengadaan ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga } : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
+          name, kategori, ...(sumberPengadaan ? (bendaharaExtra ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga } : { sumberPengadaan }) : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
           supplier: sumberPengadaan ? 'Bendahara' : v('incSupplier'), suratJalan: sumberPengadaan ? (suratJalan || '-') : suratJalan, photoUrl,
           note: v('incNote'), distributions: [],
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
