@@ -610,6 +610,7 @@
                 <input id="consumablesCari" oninput="renderBendAsetAtauHP()" type="search" placeholder="Cari nama barang..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-navy/20" />
               </div>
               <div id="consumablesList" class="space-y-3"></div>
+              <div id="consumablesRiwayat" class="hidden space-y-3 pt-2"></div>
             </div>
           </div>
         </div>
@@ -2970,10 +2971,44 @@
       }
     }
 
+    function renderRiwayatHabis(items) {
+      const box = document.getElementById('consumablesRiwayat');
+      if (!box) return;
+      box.classList.toggle('hidden', !items.length);
+      if (!items.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <p class="text-sm font-black text-navy">Riwayat barang habis</p>
+          <span class="text-xs font-bold text-slate-500">${items.length} jenis sudah habis</span>
+        </div>` + items.map(i => {
+        const riwayat = (i.pemakaian || []).map((p, idx) => ({ p, idx })).slice().reverse();
+        const total = (i.pemakaian || []).reduce((t, p) => t + (Number(p.qty) || 0), 0);
+        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-navy truncate">${esc(i.name)}</p>
+              <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Masuk ${esc(i.date)} · Total dipakai ${esc(total)} dari ${esc(i.qty)} ${esc(i.satuan || '')}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 bg-rose-100 text-rose-700">Habis</span>
+          </div>
+          ${riwayat.length ? `<div class="border-t border-slate-200 pt-2 space-y-1.5">${riwayat.map(({ p, idx }) => `<div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">${barisPemakaian(i, p)}</div>
+            ${isAdminUser() ? `<button type="button" onclick="hapusPemakaian(${jsArg(i.id)}, ${idx})" class="shrink-0 px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>` : ''}
+          </div>`).join('')}</div>` : '<p class="text-[11px] text-slate-400 border-t border-slate-200 pt-2">Tidak ada riwayat pemakaian.</p>'}
+          ${isAdminUser() ? `<div class="flex gap-2 pt-1">
+            <button type="button" onclick="openEditIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Edit</button>
+            <button type="button" onclick="deleteIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>
+          </div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
     function renderConsumables() {
       const list = document.getElementById('consumablesList');
       if (!list) return;
-      const items = (appState.incoming || []).filter(i => i.verifikasi === 'habis_pakai' && (!isBendahara() || i.sumberPengadaan === 'Bendahara'));
+      const semua = (appState.incoming || []).filter(i => i.verifikasi === 'habis_pakai' && (!isBendahara() || i.sumberPengadaan === 'Bendahara'));
+      const items = semua.filter(i => (Number(i.remaining) || 0) > 0);
+      const riwayatHabis = semua.filter(i => (Number(i.remaining) || 0) <= 0);
+      renderRiwayatHabis(riwayatHabis);
       const countEl = document.getElementById('consumablesCount');
       if (countEl) countEl.textContent = `${items.length} jenis barang`;
       const sel = document.getElementById('pakaiItem');
@@ -3218,7 +3253,7 @@
       const filSumber = document.getElementById('incFilterSumber')?.value || '';
       const cocokSumber = i => !filSumber || (filSumber === '__kosong' ? !i.sumberPengadaan : i.sumberPengadaan === filSumber);
       const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0 && jenisVerif(i) === 'aset' && cocokSumber(i));
-      const shown = (appState.incoming || []).filter(i => ((i.remaining || 0) > 0 || (i.distributions || []).length || (i.pemakaian || []).length) && ['aset', 'habis_pakai'].includes(jenisVerif(i)) && cocokSumber(i));
+      const shown = (appState.incoming || []).filter(i => (i.verifikasi === 'habis_pakai' ? (i.remaining || 0) > 0 : ((i.remaining || 0) > 0 || (i.distributions || []).length)) && ['aset', 'habis_pakai'].includes(jenisVerif(i)) && cocokSumber(i));
       const countEl = document.getElementById('incomingCount');
       if (countEl) countEl.textContent = `${open.length} jenis barang · ${open.reduce((t, i) => t + (i.remaining || 0), 0)} unit menunggu`;
       const now = Date.now();
