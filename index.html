@@ -2520,16 +2520,37 @@
       }
     }
 
+    async function hapusPemakaian(id, idx) {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat menghapus riwayat.', 'info');
+      const item = (appState.incoming || []).find(x => x.id === id && x.verifikasi === 'habis_pakai');
+      const p = item?.pemakaian?.[idx];
+      if (!p) return;
+      if (!confirm(`Hapus riwayat pengambilan ${p.qty} ${item.satuan || ''} oleh ${p.pengambil || '-'} (${p.date})? Stok akan dikembalikan ${p.qty}.`)) return;
+      try {
+        await updateDoc(doc(db, 'barang_masuk', id), {
+          remaining: (Number(item.remaining) || 0) + (Number(p.qty) || 0),
+          pemakaian: item.pemakaian.filter((_, k) => k !== idx),
+          updatedAt: serverTimestamp(), updatedBy: currentUser.email || ''
+        });
+        showToast('Riwayat pemakaian dihapus dan stok dikembalikan.');
+      } catch (err) {
+        showToast('Gagal menghapus riwayat: ' + (err.message || err), 'info');
+      }
+    }
+
     async function deleteIncoming(id) {
       if (!isAdminUser()) return showToast('Hanya Admin yang dapat menghapus catatan.', 'info');
       const item = (appState.incoming || []).find(x => x.id === id);
       if (!item) return;
-      if (jumlahTerpakai(item) > 0) {
-        return showToast(item.verifikasi === 'habis_pakai'
-          ? 'Barang yang sudah pernah dipakai tidak bisa dihapus, demi riwayat. Gunakan Edit untuk memperbaikinya.'
-          : 'Catatan yang sudah pernah disalurkan tidak bisa dihapus, demi riwayat. Gunakan Edit untuk memperbaikinya.', 'info');
+      const habis = item.verifikasi === 'habis_pakai';
+      if (!habis && distributedOf(item) > 0) {
+        return showToast('Catatan yang sudah pernah disalurkan tidak bisa dihapus, demi riwayat. Gunakan Edit untuk memperbaikinya.', 'info');
       }
-      if (!confirm(`Hapus catatan barang masuk "${item.name}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+      const n = (item.pemakaian || []).length;
+      const pesan = habis && n
+        ? `Hapus barang habis pakai "${item.name}" beserta ${n} riwayat pemakaiannya? Tindakan ini tidak bisa dibatalkan.`
+        : `Hapus catatan barang masuk "${item.name}"? Tindakan ini tidak bisa dibatalkan.`;
+      if (!confirm(pesan)) return;
       try {
         await deleteDoc(doc(db, 'barang_masuk', id));
         if (item.photoUrl) await deletePhotoFromGoogleDrive(item.photoUrl);
@@ -2966,17 +2987,19 @@
       if (isBendahara()) return renderLaporanBendahara(items, { mode: 'hp', listId: 'consumablesList', kpiId: 'consumablesKpi', waktuId: 'consumablesWaktu', cariId: 'consumablesCari',
         kosong: '<p class="text-xs text-slate-400 text-center py-6">Belum ada barang habis pakai. Barang dari Bendahara yang diverifikasi sebagai habis pakai tampil di sini.</p>' });
       list.innerHTML = items.length ? items.map(i => {
-        const pakai = (i.pemakaian || []).slice(-5).reverse();
-        const bisaHapus = jumlahTerpakai(i) === 0;
+        const pakai = (i.pemakaian || []).map((p, idx) => ({ p, idx })).slice(-5).reverse();
         return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
           <div>
             <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· stok ${esc(i.remaining)} dari ${esc(i.qty)} ${esc(i.satuan || '')}</span></p>
             <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Sumber: ${esc(i.sumberPengadaan || '-')} · Masuk ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
           </div>
-          ${pakai.length ? `<div class="border-t border-slate-200 pt-2 space-y-1">${pakai.map(p => `${barisPemakaian(i, p)}`).join('')}</div>` : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>'}
+          ${pakai.length ? `<div class="border-t border-slate-200 pt-2 space-y-1.5">${pakai.map(({ p, idx }) => `<div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">${barisPemakaian(i, p)}</div>
+            <button type="button" onclick="hapusPemakaian(${jsArg(i.id)}, ${idx})" class="shrink-0 px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
+          </div>`).join('')}</div>` : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>'}
           <div class="flex gap-2 pt-1">
             <button type="button" onclick="openEditIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Edit</button>
-            <button type="button" onclick="deleteIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl ${bisaHapus ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-400'} text-xs font-bold" title="${bisaHapus ? '' : 'Sudah pernah dipakai, tidak bisa dihapus'}">Hapus</button>
+            <button type="button" onclick="deleteIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>
           </div>
         </div>`;
       }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Belum ada barang habis pakai. Barang dari Bendahara yang diverifikasi sebagai habis pakai tampil di sini.</p>';
@@ -4827,7 +4850,7 @@
       cetakBukuPanduan,
       cetakLabelJenis, cetakLabelSeri,
       addIncomingRow, syncIncRow, handleIncRowPhoto, pickIncomingForAsset,
-      setUnitPJ, printBAST, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      setUnitPJ, printBAST, hapusPemakaian, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
