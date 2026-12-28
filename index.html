@@ -592,13 +592,11 @@
                   <input id="pakaiQty" type="number" min="1" required placeholder="Jumlah dipakai" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                   <input id="pakaiDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 </div>
-                <input id="pakaiPengambil" required maxlength="120" placeholder="Diambil oleh (nama pengambil)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <div class="grid grid-cols-2 gap-2">
                   <input id="pakaiPenerima" required maxlength="120" placeholder="Penerima" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                   <input id="pakaiJabatan" required maxlength="120" placeholder="Jabatan" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 </div>
-                <input id="pakaiPeruntukan" required maxlength="120" placeholder="Peruntukan (mis: UKS, Kelas 7A)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                <input id="pakaiKet" maxlength="200" placeholder="Keperluan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input id="pakaiKet" required maxlength="200" placeholder="Keperluan (mis: UKS, Kelas 7A)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition-all">Catat Pemakaian</button>
               </form>
             </div>
@@ -2475,8 +2473,9 @@
     }
 
     function barisPemakaian(i, p) {
-      const untuk = p.peruntukan || p.keterangan || '-';
-      return `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)} · Diambil oleh ${esc(p.pengambil || '-')}${p.penerima ? ' · Penerima ' + esc(p.penerima) + (p.jabatan ? ' (' + esc(p.jabatan) + ')' : '') : ''} · Untuk ${esc(untuk)}${p.keterangan && p.peruntukan ? ' (' + esc(p.keterangan) + ')' : ''}</p>`;
+      const untuk = p.keperluan || p.peruntukan || p.keterangan || '-';
+      const penerimaTxt = p.penerima || p.pengambil || '';
+      return `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)} · Penerima ${esc(penerimaTxt || '-')}${p.jabatan ? ' (' + esc(p.jabatan) + ')' : ''} · Keperluan ${esc(untuk)}</p>`;
     }
 
     function jumlahTerpakai(item) {
@@ -3065,20 +3064,17 @@
       const qty = parseInt(document.getElementById('pakaiQty').value, 10);
       const date = document.getElementById('pakaiDate').value;
       const ket = document.getElementById('pakaiKet').value.trim();
-      const pengambil = document.getElementById('pakaiPengambil').value.trim();
-      const peruntukan = document.getElementById('pakaiPeruntukan').value.trim();
       const penerima = document.getElementById('pakaiPenerima').value.trim();
       const jabatan = document.getElementById('pakaiJabatan').value.trim();
       const item = (appState.incoming || []).find(x => x.id === id && x.verifikasi === 'habis_pakai');
       if (!item) return showToast('Pilih barang habis pakai.', 'info');
       if (!(qty > 0) || qty > (item.remaining || 0)) return showToast(`Jumlah pemakaian harus antara 1 dan ${item.remaining}.`, 'info');
       if (!date) return showToast('Isi tanggal pemakaian.', 'info');
-      if (!pengambil || !peruntukan) return showToast('Isi nama pengambil dan peruntukan.', 'info');
-      if (!penerima || !jabatan) return showToast('Isi penerima dan jabatan.', 'info');
+      if (!penerima || !jabatan || !ket) return showToast('Isi penerima, jabatan, dan keperluan.', 'info');
       try {
         await updateDoc(doc(db, 'barang_masuk', id), {
           remaining: item.remaining - qty,
-          pemakaian: [...(item.pemakaian || []), { date, qty, pengambil, penerima, jabatan, peruntukan, keterangan: ket, by: currentUser.email || '', at: Date.now() }]
+          pemakaian: [...(item.pemakaian || []), { date, qty, penerima, jabatan, keperluan: ket, keterangan: ket, by: currentUser.email || '', at: Date.now() }]
         });
         e.target.reset();
         document.getElementById('pakaiDate').value = todayLocal();
