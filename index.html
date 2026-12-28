@@ -2463,6 +2463,11 @@
       return (item.distributions || []).reduce((t, d) => t + (Number(d.qty) || 0), 0);
     }
 
+    function jumlahTerpakai(item) {
+      if (item.verifikasi === 'habis_pakai') return (item.pemakaian || []).reduce((t, p) => t + (Number(p.qty) || 0), 0);
+      return distributedOf(item);
+    }
+
     function openEditIncoming(id) {
       const item = (appState.incoming || []).find(x => x.id === id);
       if (!item) return;
@@ -2474,9 +2479,10 @@
       set('incEditSupplier', item.supplier);
       set('incEditSJ', item.suratJalan);
       set('incEditNote', item.note);
-      const done = distributedOf(item);
+      const done = jumlahTerpakai(item);
+      const habis = item.verifikasi === 'habis_pakai';
       document.getElementById('incEditHint').textContent = done
-        ? `Sudah disalurkan ${done} unit. Jumlah total tidak boleh kurang dari angka itu.`
+        ? (habis ? `Sudah dipakai ${done} ${item.satuan || 'unit'}. Jumlah total tidak boleh kurang dari angka itu.` : `Sudah disalurkan ${done} unit. Jumlah total tidak boleh kurang dari angka itu.`)
         : '';
       document.getElementById('incomingEditModal').classList.remove('hidden');
     }
@@ -2490,9 +2496,9 @@
       const qty = parseInt(v('incEditQty'), 10);
       const date = v('incEditDate');
       const suratJalan = v('incEditSJ');
-      const done = distributedOf(item);
+      const done = jumlahTerpakai(item);
       if (!name || !(qty > 0) || !date) return showToast('Nama, jumlah, dan tanggal wajib diisi.', 'info');
-      if (qty < done) return showToast(`Jumlah tidak boleh kurang dari ${done} (sudah disalurkan).`, 'info');
+      if (qty < done) return showToast(`Jumlah tidak boleh kurang dari ${done} (sudah ${item.verifikasi === 'habis_pakai' ? 'dipakai' : 'disalurkan'}).`, 'info');
       if (!suratJalan && !item.photoUrl) return showToast('Isi nomor surat jalan, karena catatan ini belum punya foto bukti.', 'info');
       try {
         await updateDoc(doc(db, 'barang_masuk', item.id), {
@@ -2511,8 +2517,10 @@
       if (!isAdminUser()) return showToast('Hanya Admin yang dapat menghapus catatan.', 'info');
       const item = (appState.incoming || []).find(x => x.id === id);
       if (!item) return;
-      if (distributedOf(item) > 0) {
-        return showToast('Catatan yang sudah pernah disalurkan tidak bisa dihapus, demi riwayat. Gunakan Edit untuk memperbaikinya.', 'info');
+      if (jumlahTerpakai(item) > 0) {
+        return showToast(item.verifikasi === 'habis_pakai'
+          ? 'Barang yang sudah pernah dipakai tidak bisa dihapus, demi riwayat. Gunakan Edit untuk memperbaikinya.'
+          : 'Catatan yang sudah pernah disalurkan tidak bisa dihapus, demi riwayat. Gunakan Edit untuk memperbaikinya.', 'info');
       }
       if (!confirm(`Hapus catatan barang masuk "${item.name}"? Tindakan ini tidak bisa dibatalkan.`)) return;
       try {
@@ -2952,12 +2960,17 @@
         kosong: '<p class="text-xs text-slate-400 text-center py-6">Belum ada barang habis pakai. Barang dari Bendahara yang diverifikasi sebagai habis pakai tampil di sini.</p>' });
       list.innerHTML = items.length ? items.map(i => {
         const pakai = (i.pemakaian || []).slice(-3).reverse();
+        const bisaHapus = jumlahTerpakai(i) === 0;
         return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
           <div>
             <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· stok ${esc(i.remaining)} dari ${esc(i.qty)} ${esc(i.satuan || '')}</span></p>
             <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Sumber: ${esc(i.sumberPengadaan || '-')} · Masuk ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
           </div>
           ${pakai.length ? `<div class="border-t border-slate-200 pt-2 space-y-1">${pakai.map(p => `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)}${p.keterangan ? ' · ' + esc(p.keterangan) : ''}</p>`).join('')}</div>` : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>'}
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="openEditIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Edit</button>
+            <button type="button" onclick="deleteIncoming(${jsArg(i.id)})" class="px-3 py-2 rounded-xl ${bisaHapus ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-400'} text-xs font-bold" title="${bisaHapus ? '' : 'Sudah pernah dipakai, tidak bisa dihapus'}">Hapus</button>
+          </div>
         </div>`;
       }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Belum ada barang habis pakai. Barang dari Bendahara yang diverifikasi sebagai habis pakai tampil di sini.</p>';
     }
