@@ -1032,9 +1032,15 @@
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Menunggu persetujuan</h3><div id="pinjamMenunggu" class="space-y-2"></div></div>
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Menunggu konfirmasi pengembalian</h3><div id="pinjamKembali" class="space-y-2"></div></div>
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Sedang dipinjam</h3><div id="pinjamDipinjam" class="space-y-2"></div></div>
-          <div class="space-y-2 pt-3 border-t border-slate-200"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Permintaan barang habis pakai</h3><div id="hbsMenunggu" class="space-y-2"></div></div>
-          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Riwayat permintaan habis pakai</h3><div id="hbsRiwayat" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div></div>
-          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Riwayat <span id="pinjamRiwayatJumlah" class="font-normal normal-case text-slate-500"></span></h3><div id="pinjamRiwayat" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div></div>
+          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Riwayat peminjaman <span id="pinjamRiwayatJumlah" class="font-normal normal-case text-slate-500"></span></h3><div id="pinjamRiwayat" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div></div>
+          <div class="pt-4 border-t-2 border-slate-300 space-y-5">
+            <div>
+              <h2 class="text-base font-black text-navy">Barang Habis Pakai</h2>
+              <p class="text-[11px] text-slate-500">Permintaan dari menu Ajukan pada QR code habis pakai.</p>
+            </div>
+            <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Permintaan menunggu</h3><div id="hbsMenunggu" class="space-y-2"></div></div>
+            <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Riwayat permintaan</h3><div id="hbsRiwayat" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div></div>
+          </div>
         </div>
         <div id="secUsers" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -4055,6 +4061,7 @@
               : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold">Diserahkan ${esc(p.jumlahDisetujui)}</span>`}
           </div>
           <p class="text-[11px] text-slate-600">Pemohon: <b>${esc(p.pemohonNama || '-')}</b> · Keperluan: ${esc(p.keperluan || '-')}</p>
+          <div><button type="button" onclick="hapusRiwayatPermintaanHabis(${jsArg(p.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus riwayat</button></div>
         </div>`).join('') : kosong('Belum ada riwayat permintaan.');
     }
 
@@ -4137,6 +4144,19 @@
       try {
         await deleteDoc(doc(db, 'peminjaman', id));
         showToast('Riwayat pinjaman dihapus.');
+      } catch (err) {
+        showToast('Gagal menghapus riwayat: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function hapusRiwayatPermintaanHabis(id) {
+      if (!isAdminUser()) return;
+      const p = permintaanHabisList.find(x => x.id === id);
+      if (!p || (p.status !== 'diserahkan' && p.status !== 'ditolak')) return showToast('Hanya riwayat permintaan yang sudah diserahkan atau ditolak yang bisa dihapus.', 'info');
+      if (!confirm(`Hapus riwayat permintaan ${p.itemNama || '-'} dari ${p.pemohonNama || '-'}?`)) return;
+      try {
+        await deleteDoc(doc(db, 'permintaan_habis', id));
+        showToast('Riwayat permintaan dihapus.');
       } catch (err) {
         showToast('Gagal menghapus riwayat: ' + (err.message || err), 'info');
       }
@@ -5877,7 +5897,7 @@
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
       openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin, ajukanPermintaanHabis, serahkanPermintaanHabis, setJenisPengajuan, cetakPosterPermintaanHabis, bukaAjukanDariQrHabis, aturJenisIncoming, tolakPermintaanHabis,
-      setujuiPinjam, tolakPinjam, konfirmasiKembali, bukaWa, catatTeguran, tandaiKondisiDicek, hapusRiwayatPinjam,
+      setujuiPinjam, tolakPinjam, konfirmasiKembali, bukaWa, catatTeguran, tandaiKondisiDicek, hapusRiwayatPinjam, hapusRiwayatPermintaanHabis,
       openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, renderBendAsetAtauHP, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
