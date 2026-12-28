@@ -561,6 +561,16 @@
               </div>
               <div id="incomingList" class="space-y-3"></div>
             </div>
+            <div data-bendahara-only class="lg:col-span-7 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-black text-navy">Menunggu Verifikasi Admin</h2>
+                  <p class="text-[11px] text-slate-500">Barang yang Anda catat dan belum diverifikasi Admin. Setelah diverifikasi, barang pindah ke menu Aset atau Barang Habis Pakai.</p>
+                </div>
+                <span id="bendMenungguCount" class="text-xs font-bold text-slate-500 shrink-0"></span>
+              </div>
+              <div id="bendMenungguList" class="space-y-3"></div>
+            </div>
           </div>
         </div>
 
@@ -1573,6 +1583,7 @@
       document.body.classList.toggle('peran-bendahara', bendahara);
       // Peran bisa baru diketahui setelah data barang sudah dirender, jadi laporan dirender ulang di sini.
       if (typeof renderBendAsetAtauHP === 'function') renderBendAsetAtauHP();
+      if (typeof renderBendMenunggu === 'function') renderBendMenunggu();
       renderProfilMobile();
 
       if (adminBanner) {
@@ -3103,7 +3114,33 @@
       XLSX.writeFile(wb, `barang_masuk_bendahara_${todayLocal()}.xlsx`);
     }
 
+    function renderBendMenunggu() {
+      const list = document.getElementById('bendMenungguList');
+      if (!list) return;
+      const items = (appState.incoming || []).filter(i => i.verifikasi === 'menunggu' && i.sumberPengadaan === 'Bendahara');
+      const countEl = document.getElementById('bendMenungguCount');
+      if (countEl) countEl.textContent = `${items.length} barang sedang menunggu`;
+      list.innerHTML = items.length ? items.map(i => {
+        const photo = safeUrl(i.photoUrl);
+        const harga = Number(i.harga) ? 'Rp ' + Number(i.harga).toLocaleString('id-ID') : '';
+        return `<div class="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/50 space-y-1.5">
+          <div class="flex items-start gap-3">
+            ${photo ? `<img src="${photo}" alt="Bukti" class="w-14 h-14 rounded-xl object-cover shrink-0" />` : ''}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-xs font-bold text-navy truncate">${esc(i.name)}</p>
+                <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-400 text-navy-dark text-[10px] font-black">Sedang menunggu</span>
+              </div>
+              <p class="text-[11px] text-slate-500">${esc(i.kategori || '')} · ${esc(i.qty)} ${esc(i.satuan || '')}${harga ? ' · ' + harga : ''}</p>
+              <p class="text-[11px] text-slate-500">Masuk ${esc(i.date || '')}${i.pengadaan ? ' · ' + esc(i.pengadaan) : ''}</p>
+            </div>
+          </div>
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Tidak ada barang yang menunggu verifikasi.</p>';
+    }
+
     function renderIncoming() {
+      renderBendMenunggu();
       refreshIncomingOptions();
       renderVerifikasi();
       renderConsumables();
