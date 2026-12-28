@@ -3240,7 +3240,21 @@
       }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Tidak ada barang yang menunggu verifikasi.</p>';
     }
 
+    // Data lama mungkin belum punya field sisa stok: hitung dari jumlah dikurangi pemakaian/penyaluran.
+    function normalisasiSisa(items) {
+      items.forEach(i => {
+        if (i.remaining === undefined || i.remaining === null || i.remaining === '') {
+          const terpakai = i.verifikasi === 'habis_pakai'
+            ? (i.pemakaian || []).reduce((t, p) => t + (Number(p.qty) || 0), 0)
+            : (i.distributions || []).reduce((t, d) => t + (Number(d.qty) || 0), 0);
+          i.remaining = Math.max(0, (Number(i.qty) || 0) - terpakai);
+        }
+      });
+      return items;
+    }
+
     function renderIncoming() {
+      normalisasiSisa(appState.incoming || []);
       renderBendMenunggu();
       refreshIncomingOptions();
       renderVerifikasi();
