@@ -955,72 +955,13 @@
             </div>
             <span id="badgeAssetsCount" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold self-start sm:self-auto">0 Aset</span>
           </div>
-          <div class="grid lg:grid-cols-12 gap-5">
-            <form onsubmit="submitNewAsset(event)" class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-              <h3 class="text-xs font-black text-navy uppercase tracking-wider">Tambah Aset Baru</h3>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-                  <select id="assetUnit" onchange="syncRoomSuggestions('assetUnit', 'assetRoomList'); fillAssetPJ()" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
-                    <option value="SRD">SRD</option>
-                    <option value="SRMP">SRMP</option>
-                    <option value="SRMA">SRMA</option>
-                    <option value="Asrama Guru & Tendik">Asrama Guru &amp; Tendik</option>
-                    <option value="Asrama Siswa Putra & Putri">Asrama Siswa Putra &amp; Putri</option>
-                    <option value="Dapur & Ruang Makan Siswa">Dapur &amp; Ruang Makan Siswa</option>
-                    <option value="Area Bersama">Area Bersama</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Kondisi</label>
-                  <select id="assetCondition" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
-                    <option value="Baik">Baik</option>
-                    <option value="Rusak Ringan">Rusak Ringan</option>
-                    <option value="Rusak Berat">Rusak Berat</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-                <input id="assetRoom" list="assetRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                <datalist id="assetRoomList"></datalist>
-                <div id="assetRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                <div class="col-span-3">
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Ambil dari barang masuk (opsional)</label>
-                  <select id="assetFromIncoming" onchange="pickIncomingForAsset()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
-                    <option value="">— Input manual —</option>
-                  </select>
-                </div>
-                <div class="col-span-2">
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Aset</label>
-                  <input id="assetName" type="text" required placeholder="Contoh: Meja Belajar Siswa" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
-                  <input id="assetQty" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                </div>
-              </div>
-              <div id="assetPenerimaWrap" class="hidden grid grid-cols-2 gap-2">
-                <input id="assetPenerima" maxlength="100" placeholder="Nama penerima" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                <input id="assetJabatan" maxlength="100" placeholder="Jabatan penerima" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-                <input id="assetNip" maxlength="30" placeholder="Nomor Induk Pegawai (opsional)" class="col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Aset (Opsional)</label>
-                <input id="assetPhotoInput" type="file" accept="image/*" onchange="handleAssetPhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white hover:file:bg-navy-dark cursor-pointer" />
-              <p class="mt-1.5 text-[11px] text-slate-500 leading-relaxed">Pakai Timemark untuk foto ber-stempel waktu: buka aplikasi Timemark, ambil foto, lalu pilih hasilnya dari galeri di atas.</p>
-                <img id="assetPhotoPreview" alt="Preview Aset" class="hidden w-full max-h-40 object-cover rounded-xl mt-2 border border-slate-200" />
-              </div>
-              <button id="btnSubmitAsset" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-all">Simpan Aset</button>
-            </form>
-
-            <div class="lg:col-span-7 space-y-3">
-              <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar Aset Terdaftar</h3>
-              <div id="adminAssetsList" class="grid sm:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
-            </div>
+          <div class="rounded-2xl bg-sky-50 border border-sky-100 px-4 py-3 text-[11px] text-sky-900 leading-relaxed">
+            Aset masuk ke daftar ini otomatis setelah <b>penyaluran dari menu Barang Masuk</b> dan Berita Acara Serah Terima (BAST) tersimpan. Penambahan manual tidak tersedia.
           </div>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar Aset Terdaftar</h3>
+          </div>
+          <div id="adminAssetsList" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
         </div>
 
         <!-- Kelola & Template Pendaftaran User -->
@@ -1590,7 +1531,6 @@
     let secondaryAuth = null;
     let authTabMode = 'login';
     let pendingDamagePhoto = '';
-    let pendingAssetPhoto = '';
     let lastHeaderTabBeforeExport = 'desktop';
     let lastSidebarBeforeExport = 'sideBtnDamages';
     let pendingEditUserId = null;
@@ -1874,7 +1814,6 @@
         'desktopUnitFilter',
         'mobDmgUnit',
         'mobReqUnit',
-        'assetUnit',
         'editUserUnit',
         'editDmgUnit',
         'editReqUnit',
@@ -1895,7 +1834,6 @@
       });
       syncRoomSuggestions('mobDmgUnit', 'mobDmgRoomList');
       syncRoomSuggestions('mobReqUnit', 'mobReqRoomList');
-      syncRoomSuggestions('assetUnit', 'assetRoomList');
     }
 
     function syncRoomSuggestions(unitSelectId, datalistId) {
@@ -1908,8 +1846,7 @@
 
       const chipMap = {
         mobDmgRoomList: { inputId: 'mobDmgRoom', chipId: 'mobDmgRoomChips' },
-        mobReqRoomList: { inputId: 'mobReqRoom', chipId: 'mobReqRoomChips' },
-        assetRoomList: { inputId: 'assetRoom', chipId: 'assetRoomChips' }
+        mobReqRoomList: { inputId: 'mobReqRoom', chipId: 'mobReqRoomChips' }
       };
       const cfg = chipMap[datalistId];
       if (!cfg) return;
@@ -3389,7 +3326,7 @@
     function renderIncoming() {
       normalisasiSisa(appState.incoming || []);
       renderBendMenunggu();
-      refreshIncomingOptions();
+      refreshUnitOptions();
       renderVerifikasi();
       renderConsumables();
       renderBendAset();
@@ -3452,15 +3389,6 @@
       document.getElementById('incRows').innerHTML = '';
       addIncomingRow(id);
       document.getElementById('incomingModal').classList.remove('hidden');
-    }
-
-    function fillAssetPJ() {
-      if (!linkedIncomingId) return;
-      const pj = pjUserOf(document.getElementById('assetUnit').value);
-      if (!pj) return;
-      document.getElementById('assetPenerima').value = pj.name || '';
-      document.getElementById('assetJabatan').value = pj.jabatan || '';
-      document.getElementById('assetNip').value = pj.nip || '';
     }
 
     function openEditDistribution(itemId, idx) {
@@ -4479,12 +4407,6 @@
       pendingDamagePhoto = preparePhoto(e.target, 'mobDmgPhotoPreview');
     }
 
-    function handleAssetPhotoSelect(e) {
-      pendingAssetPhoto = preparePhoto(e.target, 'assetPhotoPreview');
-    }
-
-    let linkedIncomingId = null;
-
     function refreshUnitOptions() {
       const unitSel = document.getElementById('lokUnit');
       if (!unitSel) return;
@@ -4537,86 +4459,6 @@
         showToast(`Ruangan "${nama}" ditambahkan ke ${unitName}.`);
       } catch (err) {
         showToast('Gagal menambah ruangan: ' + (err.message || err), 'info');
-      }
-    }
-
-    function refreshIncomingOptions() {
-      refreshUnitOptions();
-      const sel = document.getElementById('assetFromIncoming');
-      if (!sel) return;
-      const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0 && jenisVerif(i) === 'aset');
-      sel.innerHTML = '<option value="">— Input manual —</option>' + open.map(i =>
-        `<option value="${esc(i.id)}">${esc(i.name)} (sisa ${esc(i.remaining)})</option>`).join('');
-      if (linkedIncomingId && !open.some(i => i.id === linkedIncomingId)) linkedIncomingId = null;
-      sel.value = linkedIncomingId || '';
-    }
-
-    function pickIncomingForAsset() {
-      const id = document.getElementById('assetFromIncoming').value;
-      const item = (appState.incoming || []).find(i => i.id === id);
-      linkedIncomingId = item ? item.id : null;
-      document.getElementById('assetPenerimaWrap').classList.toggle('hidden', !item);
-      if (!item) return;
-      document.getElementById('assetName').value = item.name;
-      fillAssetPJ();
-      const q = document.getElementById('assetQty');
-      q.value = item.remaining;
-      q.max = item.remaining;
-    }
-
-    async function submitNewAsset(e) {
-      e.preventDefault();
-      if (!isAdminUser()) return showToast('Hanya Admin yang dapat menambah aset.', 'info');
-      const unit = document.getElementById('assetUnit').value;
-      const condition = document.getElementById('assetCondition').value;
-      const room = pickRoom(unit, document.getElementById('assetRoom').value);
-      if (room === null) return;
-      const name = document.getElementById('assetName').value.trim();
-      const qty = parseInt(document.getElementById('assetQty').value, 10) || 1;
-      const linked = linkedIncomingId ? (appState.incoming || []).find(i => i.id === linkedIncomingId) : null;
-      let penerima = '', jabatan = '', nip = '';
-      if (linked) {
-        penerima = document.getElementById('assetPenerima').value.trim();
-        jabatan = document.getElementById('assetJabatan').value.trim();
-        nip = document.getElementById('assetNip').value.trim();
-        if (!penerima) return showToast('Isi nama penerima untuk barang dari barang masuk.', 'info');
-        if (qty > linked.remaining) return showToast(`Jumlah melebihi sisa barang masuk (${linked.remaining}).`, 'info');
-      }
-      const btn = document.getElementById('btnSubmitAsset');
-      if (btn) btn.disabled = true;
-      try {
-        let photoUrl = '';
-        if (pendingAssetPhoto) {
-          showToast('Mengunggah foto aset ke Google Drive...', 'info');
-          photoUrl = await uploadPhotoToGoogleDrive(await pendingAssetPhoto, `aset_${unit}_${name}.jpg`, unit, room);
-        }
-        const distId = linked ? newDistId() : '';
-        await addDoc(collection(db, 'aset'), {
-          unit, condition, room, name, qty, photoUrl,
-          ...(linked ? { sumber: 'barang_masuk', sumberId: linked.id, penerima, distId } : {}),
-          createdAt: serverTimestamp(),
-          createdBy: currentUser.email || ''
-        });
-        if (linked) {
-          await updateDoc(doc(db, 'barang_masuk', linked.id), {
-            remaining: linked.remaining - qty,
-            distributions: [...(linked.distributions || []), {
-              unit, room, qty, penerima, jabatan, nip, distId, date: todayLocal(),
-              itemName: linked.name, suratJalan: linked.suratJalan || '', supplier: linked.supplier || '', masuk: linked.date || '', sumberPengadaan: linked.sumberPengadaan || ''
-            }]
-          });
-          linkedIncomingId = null;
-          document.getElementById('assetPenerimaWrap').classList.add('hidden');
-        }
-        e.target.reset();
-        pendingAssetPhoto = '';
-        const preview = document.getElementById('assetPhotoPreview');
-        if (preview) { preview.src = ''; preview.classList.add('hidden'); }
-        showToast(`Aset "${name}" berhasil disimpan!`);
-      } catch (err) {
-        showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
-      } finally {
-        if (btn) btn.disabled = false;
       }
     }
 
@@ -5132,17 +4974,41 @@
       const assetBadge = document.getElementById('badgeAssetsCount');
       if (assetBadge) assetBadge.textContent = `${assets.length} Aset`;
       if (assetList) {
+        const kondisiCls = k => k === 'Baik' ? 'bg-emerald-100 text-emerald-800' : (k === 'Rusak Berat' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+        const seriTampil = a => {
+          const seri = Array.isArray(a.seri) ? a.seri : [];
+          if (!seri.length) return '-';
+          return seri.length > 1 ? `${esc(seri[0])} – ${esc(seri[seri.length - 1])}` : esc(seri[0]);
+        };
+        const tglBast = a => {
+          const d = a.createdAt?.toDate?.();
+          return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+        };
         assetList.innerHTML = assets.length ? assets.map(a => `
-          <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-            ${safeUrl(a.photoUrl) ? `<img src="${safeUrl(a.photoUrl)}" class="w-full h-28 object-cover rounded-xl border border-slate-200" />` : ''}
-            <p class="font-bold text-navy">${esc(a.name)} (${esc(a.qty)})</p>
-            <p class="text-[11px] text-slate-500">${esc(a.unit)} · ${esc(a.room || '-')} · ${esc(a.condition)}</p>
-            <div class="flex gap-1.5">
+          <article class="flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden text-xs">
+            <div class="h-28 bg-slate-100 border-b border-slate-200 flex items-center justify-center">
+              ${safeUrl(a.photoUrl) ? `<img src="${safeUrl(a.photoUrl)}" alt="Foto ${esc(a.name)}" class="w-full h-full object-cover" />` : '<span class="text-[11px] text-slate-400">Tanpa foto</span>'}
+            </div>
+            <div class="flex-1 p-3 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <p class="font-bold text-navy text-sm leading-snug">${esc(a.name)}</p>
+                <span class="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${esc(a.qty)} unit</span>
+              </div>
+              <p class="text-[11px] text-slate-600">${esc(a.unit || '-')} · ${esc(a.room || '-')}</p>
+              <span class="inline-block px-2 py-0.5 rounded-full ${kondisiCls(a.condition)} text-[10px] font-bold">${esc(a.condition || '-')}</span>
+              <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[11px] pt-1 border-t border-slate-100">
+                <dt class="text-slate-500">Kode</dt><dd class="font-semibold text-slate-800 font-mono truncate">${esc(a.kode || '-')}</dd>
+                <dt class="text-slate-500">Seri</dt><dd class="font-semibold text-slate-800 font-mono truncate">${seriTampil(a)}</dd>
+                <dt class="text-slate-500">Penerima</dt><dd class="font-semibold text-slate-800 truncate">${esc(a.penerima || '-')}</dd>
+                <dt class="text-slate-500">Tanggal</dt><dd class="font-semibold text-slate-800">${tglBast(a)}</dd>
+              </dl>
+            </div>
+            <div class="flex justify-end gap-1.5 px-3 py-2.5 border-t border-slate-200 bg-slate-50">
               <button onclick="openEditAssetModal(${jsArg(a.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
               <button onclick="deleteAssetItem(${jsArg(a.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
             </div>
-          </div>
-        `).join('') : `<p class="col-span-full text-xs text-slate-400 py-4 text-center">Belum ada aset terdaftar.</p>`;
+          </article>
+        `).join('') : `<p class="col-span-full text-xs text-slate-400 py-6 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">Belum ada aset. Aset muncul setelah penyaluran dari Barang Masuk disimpan dengan BAST.</p>`;
       }
     }
 
@@ -5886,7 +5752,7 @@
     Object.assign(window, {
       cetakBukuPanduan,
       cetakLabelJenis, cetakLabelSeri,
-      addIncomingRow, syncIncRow, handleIncRowPhoto, pickIncomingForAsset,
+      addIncomingRow, syncIncRow, handleIncRowPhoto,
       setUnitPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
@@ -5902,7 +5768,7 @@
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
-      handleAssetPhotoSelect, submitNewAsset, submitIncoming, handleIncomingPhotoSelect, openDistribute, fillIncomingRooms, confirmDistribute, deleteAssetItem,
+      submitIncoming, handleIncomingPhotoSelect, openDistribute, fillIncomingRooms, confirmDistribute, deleteAssetItem,
       openEditAssetModal, confirmEditAsset,
       selectManageUnit, submitNewUnit, editUnitItem, deleteUnitItem,
       submitNewRoom, editRoomItem, deleteRoomItem,
