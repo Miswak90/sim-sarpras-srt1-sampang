@@ -404,7 +404,7 @@
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p id="labelEyebrowBeranda" class="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Ringkasan Administrasi</p>
-            <h1 id="judulBeranda" class="text-2xl font-black text-navy tracking-tight">Dashboard Waka Sarpras</h1>
+            <h1 id="judulBeranda" class="text-2xl font-black text-navy tracking-tight">Beranda</h1>
             <p id="subJudulBeranda" class="text-xs text-slate-500 mt-0.5">Kelola laporan kerusakan, persetujuan pengajuan, kondisi aset, dan akun user secara real-time.</p>
           </div>
           <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-2xl border border-slate-200 self-start sm:self-auto">
@@ -587,6 +587,16 @@
                 <h2 class="text-sm font-black text-navy">Stok Barang Habis Pakai</h2>
                 <span id="consumablesCount" class="text-xs font-bold text-slate-500"></span>
               </div>
+              <div data-bendahara-only class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
+                Live · <span id="consumablesWaktu" data-jam-live class="tabular-nums">--:--:--</span>
+              </span>
+                </div>
+                <div id="consumablesKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                <input id="consumablesCari" oninput="renderBendAsetAtauHP()" type="search" placeholder="Cari nama barang..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              </div>
               <div id="consumablesList" class="space-y-3"></div>
             </div>
           </div>
@@ -602,6 +612,14 @@
               </div>
               <span id="bendAsetCount" class="text-xs font-bold text-slate-500 shrink-0"></span>
             </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
+                Live · <span id="bendAsetWaktu" data-jam-live class="tabular-nums">--:--:--</span>
+              </span>
+            </div>
+            <div id="bendAsetKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            <input id="bendAsetCari" oninput="renderBendAsetAtauHP()" type="search" placeholder="Cari nama barang..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-navy/20" />
             <div id="bendAsetList" class="space-y-3"></div>
           </div>
         </div>
@@ -647,7 +665,7 @@
 <header>
   <small>Sekolah Rakyat Terintegrasi 1 Sampang · SIM Sarpras</small>
   <h1>Buku Panduan Standar Kode Barang</h1>
-  <div>Versi dokumen 1.4 (Standar Resmi) · Tahun 2026 · Unit penyusun: Wakil Kepala Sekolah Bidang Sarana &amp; Prasarana</div>
+  <div>Versi dokumen 1.5 (Standar Resmi) · Tahun 2026 · Unit penyusun: Wakil Kepala Sekolah Bidang Sarana &amp; Prasarana</div>
 </header>
 
 <h2>1. Tujuan</h2>
@@ -750,6 +768,29 @@
   <li>Hapus aset hanya jika barang benar-benar sudah tidak ada.</li>
 </ol>
 
+<p><strong>D. Mencatat barang masuk oleh Bendahara</strong></p>
+<ol>
+  <li>Login dengan akun Bendahara. Menu Data berisi form Catat Barang Masuk dan kartu Impor Excel.</li>
+  <li>Pada form manual, isi sumber pengadaan, kategori, nama barang, pengadaan barang, satuan, harga, jumlah, tanggal kwitansi, dan foto (wajib).</li>
+  <li>Atau gunakan template Excel (sheet “Isian”), lalu unggah. Sistem memeriksa seluruh baris. Jika ada satu baris yang tidak valid, seluruh file ditolak dan tidak ada data yang tersimpan. Baris contoh (CONTOH) harus dihapus sebelum diunggah.</li>
+  <li>Barang dari Bendahara berstatus “Menunggu Verifikasi” dan belum muncul pada daftar penyaluran.</li>
+  <li>Bendahara hanya dapat mencatat barang masuk dan melihat laporan. Bendahara tidak dapat menyalurkan, mengubah, atau menghapus barang, maupun mengubah kondisi aset.</li>
+</ol>
+<p><strong>E. Verifikasi barang Bendahara dan barang habis pakai (Admin Waka Sarpras)</strong></p>
+<ol>
+  <li>Pada menu Barang Masuk, bagian “Menunggu Verifikasi dari Bendahara” menampilkan barang baru. Jumlahnya tampil pada badge di sidebar.</li>
+  <li>Klik <strong>Jadikan Aset</strong> untuk barang tetap. Barang masuk daftar Belum Disalurkan dan dapat disalurkan ke unit.</li>
+  <li>Klik <strong>Barang Habis Pakai</strong> untuk barang yang habis dipakai. Barang tersebut masuk menu Barang Habis Pakai.</li>
+  <li>Pemakaian barang habis pakai dicatat melalui <strong>Catat Pemakaian</strong> (tanggal, jumlah, dan keterangan). Sisa stok diperbarui otomatis.</li>
+</ol>
+<p><strong>F. Laporan stok aset dan barang habis pakai (Bendahara)</strong></p>
+<ol>
+  <li>Menu Aset menampilkan barang Bendahara yang sudah diverifikasi sebagai aset, beserta status penyaluran: Belum disalurkan, Sebagian tersalur, atau Tersalur penuh.</li>
+  <li>Menu Barang Habis Pakai menampilkan stok, sisa, dan status Tersedia, Menipis, atau Habis.</li>
+  <li>Kedua laporan bersifat hanya-lihat, memuat ringkasan angka, dan dapat dicari berdasarkan nama barang.</li>
+  <li>Admin dapat mengekspor barang Bendahara ke Excel dengan format template impor melalui tombol <strong>Ekspor Bendahara</strong>.</li>
+</ol>
+
 <h2>9. Catatan penerapan aplikasi</h2>
 <div class="note">
   <p><strong>Yang sudah berjalan di aplikasi:</strong></p>
@@ -758,7 +799,13 @@
     <li>Nomor seri per barang fisik dibuat saat penyaluran dan dilanjutkan per kode jenis, mis. ELK-LAP1226-001 sampai ELK-LAP1226-004 untuk 4 unit.</li>
     <li>Label jenis bisa dicetak setelah penyaluran pertama. Label per barang berukuran 8 cm × 5 cm memuat kode, nama barang, perolehan, nama sekolah, tahun, serta QR code berisi penanggung jawab dan lokasi.</li>
     <li>Foto lampiran serah terima disimpan di Google Drive per unit dan ruang. Folder kosong dihapus otomatis saat fotonya dihapus.</li>
+    <li>Barang dari Bendahara dapat diimpor dari Excel. Sistem menolak seluruh file jika ada baris yang tidak valid.</li>
     <li>Buku panduan ini tersedia di menu Buku Panduan, dapat dicetak, dan dapat diunduh sebagai PDF.</li>
+  </ul>
+  <p><strong>Keputusan (revisi 1.5):</strong></p>
+  <ul>
+    <li>Barang dari Bendahara wajib diverifikasi Admin sebagai aset atau barang habis pakai sebelum disalurkan.</li>
+    <li>Bendahara hanya berwenang mencatat barang masuk dan melihat laporan.</li>
   </ul>
   <p><strong>Keputusan (revisi 1.4):</strong></p>
   <ul>
@@ -1567,7 +1614,7 @@
       txt('labelPanelPill', isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : (bendahara ? 'BENDAHARA' : 'GURU / WALI')));
       txt('labelSideBeranda', bendahara ? 'Beranda' : 'Ringkasan');
       txt('labelEyebrowBeranda', bendahara ? 'Ringkasan Bendahara' : 'Ringkasan Administrasi');
-      txt('judulBeranda', bendahara ? 'Dashboard Bendahara' : 'Dashboard Waka Sarpras');
+      txt('judulBeranda', bendahara ? 'Dashboard Bendahara' : 'Beranda');
       txt('subJudulBeranda', bendahara ? 'Lihat aset dan barang habis pakai dari pengadaan Bendahara yang sudah diverifikasi Admin.' : 'Kelola laporan kerusakan, persetujuan pengajuan, kondisi aset, dan akun user secara real-time.');
       txt('labelSideData', bendahara ? 'Data' : 'Barang Masuk');
       txt('tab_secOverview', bendahara ? 'Beranda' : 'Ringkasan');
@@ -2888,6 +2935,8 @@
           `<option value="${esc(i.id)}">${esc(i.name)} (stok ${esc(i.remaining)} ${esc(i.satuan || '')})</option>`).join('');
         if (pilih.some(i => i.id === cur)) sel.value = cur;
       }
+      if (isBendahara()) return renderLaporanBendahara(items, { mode: 'hp', listId: 'consumablesList', kpiId: 'consumablesKpi', waktuId: 'consumablesWaktu', cariId: 'consumablesCari',
+        kosong: '<p class="text-xs text-slate-400 text-center py-6">Belum ada barang habis pakai. Barang dari Bendahara yang diverifikasi sebagai habis pakai tampil di sini.</p>' });
       list.innerHTML = items.length ? items.map(i => {
         const pakai = (i.pemakaian || []).slice(-3).reverse();
         return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
@@ -2924,24 +2973,73 @@
       }
     }
 
+    // Laporan hidup untuk Bendahara (hanya lihat): ringkasan, pencarian, bilah stok, jam live
+    function jamSekarang() { return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+    setInterval(() => document.querySelectorAll('[data-jam-live]').forEach(el => { el.textContent = jamSekarang(); }), 1000);
+
+    function renderLaporanBendahara(items, o) {
+      const cari = (document.getElementById(o.cariId)?.value || '').trim().toLowerCase();
+      const tampil = items.filter(i => !cari || (i.name || '').toLowerCase().includes(cari));
+      const totalMasuk = items.reduce((t, i) => t + (Number(i.qty) || 0), 0);
+      const totalSisa = items.reduce((t, i) => t + (Number(i.remaining) || 0), 0);
+      const nilai = items.reduce((t, i) => t + (Number(i.harga) || 0) * (Number(i.qty) || 0), 0);
+      const menipis = items.filter(i => i.qty && i.remaining > 0 && i.remaining / i.qty <= 0.2).length;
+      const kpi = o.mode === 'aset'
+        ? [['Jenis barang', items.length, 'text-navy'], ['Total unit masuk', totalMasuk, 'text-navy'], ['Belum disalurkan', totalSisa, 'text-amber-700'], ['Nilai perolehan', 'Rp ' + nilai.toLocaleString('id-ID'), 'text-emerald-700']]
+        : [['Jenis barang', items.length, 'text-navy'], ['Total unit masuk', totalMasuk, 'text-navy'], ['Sisa stok', totalSisa, 'text-emerald-700'], ['Stok menipis', menipis + ' jenis', 'text-amber-700']];
+      const kpiEl = document.getElementById(o.kpiId);
+      if (kpiEl) kpiEl.innerHTML = kpi.map(([l, v, c]) => `
+        <div class="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-3 transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">${l}</p>
+          <p class="text-lg font-black ${c} tabular-nums">${v}</p>
+        </div>`).join('');
+      const waktuEl = document.getElementById(o.waktuId);
+      if (waktuEl) waktuEl.textContent = jamSekarang();
+      const list = document.getElementById(o.listId);
+      if (!list) return;
+      if (!items.length) { list.innerHTML = o.kosong; return; }
+      if (!tampil.length) { list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Tidak ada barang yang cocok dengan pencarian.</p>'; return; }
+      list.innerHTML = tampil.map(i => {
+        const qty = Number(i.qty) || 0, sisa = Number(i.remaining) || 0;
+        const pct = qty ? Math.round(sisa / qty * 100) : 0;
+        let st;
+        if (o.mode === 'aset') st = sisa <= 0 ? ['Tersalur penuh', 'bg-emerald-100 text-emerald-700'] : sisa === qty ? ['Belum disalurkan', 'bg-amber-100 text-amber-800'] : ['Sebagian tersalur', 'bg-sky-100 text-sky-700'];
+        else st = sisa <= 0 ? ['Habis', 'bg-rose-100 text-rose-700'] : pct <= 20 ? ['Menipis', 'bg-amber-100 text-amber-800'] : ['Tersedia', 'bg-emerald-100 text-emerald-700'];
+        const harga = i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : '';
+        const sub = o.mode === 'aset'
+          ? ((i.distributions || []).length
+              ? `<div class="border-t border-slate-200 pt-2 space-y-1">${(i.distributions || []).map(d => `<p class="text-[11px] text-slate-600">→ ${esc(d.unit || '-')} · ${esc(d.qty)} ${esc(i.satuan || 'unit')} · kode ${esc(d.kode || '-')} · ${esc(d.date || '')}</p>`).join('')}</div>`
+              : '')
+          : ((i.pemakaian || []).length
+              ? `<div class="border-t border-slate-200 pt-2 space-y-1">${(i.pemakaian || []).slice(-3).reverse().map(p => `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)}${p.keterangan ? ' · ' + esc(p.keterangan) : ''}</p>`).join('')}</div>`
+              : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>');
+        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-white hover:shadow-md transition-all space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-navy truncate">${esc(i.name)}</p>
+              <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Tanggal ${esc(i.date)}${harga}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${st[1]}">${st[0]}</span>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>Sisa ${sisa} dari ${qty} ${esc(i.satuan || 'unit')}</span><span>${pct}%</span></div>
+            <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700" style="width:${pct}%"></div></div>
+          </div>
+          ${sub}
+        </div>`;
+      }).join('');
+    }
+
+    function renderBendAsetAtauHP() { renderConsumables(); renderBendAset(); }
+
     function renderBendAset() {
       const list = document.getElementById('bendAsetList');
       if (!list) return;
       const items = (appState.incoming || []).filter(i => i.sumberPengadaan === 'Bendahara' && jenisVerif(i) === 'aset');
       const countEl = document.getElementById('bendAsetCount');
       if (countEl) countEl.textContent = `${items.length} barang`;
-      list.innerHTML = items.length ? items.map(i => {
-        const dist = i.distributions || [];
-        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-          <div>
-            <p class="text-xs font-bold text-navy">${esc(i.name)} <span class="font-semibold text-slate-500">· ${esc(i.qty)} ${esc(i.satuan || 'unit')} · sisa ${esc(i.remaining)}</span></p>
-            <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Pengadaan: ${esc(i.pengadaan || '-')} · Tanggal ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
-          </div>
-          ${dist.length
-            ? `<div class="border-t border-slate-200 pt-2 space-y-1">${dist.map(d => `<p class="text-[11px] text-slate-600">→ ${esc(d.unit || '-')} · ${esc(d.qty)} ${esc(i.satuan || 'unit')} · kode ${esc(d.kode || '-')} · ${esc(d.date || '')}</p>`).join('')}</div>`
-            : '<p class="text-[11px] text-amber-700">Belum disalurkan ke unit.</p>'}
-        </div>`;
-      }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Belum ada aset dari Bendahara yang diverifikasi Admin.</p>';
+      renderLaporanBendahara(items, { mode: 'aset', listId: 'bendAsetList', kpiId: 'bendAsetKpi', waktuId: 'bendAsetWaktu', cariId: 'bendAsetCari',
+        kosong: '<p class="text-xs text-slate-400 text-center py-6">Belum ada aset dari Bendahara yang diverifikasi Admin.</p>' });
     }
 
     function bukaMenuBendahara(panel, sideBtn) {
@@ -4614,7 +4712,7 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser,
-      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, setUserStatus,
+      openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, renderBendAsetAtauHP, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
