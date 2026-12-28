@@ -2977,6 +2977,18 @@
     function jamSekarang() { return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
     setInterval(() => document.querySelectorAll('[data-jam-live]').forEach(el => { el.textContent = jamSekarang(); }), 1000);
 
+    (function pasangGayaLaporan() {
+      if (document.getElementById('gayaLaporanHidup')) return;
+      const st = document.createElement('style');
+      st.id = 'gayaLaporanHidup';
+      st.textContent = `
+        .lap-kartu { animation: lapMasuk .45s cubic-bezier(.2,.7,.2,1) both; }
+        .lap-bar { transition: width .9s cubic-bezier(.2,.7,.2,1); }
+        @keyframes lapMasuk { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+        @media (prefers-reduced-motion: reduce) { .lap-kartu { animation:none; } .lap-bar { transition:none; } }`;
+      document.head.appendChild(st);
+    })();
+
     function renderLaporanBendahara(items, o) {
       const cari = (document.getElementById(o.cariId)?.value || '').trim().toLowerCase();
       const tampil = items.filter(i => !cari || (i.name || '').toLowerCase().includes(cari));
@@ -2991,7 +3003,7 @@
       if (kpiEl) kpiEl.innerHTML = kpi.map(([l, v, c]) => `
         <div class="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-3 transition-all hover:-translate-y-0.5 hover:shadow-md">
           <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">${l}</p>
-          <p class="text-lg font-black ${c} tabular-nums">${v}</p>
+          <p class="text-lg font-black ${c} tabular-nums" ${typeof v === 'number' ? `data-hitung="${v}"` : ''}>${v}</p>
         </div>`).join('');
       const waktuEl = document.getElementById(o.waktuId);
       if (waktuEl) waktuEl.textContent = jamSekarang();
@@ -2999,6 +3011,7 @@
       if (!list) return;
       if (!items.length) { list.innerHTML = o.kosong; return; }
       if (!tampil.length) { list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Tidak ada barang yang cocok dengan pencarian.</p>'; return; }
+      let idxKartu = 0;
       list.innerHTML = tampil.map(i => {
         const qty = Number(i.qty) || 0, sisa = Number(i.remaining) || 0;
         const pct = qty ? Math.round(sisa / qty * 100) : 0;
@@ -3013,7 +3026,7 @@
           : ((i.pemakaian || []).length
               ? `<div class="border-t border-slate-200 pt-2 space-y-1">${(i.pemakaian || []).slice(-3).reverse().map(p => `<p class="text-[11px] text-slate-600">− ${esc(p.qty)} ${esc(i.satuan || '')} · ${esc(p.date)}${p.keterangan ? ' · ' + esc(p.keterangan) : ''}</p>`).join('')}</div>`
               : '<p class="text-[11px] text-slate-400">Belum ada pemakaian tercatat.</p>');
-        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-white hover:shadow-md transition-all space-y-2.5">
+        return `<div class="lap-kartu p-3.5 rounded-2xl border border-slate-200 bg-white hover:shadow-md transition-all space-y-2.5" style="animation-delay:${Math.min(idxKartu++, 12) * 60}ms">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="text-xs font-bold text-navy truncate">${esc(i.name)}</p>
@@ -3023,11 +3036,25 @@
           </div>
           <div class="space-y-1">
             <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>Sisa ${sisa} dari ${qty} ${esc(i.satuan || 'unit')}</span><span>${pct}%</span></div>
-            <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700" style="width:${pct}%"></div></div>
+            <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="lap-bar h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600" data-pct="${pct}" style="width:0%"></div></div>
           </div>
           ${sub}
         </div>`;
       }).join('');
+      requestAnimationFrame(() => list.querySelectorAll('.lap-bar').forEach(b => { b.style.width = b.dataset.pct + '%'; }));
+      if (kpiEl) kpiEl.querySelectorAll('[data-hitung]').forEach(el => hitungAngka(el));
+    }
+
+    function hitungAngka(el) {
+      const target = Number(el.dataset.hitung);
+      if (!isFinite(target) || target === 0) return;
+      const durasi = 700, mulai = performance.now();
+      const langkah = t => {
+        const k = Math.min(1, (t - mulai) / durasi);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString('id-ID');
+        if (k < 1) requestAnimationFrame(langkah);
+      };
+      requestAnimationFrame(langkah);
     }
 
     function renderBendAsetAtauHP() { renderConsumables(); renderBendAset(); }
