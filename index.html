@@ -531,9 +531,10 @@
                 <input id="incSuratJalan" data-admin-only maxlength="60" placeholder="Nomor surat jalan" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 <div data-admin-only class="space-y-1.5">
                   <label class="block text-[11px] font-bold text-slate-600">Lokasi penempatan barang <span class="font-normal text-rose-600">(wajib)</span></label>
+                  <select id="incUnit" onchange="refreshLokasiOptions()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
                   <div class="flex gap-2">
-                    <select id="incLokasi" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
-                    <button type="button" onclick="tambahLokasiBaru()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">+ Ruangan</button>
+                    <select id="incLokasi" disabled class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs disabled:bg-slate-50 disabled:text-slate-400"></select>
+                    <button type="button" onclick="tambahRuanganDariForm()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">+ Ruangan</button>
                   </div>
                 </div>
                 <div>
@@ -2119,9 +2120,10 @@
       const qty = parseInt(v('incQty'), 10);
       const date = v('incDate');
       const suratJalan = v('incSuratJalan');
+      const unitLokasi = isAdminUser() ? v('incUnit') : '';
       const lokasi = isAdminUser() ? v('incLokasi') : '';
       if (!name || !(qty > 0) || !date) return showToast('Nama, jumlah, dan tanggal wajib diisi.', 'info');
-      if (isAdminUser() && !lokasi) return showToast('Pilih lokasi penempatan barang.', 'info');
+      if (isAdminUser() && (!unitLokasi || !lokasi)) return showToast('Pilih unit dan ruangan penempatan barang.', 'info');
       const btn = document.getElementById('btnSubmitIncoming');
       if (btn) btn.disabled = true;
       try {
@@ -2137,7 +2139,7 @@
         await addDoc(collection(db, 'barang_masuk'), {
           name, kategori, ...(sumberPengadaan ? (bendaharaExtra ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga } : { sumberPengadaan }) : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
           supplier: sumberPengadaan ? 'Bendahara' : v('incSupplier'), suratJalan: sumberPengadaan ? (suratJalan || '-') : suratJalan, photoUrl,
-          note: '', lokasi, distributions: [],
+          note: '', unitLokasi, lokasi, distributions: [],
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
         });
         e.target.reset();
@@ -3319,7 +3321,7 @@
               <p class="text-xs font-bold text-navy">${esc(i.name)} ${habis ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-black align-middle">Habis pakai</span>' : ''}${habis && stokMenipis(i) ? BADGE_MENIPIS : ''} <span class="font-semibold text-slate-500">· sisa ${esc(i.remaining)} dari ${esc(i.qty)}</span></p>
               <p class="text-[11px] text-slate-500">Masuk ${esc(i.date)} (${days} hari lalu)${i.supplier ? ' · ' + esc(i.supplier) : ''}${i.sumberPengadaan ? ' · Sumber: ' + esc(i.sumberPengadaan) : ''}${i.pengadaan ? ' · Pengadaan: ' + esc(i.pengadaan) : ''}${i.satuan ? ' · ' + esc(i.satuan) : ''}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
               <p class="text-[11px] text-slate-500">${i.suratJalan ? 'Surat jalan: ' + esc(i.suratJalan) : 'Tanpa nomor surat jalan'}</p>
-              ${i.lokasi ? `<p class="text-[11px] text-slate-500">Lokasi: ${esc(i.lokasi)}</p>` : ''}
+              ${i.lokasi ? `<p class="text-[11px] text-slate-500">Lokasi: ${esc(i.unitLokasi ? i.unitLokasi + ' · ' : '')}${esc(i.lokasi)}</p>` : ''}
               ${late ? '<p class="text-[11px] font-bold text-rose-700">Sudah lebih dari 7 hari belum disalurkan</p>' : ''}
             </div>
           </div>
@@ -3763,27 +3765,63 @@
 
     let linkedIncomingId = null;
 
-    function tambahLokasiBaru() {
-      const nama = (prompt('Nama ruangan / lokasi penempatan baru:') || '').trim().replace(/\s+/g, ' ');
+    function refreshUnitOptions() {
+      const unitSel = document.getElementById('incUnit');
+      if (!unitSel) return;
+      const cur = unitSel.value;
+      const units = getActiveUnitsData().map(u => u.name);
+      unitSel.innerHTML = '<option value="">— Pilih unit —</option>' + units.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      if (cur && units.includes(cur)) unitSel.value = cur;
+      refreshLokasiOptions();
+    }
+
+    function refreshLokasiOptions() {
+      const unitSel = document.getElementById('incUnit');
+      const roomSel = document.getElementById('incLokasi');
+      if (!unitSel || !roomSel) return;
+      const unit = getActiveUnitsData().find(u => u.name === unitSel.value);
+      const cur = roomSel.value;
+      const rooms = unit ? (unit.rooms || []).map(r => String(r).trim()).filter(Boolean) : [];
+      roomSel.disabled = !unit;
+      roomSel.innerHTML = !unit
+        ? '<option value="">— Pilih unit dulu —</option>'
+        : (rooms.length ? '<option value="">— Pilih ruangan —</option>' : '<option value="">— Belum ada ruangan, tambahkan —</option>')
+          + rooms.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+      if (cur && rooms.includes(cur)) roomSel.value = cur;
+    }
+
+    async function tambahRuanganDariForm() {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat menambah ruangan.', 'info');
+      const unitName = document.getElementById('incUnit').value;
+      if (!unitName) return showToast('Pilih unit terlebih dahulu.', 'info');
+      const nama = (prompt(`Nama ruangan baru di ${unitName}:`) || '').trim().replace(/\s+/g, ' ');
       if (!nama) return;
-      const sel = document.getElementById('incLokasi');
-      const ada = [...sel.options].find(o => o.value.toLowerCase() === nama.toLowerCase());
-      if (ada) { sel.value = ada.value; return; }
-      sel.add(new Option(nama, nama));
-      sel.value = nama;
+      let unit = appState.unitsData.find(u => u.name === unitName);
+      if (!unit) { unit = { id: 'local-' + Date.now(), name: unitName, rooms: [] }; appState.unitsData.push(unit); }
+      if ((unit.rooms || []).some(r => String(r).trim().toLowerCase() === nama.toLowerCase())) {
+        refreshLokasiOptions();
+        document.getElementById('incLokasi').value = (unit.rooms || []).find(r => String(r).trim().toLowerCase() === nama.toLowerCase());
+        return showToast('Ruangan itu sudah ada di unit ini.', 'info');
+      }
+      const updatedRooms = [...(unit.rooms || []), nama];
+      try {
+        if (db && unit.id && !String(unit.id).startsWith('default-') && !String(unit.id).startsWith('local-')) {
+          await updateDoc(doc(db, 'units', unit.id), { rooms: updatedRooms, updatedAt: serverTimestamp() });
+        } else if (db) {
+          const ref = await addDoc(collection(db, 'units'), { name: unit.name, rooms: updatedRooms, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          unit.id = ref.id;
+        }
+        unit.rooms = updatedRooms;
+        refreshLokasiOptions();
+        document.getElementById('incLokasi').value = nama;
+        showToast(`Ruangan "${nama}" ditambahkan ke ${unitName}.`);
+      } catch (err) {
+        showToast('Gagal menambah ruangan: ' + (err.message || err), 'info');
+      }
     }
 
     function refreshIncomingOptions() {
-      const lokasiSel = document.getElementById('incLokasi');
-      if (lokasiSel) {
-        const cur = lokasiSel.value;
-        const daftar = new Set();
-        getActiveUnitsData().forEach(u => (u.rooms || []).forEach(r => { const t = String(r).trim(); if (t) daftar.add(t); }));
-        (appState.incoming || []).forEach(i => { const t = String(i.lokasi || '').trim(); if (t) daftar.add(t); });
-        const urut = [...daftar].sort((a, b) => a.localeCompare(b, 'id'));
-        lokasiSel.innerHTML = '<option value="">— Pilih lokasi —</option>' + urut.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
-        if (cur && urut.includes(cur)) lokasiSel.value = cur;
-      }
+      refreshUnitOptions();
       const sel = document.getElementById('assetFromIncoming');
       if (!sel) return;
       const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0 && jenisVerif(i) === 'aset');
@@ -4955,7 +4993,7 @@
       cetakBukuPanduan,
       cetakLabelJenis, cetakLabelSeri,
       addIncomingRow, syncIncRow, handleIncRowPhoto, pickIncomingForAsset,
-      setUnitPJ, printBAST, hapusPemakaian, isiDataPakai, tambahLokasiBaru, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      setUnitPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
