@@ -260,8 +260,12 @@
 
           <form id="mobTabRequest" onsubmit="submitMobileRequest(event)" class="hidden bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3.5">
             <div>
-              <h3 class="text-base font-black text-navy">Ajukan Kebutuhan Sarpras</h3>
-              <p class="text-[11px] text-slate-500">Usulan akan diteruskan langsung ke Waka Sarpras.</p>
+              <h3 class="text-base font-black text-navy">Ajukan</h3>
+              <p class="text-[11px] text-slate-500">Pilih jenis pengajuan. Usulan akan diteruskan ke Waka Sarpras.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2" role="group" aria-label="Jenis pengajuan">
+              <button type="button" id="jenisBaruBtn" onclick="setJenisPengajuan('baru')" class="py-2.5 px-2 rounded-xl text-xs font-bold border">Barang baru</button>
+              <button type="button" id="jenisTersediaBtn" onclick="setJenisPengajuan('tersedia')" class="py-2.5 px-2 rounded-xl text-xs font-bold border">Barang tersedia (habis pakai)</button>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -272,7 +276,7 @@
                   <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
                 </select>
               </div>
-              <div>
+              <div id="reqPrioritasWrap">
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Prioritas</label>
                 <select id="mobReqPriority" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white">
                   <option>Normal</option><option>Mendesak</option><option>Sangat Mendesak</option>
@@ -285,17 +289,33 @@
               <datalist id="mobReqRoomList"></datalist>
               <div id="mobReqRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
             </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Barang / Kebutuhan</label>
-              <input id="mobReqTitle" maxlength="150" type="text" required placeholder="Contoh: Lampu LED 18W" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+            <div id="reqBaruFields" class="space-y-3.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Barang / Kebutuhan</label>
+                <input id="mobReqTitle" maxlength="150" type="text" required placeholder="Contoh: Lampu LED 18W" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
+                <input id="mobReqQty" type="text" required placeholder="Contoh: 10 buah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
+                <textarea id="mobReqDesc" maxlength="2000" rows="3" required placeholder="Jelaskan urgensi pengajuan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white"></textarea>
+              </div>
             </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah</label>
-              <input id="mobReqQty" type="text" required placeholder="Contoh: 10 buah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Kebutuhan</label>
-              <textarea id="mobReqDesc" maxlength="2000" rows="3" required placeholder="Jelaskan urgensi pengajuan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white"></textarea>
+            <div id="reqTersediaFields" class="hidden space-y-3.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih barang <span class="font-normal text-rose-600">(wajib)</span></label>
+                <select id="reqTersediaItem" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah diminta <span class="font-normal text-rose-600">(wajib)</span></label>
+                <input id="reqTersediaQty" type="number" min="1" max="1000" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Keperluan <span class="font-normal text-rose-600">(wajib)</span></label>
+                <textarea id="reqTersediaKet" maxlength="300" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" placeholder="Contoh: Kegiatan kebersihan kelas 7A"></textarea>
+              </div>
             </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-dark text-xs font-extrabold shadow-md shadow-amber-500/20 transition-all">Kirim Pengajuan</button>
           </form>
@@ -606,6 +626,13 @@
 
         <!-- Barang Habis Pakai -->
         <div id="secConsumables" class="space-y-5">
+          <div data-admin-only class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div>
+              <p class="text-sm font-black text-navy">QR permintaan barang habis pakai</p>
+              <p class="text-[11px] text-slate-500">Satu poster untuk semua barang. Ditempel di ruangan atau kantor. Guru dan wali memilih barang di form permintaan.</p>
+            </div>
+            <button type="button" onclick="cetakPosterPermintaanHabis()" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold">Cetak poster QR</button>
+          </div>
           <div class="grid lg:grid-cols-12 gap-5">
             <div class="lg:col-span-5">
               <form data-admin-only onsubmit="catatPemakaian(event)" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
@@ -996,6 +1023,8 @@
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Menunggu persetujuan</h3><div id="pinjamMenunggu" class="space-y-2"></div></div>
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Menunggu konfirmasi pengembalian</h3><div id="pinjamKembali" class="space-y-2"></div></div>
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Sedang dipinjam</h3><div id="pinjamDipinjam" class="space-y-2"></div></div>
+          <div class="space-y-2 pt-3 border-t border-slate-200"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Permintaan barang habis pakai</h3><div id="hbsMenunggu" class="space-y-2"></div></div>
+          <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Riwayat permintaan habis pakai</h3><div id="hbsRiwayat" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div></div>
           <div class="space-y-2"><h3 class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Riwayat <span id="pinjamRiwayatJumlah" class="font-normal normal-case text-slate-500"></span></h3><div id="pinjamRiwayat" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div></div>
         </div>
         <div id="secUsers" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
@@ -3556,12 +3585,15 @@
     const _paramAset = new URLSearchParams(location.search);
     let asetParam = _paramAset.get('aset');          // nomor seri dari QR, mis. ELK-KIP1226-002
     let asetNamaParam = _paramAset.get('n') || '';   // nama barang untuk tampilan sebelum ada data pinjam
+    let habisParam = _paramAset.get('habis');        // id barang habis pakai dari QR jenis barang
     let asetLive = null;
     let unsubAsetLive = null;
     let pinjamList = [];
     let asetPinjamAdmin = {};
     let unsubPinjamAdmin = null;
     let unsubAsetAdmin = null;
+    let permintaanHabisList = [];
+    let unsubPermintaanHabis = null;
 
     function tglIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function tambahHariIso(iso, n) { const [y, m, d] = iso.split('-').map(Number); return tglIso(new Date(y, m - 1, d + n)); }
@@ -3623,7 +3655,9 @@
 
     function renderAsetPublik() {
       const el = document.getElementById('asetBody');
-      if (!el || !asetParam) return;
+      if (!el) return;
+      if (!asetParam && habisParam) return renderHabisPublik();
+      if (!asetParam) return;
       const a = asetLive || {};
       const nama = a.nama || asetNamaParam || '-';
       const st = statusPinjamTampil(a);
@@ -3699,9 +3733,109 @@
       el.innerHTML = info + aksi;
     }
 
+    // QR barang habis pakai: membuka menu Ajukan di akun user dengan barang sudah terpilih
+    function bukaAjukanDariQrHabis() {
+      const id = habisParam;
+      habisParam = null; asetNamaParam = '';
+      history.replaceState(null, '', location.pathname);
+      pendingPreselectHabis = id && id !== 'semua' ? id : null;
+      showAsetView(false);
+      switchAppMode('mobile');
+      switchMobileTab('request');
+      setJenisPengajuan('tersedia');
+    }
+
+    function renderHabisPublik() {
+      const el = document.getElementById('asetBody');
+      if (!el) return;
+      const nama = asetNamaParam || '-';
+      const boleh = !!currentUser && (isAdminUser() || isBendahara() || memberStatus === 'approved');
+      if (boleh) return bukaAjukanDariQrHabis();
+      const info = `
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <div><p class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Barang habis pakai</p><p class="text-lg font-black text-navy">${esc(nama)}</p></div>
+          <p class="text-[11px] text-slate-600">Ajukan permintaan dengan jumlah dan keperluan. Waka Sarpras atau admin akan menyetujui jumlahnya dan menyerahkan barang.</p>
+        </div>`;
+      let aksi = '';
+      if (!currentUser) {
+        aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <p class="text-sm text-slate-700">Masuk terlebih dahulu untuk mengajukan permintaan.</p>
+          <button type="button" onclick="keluarDariAsetKeLogin()" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Masuk</button>
+        </div>`;
+      } else if (!boleh) {
+        aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Akun Anda belum disetujui untuk mengajukan permintaan. Hubungi Waka Sarpras.</div>`;
+      }
+      el.innerHTML = info + aksi;
+    }
+
+    async function ajukanPermintaanHabis(e) {
+      e.preventDefault();
+      if (!currentUser || !habisParam) return;
+      const jumlah = parseInt(document.getElementById('hbsJumlah').value, 10);
+      const keperluan = document.getElementById('hbsKeperluan').value.trim();
+      if (!(jumlah > 0) || jumlah > 1000) return showToast('Isi jumlah antara 1 dan 1000.', 'info');
+      if (!keperluan) return showToast('Isi keperluan permintaan.', 'info');
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        await addDoc(collection(db, 'permintaan_habis'), {
+          itemId: habisParam,
+          itemNama: asetNamaParam || '-',
+          jumlahDiminta: jumlah,
+          keperluan,
+          pemohonUid: currentUser.uid,
+          pemohonNama: currentUser.displayName || (currentUser.email || '').split('@')[0],
+          pemohonEmail: currentUser.email || '',
+          status: 'menunggu',
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('Permintaan terkirim. Waka Sarpras akan menyerahkan barang sesuai persetujuan.');
+      } catch (err) {
+        showToast('Gagal mengirim permintaan: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // Satu poster QR untuk semua barang habis pakai. Pindai -> menu Ajukan di akun user.
+    function cetakPosterPermintaanHabis() {
+      if (!isAdminUser()) return;
+      if (typeof qrcode === 'undefined') return showToast('Pustaka QR belum termuat. Periksa koneksi internet, lalu coba lagi.', 'info');
+      const url = `${location.origin}${location.pathname}?habis=semua`;
+      bukaCetak(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>QR Permintaan Barang Habis Pakai</title>
+        <style>
+          @page { size: A4; margin: 20mm; }
+          body { margin: 0; font-family: Arial, sans-serif; color: #1d2433; text-align: center; }
+          .kop { font-size: 11pt; font-weight: bold; letter-spacing: .04em; text-transform: uppercase; }
+          .kop2 { font-size: 9pt; color: #5b6474; margin-top: 2mm; }
+          h1 { font-size: 26pt; margin: 14mm 0 4mm; color: #1b2f5b; }
+          .sub { font-size: 12pt; margin: 0 auto; max-width: 150mm; line-height: 1.5; }
+          .qr { margin: 12mm auto; width: 90mm; height: 90mm; }
+          .qr svg { width: 90mm; height: 90mm; display: block; margin: 0 auto; }
+          .langkah { font-size: 11pt; text-align: left; max-width: 150mm; margin: 6mm auto 0; line-height: 1.6; }
+          .langkah li { margin-bottom: 2mm; }
+          .catatan { font-size: 9pt; color: #5b6474; margin-top: 8mm; }
+        </style></head><body>
+        <p class="kop">Sekolah Rakyat Terintegrasi 1 Sampang</p>
+        <p class="kop2">SIM Sarpras · Sistem Informasi Manajemen Sarana dan Prasarana</p>
+        <h1>Permintaan Barang Habis Pakai</h1>
+        <p class="sub">Pindai kode QR di bawah ini untuk mengajukan permintaan barang habis pakai.</p>
+        <div class="qr">${qrSvg(url)}</div>
+        <ol class="langkah">
+          <li>Pindai QR dengan kamera HP.</li>
+          <li>Masuk dengan akun Anda, lalu pilih jenis <b>Barang tersedia (habis pakai)</b> di menu Ajukan.</li>
+          <li>Pilih barang, isi jumlah dan keperluan, lalu kirim.</li>
+          <li>Waka Sarpras atau admin akan menyerahkan barang sesuai persetujuan.</li>
+        </ol>
+        <p class="catatan">Hanya untuk guru dan wali yang sudah terdaftar dan disetujui.</p>
+        <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
+        </body></html>`);
+    }
+
     function keluarDariAsetKeLogin() {
-      try { sessionStorage.setItem('asetKembali', JSON.stringify({ seri: asetParam, n: asetNamaParam })); } catch (e) {}
-      asetParam = null; asetNamaParam = '';
+      try { sessionStorage.setItem('asetKembali', JSON.stringify({ seri: asetParam, habis: habisParam, n: asetNamaParam })); } catch (e) {}
+      asetParam = null; habisParam = null; asetNamaParam = '';
       pantauPengajuan();
       if (unsubAsetLive) { unsubAsetLive(); unsubAsetLive = null; }
       asetLive = null;
@@ -3779,6 +3913,10 @@
         pinjamList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderPinjamAdmin();
       }, err => showToast('Gagal memuat peminjaman: ' + err.message, 'info'));
+      unsubPermintaanHabis = onSnapshot(collection(db, 'permintaan_habis'), (snap) => {
+        permintaanHabisList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderPermintaanHabis();
+      }, err => showToast('Gagal memuat permintaan habis pakai: ' + err.message, 'info'));
       unsubAsetAdmin = onSnapshot(collection(db, 'aset_pinjam'), (snap) => {
         asetPinjamAdmin = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
         renderPinjamAdmin();
@@ -3788,7 +3926,8 @@
     function stopPinjamAdmin() {
       if (unsubPinjamAdmin) { unsubPinjamAdmin(); unsubPinjamAdmin = null; }
       if (unsubAsetAdmin) { unsubAsetAdmin(); unsubAsetAdmin = null; }
-      pinjamList = []; asetPinjamAdmin = {};
+      if (unsubPermintaanHabis) { unsubPermintaanHabis(); unsubPermintaanHabis = null; }
+      pinjamList = []; asetPinjamAdmin = {}; permintaanHabisList = [];
     }
 
     function renderPinjamAdmin() {
@@ -3850,6 +3989,86 @@
         const body = rusak && !l.kondisiDicek ? `<p class="text-[11px] text-amber-800">Ubah kondisi aset di menu Aset, lalu tandai sudah dicek.</p>` : '';
         return kartu(l, tags, body, aksi).replace('class="p-3 rounded-2xl', 'class="lap-kartu p-3 rounded-2xl');
       }).join('') : kosong('Belum ada riwayat.');
+    }
+
+    function renderPermintaanHabis() {
+      const elMenunggu = document.getElementById('hbsMenunggu');
+      const elRiwayat = document.getElementById('hbsRiwayat');
+      if (!elMenunggu || !elRiwayat) return;
+      const urut = (arr) => [...arr].sort((x, y) => ((y.createdAt?.toMillis?.() || 0) - (x.createdAt?.toMillis?.() || 0)));
+      const kosong = (t) => `<p class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">${t}</p>`;
+      const menunggu = urut(permintaanHabisList.filter(p => p.status === 'menunggu'));
+      elMenunggu.innerHTML = menunggu.length ? menunggu.map(p => {
+        const item = (appState.incoming || []).find(x => x.id === p.itemId && x.verifikasi === 'habis_pakai');
+        const sisa = item ? (item.remaining || 0) : 0;
+        return `
+        <div class="lap-kartu p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <p class="font-bold text-navy">${esc(p.itemNama || '-')}</p>
+            <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[9px] font-bold">Sisa stok: ${item ? sisa : 'tidak ditemukan'}</span>
+          </div>
+          <p class="text-[11px] text-slate-600">Pemohon: <b>${esc(p.pemohonNama || '-')}</b>${p.unit ? ' · ' + esc(p.unit) + (p.room ? ' · ' + esc(p.room) : '') : ''} · Diminta: <b>${esc(p.jumlahDiminta)}</b> · Keperluan: ${esc(p.keperluan || '-')}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-[11px] font-bold text-slate-600">Jumlah diserahkan</label>
+            <input id="hbsQty-${esc(p.id)}" type="number" min="1" max="${sisa}" value="${esc(p.jumlahDiminta)}" class="w-24 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+            <button type="button" onclick="serahkanPermintaanHabis(${jsArg(p.id)})" ${item ? '' : 'disabled'} class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold disabled:opacity-40">Setujui &amp; serahkan</button>
+            <button type="button" onclick="tolakPermintaanHabis(${jsArg(p.id)})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold">Tolak</button>
+          </div>
+        </div>`;
+      }).join('') : kosong('Tidak ada permintaan.');
+
+      const riwayat = urut(permintaanHabisList.filter(p => p.status === 'diserahkan' || p.status === 'ditolak'));
+      elRiwayat.innerHTML = riwayat.length ? riwayat.map(p => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <p class="font-bold text-navy">${esc(p.itemNama || '-')}</p>
+            ${p.status === 'ditolak'
+              ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[9px] font-bold">Ditolak</span>'
+              : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold">Diserahkan ${esc(p.jumlahDisetujui)}</span>`}
+          </div>
+          <p class="text-[11px] text-slate-600">Pemohon: <b>${esc(p.pemohonNama || '-')}</b> · Keperluan: ${esc(p.keperluan || '-')}</p>
+        </div>`).join('') : kosong('Belum ada riwayat permintaan.');
+    }
+
+    async function serahkanPermintaanHabis(id) {
+      if (!isAdminUser()) return;
+      const p = permintaanHabisList.find(x => x.id === id);
+      if (!p || p.status !== 'menunggu') return;
+      const item = (appState.incoming || []).find(x => x.id === p.itemId && x.verifikasi === 'habis_pakai');
+      if (!item) return showToast('Barang habis pakai tidak ditemukan.', 'info');
+      const q = parseInt(document.getElementById('hbsQty-' + id)?.value, 10);
+      if (!(q > 0) || q > (item.remaining || 0)) return showToast(`Jumlah diserahkan harus antara 1 dan ${item.remaining || 0}.`, 'info');
+      const jabatan = (appState.users || []).find(u => u.id === p.pemohonUid)?.jabatan || '-';
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, 'barang_masuk', item.id), {
+          remaining: (item.remaining || 0) - q,
+          pemakaian: [...(item.pemakaian || []), {
+            date: todayLocal(), qty: q, penerima: p.pemohonNama || '-', jabatan,
+            keperluan: p.keperluan || '-', keterangan: p.keperluan || '-',
+            by: currentUser.email || '', at: Date.now(), permintaanId: id, pemohonUid: p.pemohonUid || ''
+          }]
+        });
+        batch.update(doc(db, 'permintaan_habis', id), {
+          status: 'diserahkan', jumlahDisetujui: q,
+          disetujuiOleh: currentUser.displayName || currentUser.email || 'Admin',
+          diserahkanAt: serverTimestamp()
+        });
+        await batch.commit();
+        showToast(`${q} ${item.satuan || 'unit'} "${item.name}" diserahkan ke ${p.pemohonNama}.`);
+      } catch (err) {
+        showToast('Gagal menyerahkan: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function tolakPermintaanHabis(id) {
+      if (!isAdminUser()) return;
+      try {
+        await updateDoc(doc(db, 'permintaan_habis', id), { status: 'ditolak', ditolakAt: serverTimestamp() });
+        showToast('Permintaan ditolak.');
+      } catch (err) {
+        showToast('Gagal menolak: ' + (err.message || err), 'info');
+      }
     }
 
     function pesanSetujui(l) {
@@ -3999,7 +4218,7 @@
     }
 
     function switchAppMode(mode) {
-      if (asetParam) { showAsetView(true); return; }
+      if (asetParam || habisParam) { showAsetView(true); return; }
       if (mode === 'mobile' && !isApproved()) mode = 'portal';
       if (mode === 'desktop' && !isAdminUser() && !isBendahara()) mode = 'portal';
       appState.currentMode = mode;
@@ -5134,6 +5353,8 @@
           appState.incoming = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
           renderIncoming();
+          renderPermintaanHabis();
+          sinkronKatalogHabis();
         }, err => console.warn('Firestore barang_masuk error:', err.message));
 
         unsubAssets = onSnapshot(collection(db, 'aset'), (snapshot) => {
@@ -5170,14 +5391,15 @@
 
     function applyAccess() {
       renderHeaderAuth();
-      if (!asetParam && currentUser) {
+      if (!asetParam && !habisParam && currentUser) {
         const k = ambilAsetKembali();
-        if (k && k.seri) {
-          asetParam = k.seri; asetNamaParam = k.n || '';
-          history.replaceState(null, '', `${location.pathname}?aset=${encodeURIComponent(k.seri)}&n=${encodeURIComponent(asetNamaParam)}`);
+        if (k && (k.seri || k.habis)) {
+          asetParam = k.seri || null; habisParam = k.habis || null; asetNamaParam = k.n || '';
+          const q = k.habis ? `habis=${encodeURIComponent(k.habis)}` : `aset=${encodeURIComponent(k.seri)}`;
+          history.replaceState(null, '', `${location.pathname}?${q}&n=${encodeURIComponent(asetNamaParam)}`);
         }
       }
-      if (asetParam) { showAsetView(true); pantauAsetPublik(); renderAsetPublik(); return; }
+      if (asetParam || habisParam) { showAsetView(true); pantauAsetPublik(); renderAsetPublik(); return; }
       let next = 'guest';
       if (currentUser) {
         if (isAdminUser()) next = 'admin';
@@ -5356,7 +5578,7 @@
       }
     }
 
-    if (asetParam) { showAsetView(true); pantauAsetPublik(); renderAsetPublik(); }
+    if (asetParam || habisParam) { showAsetView(true); pantauAsetPublik(); renderAsetPublik(); }
 
     if (auth) {
       onAuthStateChanged(auth, (user) => {
@@ -5462,9 +5684,113 @@
       }
     }
 
+    let jenisPengajuan = 'baru';
+    let katalogHabis = [];
+    let unsubKatalog = null;
+    let katalogTerakhir = {};
+    let katalogSiap = false;
+    let pendingPreselectHabis = null;
+    setJenisPengajuan('baru');
+
+    // Katalog barang habis pakai yang tersedia (ditulis admin, dibaca anggota)
+    function pantauKatalogHabis() {
+      if (unsubKatalog || !db || !currentUser) return;
+      unsubKatalog = onSnapshot(collection(db, 'katalog_habis'), (snap) => {
+        katalogHabis = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(k => k.tersedia);
+        katalogSiap = true;
+        isiKatalogHabisForm();
+      }, err => console.warn('Katalog habis:', err.message));
+    }
+
+    function isiKatalogHabisForm() {
+      const sel = document.getElementById('reqTersediaItem');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">— Pilih barang —</option>' + katalogHabis
+        .sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'))
+        .map(k => `<option value="${esc(k.id)}">${esc(k.nama)}${k.satuan ? ' (' + esc(k.satuan) + ')' : ''}</option>`).join('');
+      if (cur && katalogHabis.some(k => k.id === cur)) sel.value = cur;
+      if (pendingPreselectHabis && katalogSiap) {
+        if (katalogHabis.some(k => k.id === pendingPreselectHabis)) sel.value = pendingPreselectHabis;
+        else showToast('Barang ini sedang tidak tersedia.', 'info');
+        pendingPreselectHabis = null;
+      }
+    }
+
+    function setJenisPengajuan(jenis) {
+      jenisPengajuan = jenis === 'tersedia' ? 'tersedia' : 'baru';
+      const tersedia = jenisPengajuan === 'tersedia';
+      document.getElementById('reqBaruFields').classList.toggle('hidden', tersedia);
+      document.getElementById('reqTersediaFields').classList.toggle('hidden', !tersedia);
+      document.getElementById('reqPrioritasWrap').classList.toggle('hidden', tersedia);
+      ['mobReqTitle', 'mobReqQty', 'mobReqDesc', 'mobReqPriority'].forEach(id => { document.getElementById(id).required = !tersedia; });
+      ['reqTersediaItem', 'reqTersediaQty', 'reqTersediaKet'].forEach(id => { document.getElementById(id).required = tersedia; });
+      const aktif = 'py-2.5 px-2 rounded-xl text-xs font-bold border bg-navy text-white border-navy';
+      const pasif = 'py-2.5 px-2 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-200';
+      document.getElementById('jenisBaruBtn').className = tersedia ? pasif : aktif;
+      document.getElementById('jenisTersediaBtn').className = tersedia ? aktif : pasif;
+      if (tersedia) { pantauKatalogHabis(); isiKatalogHabisForm(); }
+    }
+
+    async function submitPermintaanTersedia(e) {
+      const form = e.target;
+      const btn = form.querySelector('button[type="submit"]');
+      const v = id => document.getElementById(id).value.trim();
+      const pilih = katalogHabis.find(k => k.id === v('reqTersediaItem'));
+      const jumlah = parseInt(v('reqTersediaQty'), 10);
+      const keperluan = v('reqTersediaKet');
+      if (!pilih) return showToast('Pilih barang yang tersedia.', 'info');
+      if (!(jumlah > 0) || jumlah > 1000) return showToast('Isi jumlah antara 1 dan 1000.', 'info');
+      if (!keperluan) return showToast('Isi keperluan permintaan.', 'info');
+      const room = pickRoom(v('mobReqUnit'), v('mobReqRoom'));
+      if (room === null) return;
+      if (btn) btn.disabled = true;
+      try {
+        await addDoc(collection(db, 'permintaan_habis'), {
+          itemId: pilih.id, itemNama: pilih.nama, satuan: pilih.satuan || '',
+          jumlahDiminta: jumlah, keperluan,
+          unit: v('mobReqUnit'), room,
+          pemohonUid: currentUser.uid,
+          pemohonNama: currentUser.displayName || currentUser.email,
+          pemohonEmail: currentUser.email || '',
+          status: 'menunggu', createdAt: serverTimestamp()
+        });
+        form.reset();
+        setJenisPengajuan('baru');
+        switchMobileTab('home');
+        showToast('Permintaan barang terkirim. Waka Sarpras akan menyerahkan sesuai persetujuan.');
+      } catch (err) {
+        showToast('Permintaan BELUM terkirim: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function sinkronKatalogHabis() {
+      if (!isAdminUser() || !db) return;
+      const target = {};
+      (appState.incoming || []).filter(x => x.verifikasi === 'habis_pakai').forEach(x => {
+        target[x.id] = { nama: x.name || '-', satuan: x.satuan || '', tersedia: (x.remaining || 0) > 0 };
+      });
+      const ubah = [];
+      Object.keys(target).forEach(id => { if (JSON.stringify(target[id]) !== JSON.stringify(katalogTerakhir[id])) ubah.push(['set', id, target[id]]); });
+      Object.keys(katalogTerakhir).forEach(id => { if (!target[id]) ubah.push(['del', id]); });
+      if (!ubah.length) return;
+      katalogTerakhir = target;
+      try {
+        const batch = writeBatch(db);
+        ubah.forEach(o => o[0] === 'set' ? batch.set(doc(db, 'katalog_habis', o[1]), o[2]) : batch.delete(doc(db, 'katalog_habis', o[1])));
+        await batch.commit();
+      } catch (err) {
+        katalogTerakhir = {};
+        console.warn('Sinkron katalog habis:', err.message);
+      }
+    }
+
     async function submitMobileRequest(e) {
       e.preventDefault();
       if (!requireAuth('mengajukan kebutuhan')) return;
+      if (jenisPengajuan === 'tersedia') return submitPermintaanTersedia(e);
       const form = e.target;
       const btn = form.querySelector('button[type="submit"]');
       const value = id => document.getElementById(id).value.trim();
@@ -5502,7 +5828,7 @@
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
-      openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin,
+      openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin, ajukanPermintaanHabis, serahkanPermintaanHabis, setJenisPengajuan, cetakPosterPermintaanHabis, bukaAjukanDariQrHabis, tolakPermintaanHabis,
       setujuiPinjam, tolakPinjam, konfirmasiKembali, bukaWa, catatTeguran, tandaiKondisiDicek, hapusRiwayatPinjam,
       openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, renderBendAsetAtauHP, setUserStatus,
       openEditDamageModal, confirmEditDamage,
