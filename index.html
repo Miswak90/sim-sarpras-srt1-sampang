@@ -3588,6 +3588,17 @@
     let pinjamAktifSaya = null;  // dokumen pinjam_aktif/{uid}: barang yang belum dikembalikan
     let pinjamAktifUid = '';
     let unsubPinjamAktif = null;
+    // Daftar pinjaman aktif milik peminjam: { [loanId]: { seri, itemNama, tglJatuhTempo } }
+    function daftarPinjamAktif(d) {
+      if (!d) return {};
+      if (d.loans && typeof d.loans === 'object') return d.loans;
+      return d.loanId ? { [d.loanId]: { seri: d.seri || '', itemNama: d.itemNama || '-', tglJatuhTempo: '' } } : {};
+    }
+    function pinjamMenghalangi(loans) {
+      const hariIni = tglIso(new Date());
+      const telat = Object.values(loans).filter(x => x.tglJatuhTempo && x.tglJatuhTempo < hariIni);
+      return { telat };
+    }
     let pengajuanKey = '';
     let pengajuanSaya = null;
 
@@ -3644,6 +3655,7 @@
       const boleh = !!currentUser && (isAdminUser() || isBendahara() || memberStatus === 'approved');
       const saya = !!currentUser && !!a.peminjamUid && a.peminjamUid === currentUser.uid;
       const badge = `<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${BADGE_PINJAM[st] || BADGE_PINJAM.tersedia}">${LABEL_PINJAM[st] || 'Tersedia'}</span>`;
+      const halangi = pinjamMenghalangi(daftarPinjamAktif(pinjamAktifSaya));
 
       const info = `
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
@@ -3706,10 +3718,10 @@
         aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Pengembalian Anda sedang menunggu konfirmasi Waka Sarpras.</div>`;
       } else if (st === 'tersedia' && pengajuanSaya) {
         aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Pengajuan pinjam Anda sedang menunggu persetujuan Waka Sarpras.</div>`;
-      } else if (st === 'tersedia' && pinjamAktifSaya && pinjamAktifSaya.seri !== asetParam) {
+      } else if (st === 'tersedia' && halangi.telat.length) {
         aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-2 text-sm text-slate-700">
           <p class="text-xs font-black text-navy uppercase tracking-wider">Belum bisa meminjam barang ini</p>
-          <p>Anda masih meminjam <b>${esc(pinjamAktifSaya.itemNama || pinjamAktifSaya.seri)}</b>. Kembalikan barang itu dan tunggu konfirmasi Waka Sarpras sebelum meminjam barang lain.</p>
+          <p>Ada barang yang telat dikembalikan: <b>${esc(halangi.telat.map(x => x.itemNama || x.seri).join(', '))}</b>. Kembalikan dan tunggu konfirmasi Waka Sarpras sebelum meminjam lagi.</p>
         </div>`;
       } else if (st === 'tersedia') {
         aksi = `<form onsubmit="ajukanPinjamQr(event)" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
@@ -3880,7 +3892,8 @@
       const wa = waNormal(document.getElementById('asetWa').value);
       if (!keperluan) return showToast('Isi keperluan peminjaman.', 'info');
       if (!/^62\d{8,13}$/.test(wa)) return showToast('Nomor WA tidak valid. Contoh: 081234567890.', 'info');
-      if (pinjamAktifSaya && pinjamAktifSaya.seri !== asetParam) return showToast('Kembalikan barang yang sedang Anda pinjam sebelum meminjam barang lain.', 'info');
+      const halangi = pinjamMenghalangi(daftarPinjamAktif(pinjamAktifSaya));
+      if (halangi.telat.length) return showToast('Ada barang yang telat dikembalikan. Kembalikan dulu sebelum meminjam lagi.', 'info');
       const btn = e.target.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
       try {
@@ -3953,6 +3966,10 @@
         const batch = writeBatch(db);
         batch.update(doc(db, 'peminjaman', a.loanId), { tglJatuhTempo: baru, perpanjangan: sudah + 1, perpanjanganAt: serverTimestamp() });
         batch.update(doc(db, 'aset_pinjam', asetParam), { tglJatuhTempo: baru, perpanjangan: sudah + 1, updatedAt: serverTimestamp() });
+        const daftar = daftarPinjamAktif(pinjamAktifSaya);
+        if (daftar[a.loanId] && pinjamAktifSaya && pinjamAktifSaya.loans) {
+          batch.update(doc(db, 'pinjam_aktif', currentUser.uid), { loans: { ...daftar, [a.loanId]: { ...daftar[a.loanId], tglJatuhTempo: baru } } });
+        }
         await batch.commit();
         showToast(`Waktu pengembalian diperpanjang sampai ${tglTampil(baru)}.`);
       } catch (err) {
@@ -4197,14 +4214,27 @@
       }
     }
 
+    // Daftar pinjaman aktif seorang peminjam dari data admin (dipinjam / menunggu_kembali)
+    function bangunPinjamAktif(uid, excludeId, tambahan) {
+      const loans = {};
+      pinjamList.forEach(x => {
+        if (x.peminjamUid === uid && x.id !== excludeId && (x.status === 'dipinjam' || x.status === 'menunggu_kembali')) {
+          loans[x.id] = { seri: x.seri || '', itemNama: x.itemNama || '-', tglJatuhTempo: x.tglJatuhTempo || '' };
+        }
+      });
+      if (tambahan) loans[tambahan.id] = tambahan.data;
+      return loans;
+    }
+
     async function setujuiPinjam(id) {
       if (!isAdminUser()) return;
       const l = pinjamList.find(x => x.id === id);
       if (!l) return;
       const aktif = asetPinjamAdmin[l.seri];
       if (aktif && aktif.status && aktif.status !== 'tersedia') return showToast('Barang ini sedang dipinjam atau menunggu pengembalian.', 'info');
-      if (pinjamList.some(x => x.id !== id && x.peminjamUid === l.peminjamUid && (x.status === 'dipinjam' || x.status === 'menunggu_kembali')))
-        return showToast('Peminjam ini masih memiliki barang yang belum dikembalikan.', 'info');
+      const lainnya = bangunPinjamAktif(l.peminjamUid, id);
+      const halangi = pinjamMenghalangi(lainnya);
+      if (halangi.telat.length) return showToast('Peminjam ini masih punya barang yang telat dikembalikan.', 'info');
       const hariIni = tglIso(new Date());
       const jatuh = tambahHariIso(hariIni, 1);
       try {
@@ -4216,7 +4246,7 @@
           tglPinjam: hariIni, tglJatuhTempo: jatuh, disetujuiOleh: 'Waka Sarpras', updatedAt: serverTimestamp()
         });
         batch.delete(doc(db, 'pengajuan_pinjam', `${l.peminjamUid}__${l.seri}`));
-        batch.set(doc(db, 'pinjam_aktif', l.peminjamUid), { seri: l.seri, loanId: id, itemNama: l.itemNama || '-', disetujuiAt: serverTimestamp() });
+        batch.set(doc(db, 'pinjam_aktif', l.peminjamUid), { loans: bangunPinjamAktif(l.peminjamUid, null, { id, data: { seri: l.seri, itemNama: l.itemNama || '-', tglJatuhTempo: jatuh } }), updatedAt: serverTimestamp() });
         await batch.commit();
         showToast(`Pinjam disetujui. Kembali paling lambat ${tglTampil(jatuh)}. Kirim info WA ke peminjam.`);
       } catch (err) {
@@ -4252,8 +4282,11 @@
           nama: l.itemNama || '-', kode: l.seri, status: 'tersedia', loanId: '',
           peminjamUid: '', peminjamNama: '', tglJatuhTempo: '', disetujuiOleh: '', perpanjangan: 0, updatedAt: serverTimestamp()
         });
-        const masihPinjam = pinjamList.some(x => x.id !== id && x.peminjamUid === l.peminjamUid && (x.status === 'dipinjam' || x.status === 'menunggu_kembali'));
-        if (!masihPinjam && l.peminjamUid) batch.delete(doc(db, 'pinjam_aktif', l.peminjamUid));
+        if (l.peminjamUid) {
+          const sisa = bangunPinjamAktif(l.peminjamUid, id);
+          if (Object.keys(sisa).length) batch.set(doc(db, 'pinjam_aktif', l.peminjamUid), { loans: sisa, updatedAt: serverTimestamp() });
+          else batch.delete(doc(db, 'pinjam_aktif', l.peminjamUid));
+        }
         await batch.commit();
         showToast(rusak ? 'Barang kembali rusak. Tanggung jawab peminjam. Ubah kondisi di menu Aset, lalu tandai sudah dicek.' : 'Barang dikonfirmasi kembali dan tersedia.');
       } catch (err) {
