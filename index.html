@@ -3583,6 +3583,11 @@
     }
 
     let unsubPengajuan = null;
+    const PERPANJANG_MAKS = 2;   // berapa kali boleh memperpanjang per pinjaman
+    const PERPANJANG_HARI = 1;   // tambahan hari setiap kali memperpanjang
+    let pinjamAktifSaya = null;  // dokumen pinjam_aktif/{uid}: barang yang belum dikembalikan
+    let pinjamAktifUid = '';
+    let unsubPinjamAktif = null;
     let pengajuanKey = '';
     let pengajuanSaya = null;
 
@@ -3603,7 +3608,23 @@
       }, () => { pengajuanSaya = null; renderAsetPublik(); });
     }
 
+    function pantauPinjamAktif() {
+      if (!asetParam || !db || !currentUser) {
+        if (unsubPinjamAktif) { unsubPinjamAktif(); unsubPinjamAktif = null; }
+        pinjamAktifUid = ''; pinjamAktifSaya = null;
+        return;
+      }
+      if (pinjamAktifUid === currentUser.uid) return;
+      if (unsubPinjamAktif) unsubPinjamAktif();
+      pinjamAktifUid = currentUser.uid; pinjamAktifSaya = null;
+      unsubPinjamAktif = onSnapshot(doc(db, 'pinjam_aktif', currentUser.uid), (snap) => {
+        pinjamAktifSaya = snap.exists() ? snap.data() : null;
+        renderAsetPublik();
+      }, () => { pinjamAktifSaya = null; renderAsetPublik(); });
+    }
+
     function pantauAsetPublik() {
+      pantauPinjamAktif();
       pantauPengajuan();
       if (!asetParam || !db || unsubAsetLive) return;
       unsubAsetLive = onSnapshot(doc(db, 'aset_pinjam', asetParam), (snap) => {
@@ -3649,9 +3670,19 @@
       } else if (!boleh) {
         aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Akun Anda belum disetujui untuk meminjam barang. Hubungi Waka Sarpras.</div>`;
       } else if (saya && (st === 'dipinjam' || st === 'terlambat')) {
-        aksi = `<form onsubmit="ajukanKembaliQr(event)" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
+        const hariIni = tglIso(new Date());
+        const waktuTiba = !!a.tglJatuhTempo && a.tglJatuhTempo <= hariIni;
+        const sisaPerpanjang = Math.max(0, PERPANJANG_MAKS - (Number(a.perpanjangan) || 0));
+        const blokWaktu = waktuTiba ? `
+        <div class="bg-amber-50 border border-amber-200 rounded-3xl p-5 space-y-3">
+          <h3 class="text-xs font-black text-amber-900 uppercase tracking-wider">Waktu pengembalian sudah tiba</h3>
+          <p class="text-[11px] text-amber-900">Batas kembali: <b>${esc(tglTampil(a.tglJatuhTempo))}</b>. Pilih perpanjang waktu atau kembalikan barang.</p>
+          <button type="button" onclick="perpanjangPinjamQr()" ${sisaPerpanjang > 0 ? '' : 'disabled'} class="w-full py-2.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-extrabold disabled:opacity-40">Perpanjang waktu ${PERPANJANG_HARI} hari</button>
+          <p class="text-[10px] text-amber-900">${sisaPerpanjang > 0 ? `Sisa perpanjangan: ${sisaPerpanjang} kali.` : 'Perpanjangan sudah habis. Silakan kembalikan barang.'}</p>
+        </div>` : '';
+        aksi = blokWaktu + `<form onsubmit="ajukanKembaliQr(event)" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
           <h3 class="text-xs font-black text-navy uppercase tracking-wider">Kembalikan barang</h3>
-          <p class="text-[11px] text-slate-500">Pilih kondisi barang saat dikembalikan. Waka Sarpras akan mengonfirmasi. Kerusakan menjadi tanggung jawab peminjam.</p>
+          <p class="text-[11px] text-slate-500">Pilih kondisi barang saat dikembalikan dan ambil fotonya. Waka Sarpras akan mengonfirmasi. Kerusakan menjadi tanggung jawab peminjam.</p>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Kondisi</label>
             <select id="asetKondisi" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
@@ -3664,12 +3695,22 @@
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Keterangan <span class="font-normal text-slate-500">(wajib jika rusak)</span></label>
             <textarea id="asetKetKembali" rows="2" maxlength="300" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
           </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto barang saat dikembalikan <span class="font-normal text-rose-600">(wajib)</span></label>
+            <input id="asetFotoKembali" type="file" accept="image/*" required onchange="pratinjauFotoQr(this, 'asetFotoKembaliPrev')" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white hover:file:bg-navy-dark cursor-pointer" />
+            <img id="asetFotoKembaliPrev" alt="Foto pengembalian" class="hidden w-full max-h-40 object-cover rounded-xl mt-2 border border-slate-200" />
+          </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Ajukan pengembalian</button>
         </form>`;
       } else if (saya && st === 'menunggu_kembali') {
         aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Pengembalian Anda sedang menunggu konfirmasi Waka Sarpras.</div>`;
       } else if (st === 'tersedia' && pengajuanSaya) {
         aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Pengajuan pinjam Anda sedang menunggu persetujuan Waka Sarpras.</div>`;
+      } else if (st === 'tersedia' && pinjamAktifSaya && pinjamAktifSaya.seri !== asetParam) {
+        aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-2 text-sm text-slate-700">
+          <p class="text-xs font-black text-navy uppercase tracking-wider">Belum bisa meminjam barang ini</p>
+          <p>Anda masih meminjam <b>${esc(pinjamAktifSaya.itemNama || pinjamAktifSaya.seri)}</b>. Kembalikan barang itu dan tunggu konfirmasi Waka Sarpras sebelum meminjam barang lain.</p>
+        </div>`;
       } else if (st === 'tersedia') {
         aksi = `<form onsubmit="ajukanPinjamQr(event)" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
           <h3 class="text-xs font-black text-navy uppercase tracking-wider">Ajukan pinjam</h3>
@@ -3684,12 +3725,20 @@
             <input id="asetWa" type="tel" required inputmode="tel" maxlength="16" placeholder="Contoh: 081234567890" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
             <p class="text-[10px] text-slate-500 mt-1">Dipakai Waka Sarpras untuk mengirim info persetujuan dan pengingat pengembalian.</p>
           </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto barang saat dipinjam <span class="font-normal text-rose-600">(wajib)</span></label>
+            <input id="asetFotoPinjam" type="file" accept="image/*" required onchange="pratinjauFotoQr(this, 'asetFotoPinjamPrev')" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white hover:file:bg-navy-dark cursor-pointer" />
+            <img id="asetFotoPinjamPrev" alt="Foto saat dipinjam" class="hidden w-full max-h-40 object-cover rounded-xl mt-2 border border-slate-200" />
+          </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Ajukan pinjam</button>
         </form>`;
       } else {
         aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 text-sm text-slate-700">Barang sedang dipinjam. Silakan tunggu hingga dikembalikan.</div>`;
       }
-      el.innerHTML = info + aksi;
+      const sig = info + aksi;
+      if (el.__sig === sig) return;
+      el.__sig = sig;
+      el.innerHTML = sig;
     }
 
     // QR barang habis pakai: membuka menu Ajukan di akun user dengan barang sudah terpilih
@@ -3811,6 +3860,19 @@
       return d;
     }
 
+    // Ambil foto wajib dari input file; mengembalikan data foto yang sudah dikompres
+    async function ambilFotoWajib(inputId, previewId, label) {
+      const input = document.getElementById(inputId);
+      if (!input || !input.files?.length) { showToast(`${label} wajib diambil.`, 'info'); return null; }
+      const foto = await preparePhoto(input, previewId);
+      if (!foto) { showToast(`${label} tidak bisa dibaca. Pilih foto lain.`, 'info'); return null; }
+      return foto;
+    }
+
+    function pratinjauFotoQr(input, previewId) {
+      preparePhoto(input, previewId);
+    }
+
     async function ajukanPinjamQr(e) {
       e.preventDefault();
       if (!currentUser || !asetParam) return;
@@ -3818,9 +3880,15 @@
       const wa = waNormal(document.getElementById('asetWa').value);
       if (!keperluan) return showToast('Isi keperluan peminjaman.', 'info');
       if (!/^62\d{8,13}$/.test(wa)) return showToast('Nomor WA tidak valid. Contoh: 081234567890.', 'info');
+      if (pinjamAktifSaya && pinjamAktifSaya.seri !== asetParam) return showToast('Kembalikan barang yang sedang Anda pinjam sebelum meminjam barang lain.', 'info');
       const btn = e.target.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
       try {
+        const foto = await ambilFotoWajib('asetFotoPinjam', 'asetFotoPinjamPrev', 'Foto saat meminjam');
+        if (!foto) return;
+        showToast('Mengunggah foto...', 'info');
+        const hariIni = tglIso(new Date());
+        const photoPinjamUrl = await uploadPhotoToGoogleDrive(foto, `pinjam_${asetParam}_${hariIni}.jpg`, 'Peminjaman Barang', asetParam, `${hariIni} · pinjam`);
         const key = `${currentUser.uid}__${asetParam}`;
         await setDoc(doc(db, 'pengajuan_pinjam', key), { seri: asetParam, peminjamUid: currentUser.uid, createdAt: serverTimestamp() });
         await addDoc(collection(db, 'peminjaman'), {
@@ -3831,10 +3899,12 @@
           peminjamEmail: currentUser.email || '',
           peminjamWa: wa,
           keperluan,
+          photoPinjamUrl,
           status: 'menunggu',
           createdAt: serverTimestamp()
         });
         e.target.reset();
+        document.getElementById('asetFotoPinjamPrev')?.classList.add('hidden');
         showToast('Pengajuan pinjam terkirim. Menunggu persetujuan Waka Sarpras.');
       } catch (err) {
         showToast('Gagal mengajukan pinjam: ' + (err.message || err), 'info');
@@ -3853,8 +3923,13 @@
       const btn = e.target.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
       try {
+        const foto = await ambilFotoWajib('asetFotoKembali', 'asetFotoKembaliPrev', 'Foto saat dikembalikan');
+        if (!foto) return;
+        showToast('Mengunggah foto...', 'info');
+        const hariIni = tglIso(new Date());
+        const photoKembaliUrl = await uploadPhotoToGoogleDrive(foto, `kembali_${asetParam}_${hariIni}.jpg`, 'Peminjaman Barang', asetParam, `${hariIni} · kembali`);
         await updateDoc(doc(db, 'peminjaman', a.loanId), {
-          status: 'menunggu_kembali', kondisiKembali: kondisi, keteranganKembali: ket, kembaliDiajukanAt: serverTimestamp()
+          status: 'menunggu_kembali', kondisiKembali: kondisi, keteranganKembali: ket, kembaliDiajukanAt: serverTimestamp(), photoKembaliUrl
         });
         await updateDoc(doc(db, 'aset_pinjam', asetParam), { status: 'menunggu_kembali' });
         showToast('Pengembalian diajukan. Menunggu konfirmasi Waka Sarpras.');
@@ -3862,6 +3937,26 @@
         showToast('Gagal mengajukan pengembalian: ' + (err.message || err), 'info');
       } finally {
         if (btn) btn.disabled = false;
+      }
+    }
+
+    // Perpanjang waktu: dihitung dari hari ini bila batas kembali sudah lewat
+    async function perpanjangPinjamQr() {
+      const a = asetLive;
+      if (!currentUser || !a || !a.loanId || a.peminjamUid !== currentUser.uid) return;
+      const sudah = Number(a.perpanjangan) || 0;
+      if (sudah >= PERPANJANG_MAKS) return showToast('Perpanjangan waktu sudah mencapai batas.', 'info');
+      const hariIni = tglIso(new Date());
+      const dasar = a.tglJatuhTempo && a.tglJatuhTempo > hariIni ? a.tglJatuhTempo : hariIni;
+      const baru = tambahHariIso(dasar, PERPANJANG_HARI);
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, 'peminjaman', a.loanId), { tglJatuhTempo: baru, perpanjangan: sudah + 1, perpanjanganAt: serverTimestamp() });
+        batch.update(doc(db, 'aset_pinjam', asetParam), { tglJatuhTempo: baru, perpanjangan: sudah + 1, updatedAt: serverTimestamp() });
+        await batch.commit();
+        showToast(`Waktu pengembalian diperpanjang sampai ${tglTampil(baru)}.`);
+      } catch (err) {
+        showToast('Gagal memperpanjang: ' + (err.message || err), 'info');
       }
     }
 
@@ -3905,9 +4000,14 @@
           </div>
           <p class="text-[11px] text-slate-600">Peminjam: <b>${esc(l.peminjamNama || '-')}</b>${l.peminjamWa ? ' · WA ' + esc(l.peminjamWa) : ''} · Keperluan: ${esc(l.keperluan || '-')}</p>
           ${body || ''}
+          ${fotoBlok(l)}
           ${aksi ? `<div class="flex flex-wrap gap-1.5 pt-1">${aksi}</div>` : ''}
         </div>`;
       const hariIni = tglIso(new Date());
+      const fotoBlok = l => {
+        const foto = [['Saat dipinjam', l.photoPinjamUrl], ['Saat dikembalikan', l.photoKembaliUrl]].filter(f => safeUrl(f[1]));
+        return foto.length ? `<div class="flex flex-wrap gap-2 pt-1">${foto.map(([t, u]) => `<a href="${safeUrl(u)}" target="_blank" rel="noopener" class="block w-24"><img src="${safeUrl(u)}" alt="${t}" class="w-24 h-24 object-cover rounded-xl border border-slate-200" /><span class="block text-[10px] text-slate-500 mt-0.5">${t}</span></a>`).join('')}</div>` : '';
+      };
 
       const menunggu = urut(pinjamList.filter(l => l.status === 'menunggu'));
       elMenunggu.innerHTML = menunggu.length ? menunggu.map(l => kartu(l, '', '', 
@@ -4103,6 +4203,8 @@
       if (!l) return;
       const aktif = asetPinjamAdmin[l.seri];
       if (aktif && aktif.status && aktif.status !== 'tersedia') return showToast('Barang ini sedang dipinjam atau menunggu pengembalian.', 'info');
+      if (pinjamList.some(x => x.id !== id && x.peminjamUid === l.peminjamUid && (x.status === 'dipinjam' || x.status === 'menunggu_kembali')))
+        return showToast('Peminjam ini masih memiliki barang yang belum dikembalikan.', 'info');
       const hariIni = tglIso(new Date());
       const jatuh = tambahHariIso(hariIni, 1);
       try {
@@ -4110,10 +4212,11 @@
         batch.update(doc(db, 'peminjaman', id), { status: 'dipinjam', tglPinjam: hariIni, tglJatuhTempo: jatuh, disetujuiOleh: 'Waka Sarpras', disetujuiAt: serverTimestamp() });
         batch.set(doc(db, 'aset_pinjam', l.seri), {
           nama: l.itemNama || '-', kode: l.seri, status: 'dipinjam', loanId: id,
-          peminjamUid: l.peminjamUid, peminjamNama: l.peminjamNama,
+          peminjamUid: l.peminjamUid, peminjamNama: l.peminjamNama, perpanjangan: 0,
           tglPinjam: hariIni, tglJatuhTempo: jatuh, disetujuiOleh: 'Waka Sarpras', updatedAt: serverTimestamp()
         });
         batch.delete(doc(db, 'pengajuan_pinjam', `${l.peminjamUid}__${l.seri}`));
+        batch.set(doc(db, 'pinjam_aktif', l.peminjamUid), { seri: l.seri, loanId: id, itemNama: l.itemNama || '-', disetujuiAt: serverTimestamp() });
         await batch.commit();
         showToast(`Pinjam disetujui. Kembali paling lambat ${tglTampil(jatuh)}. Kirim info WA ke peminjam.`);
       } catch (err) {
@@ -4147,8 +4250,10 @@
         batch.update(doc(db, 'peminjaman', id), perubahan);
         batch.set(doc(db, 'aset_pinjam', l.seri), {
           nama: l.itemNama || '-', kode: l.seri, status: 'tersedia', loanId: '',
-          peminjamUid: '', peminjamNama: '', tglJatuhTempo: '', disetujuiOleh: '', updatedAt: serverTimestamp()
+          peminjamUid: '', peminjamNama: '', tglJatuhTempo: '', disetujuiOleh: '', perpanjangan: 0, updatedAt: serverTimestamp()
         });
+        const masihPinjam = pinjamList.some(x => x.id !== id && x.peminjamUid === l.peminjamUid && (x.status === 'dipinjam' || x.status === 'menunggu_kembali'));
+        if (!masihPinjam && l.peminjamUid) batch.delete(doc(db, 'pinjam_aktif', l.peminjamUid));
         await batch.commit();
         showToast(rusak ? 'Barang kembali rusak. Tanggung jawab peminjam. Ubah kondisi di menu Aset, lalu tandai sudah dicek.' : 'Barang dikonfirmasi kembali dan tersedia.');
       } catch (err) {
@@ -5760,7 +5865,7 @@
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
       openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin, ajukanPermintaanHabis, serahkanPermintaanHabis, setJenisPengajuan, cetakPosterPermintaanHabis, bukaAjukanDariQrHabis, aturJenisIncoming, tolakPermintaanHabis,
-      setujuiPinjam, tolakPinjam, konfirmasiKembali, bukaWa, catatTeguran, tandaiKondisiDicek, hapusRiwayatPinjam, hapusRiwayatPermintaanHabis,
+      perpanjangPinjamQr, pratinjauFotoQr, setujuiPinjam, tolakPinjam, konfirmasiKembali, bukaWa, catatTeguran, tandaiKondisiDicek, hapusRiwayatPinjam, hapusRiwayatPermintaanHabis,
       openDeleteUserModal, confirmDeleteUser, removeStoredPasswords, addGoogleAdmin, removeGoogleAdmin, addBendahara, removeBendahara, handleImportBarangFile, simpanImportBarang, verifikasiBarang, catatPemakaian, bukaBeranda, bukaDataBendahara, exportBendaharaExcel, bukaMenuBendahara, renderBendAsetAtauHP, setUserStatus,
       openEditDamageModal, confirmEditDamage,
       openEditRequestModal, confirmEditRequest,
