@@ -955,9 +955,6 @@
             </div>
             <span id="badgeAssetsCount" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold self-start sm:self-auto">0 Aset</span>
           </div>
-          <div class="rounded-2xl bg-sky-50 border border-sky-100 px-4 py-3 text-[11px] text-sky-900 leading-relaxed">
-            Aset masuk ke daftar ini otomatis setelah <b>penyaluran dari menu Barang Masuk</b> dan Berita Acara Serah Terima (BAST) tersimpan. Penambahan manual tidak tersedia.
-          </div>
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftar Aset Terdaftar</h3>
           </div>
@@ -5008,7 +5005,7 @@
               <button onclick="deleteAssetItem(${jsArg(a.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
             </div>
           </article>
-        `).join('') : `<p class="col-span-full text-xs text-slate-400 py-6 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">Belum ada aset. Aset muncul setelah penyaluran dari Barang Masuk disimpan dengan BAST.</p>`;
+        `).join('') : `<p class="col-span-full text-xs text-slate-400 py-6 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">Belum ada aset terdaftar.</p>`;
       }
     }
 
