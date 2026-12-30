@@ -4730,7 +4730,9 @@
 
     // Username = nama tanpa gelar (teks sebelum koma pertama), mis. "Miswak, S.Pd., Gr." -> "Miswak"
     function usernameDariNama(namaLengkap) {
-      return String(namaLengkap || '').split(',')[0].replace(/\s+/g, ' ').trim();
+      const dasar = String(namaLengkap || '').split(',')[0].replace(/\s+/g, ' ').trim();
+      // Huruf kapital di awal setiap kata, apa pun huruf yang diketik (SITI AMINAH -> Siti Aminah)
+      return dasar.toLowerCase().replace(/(^|[\s\-])(\p{L})/gu, (m, pre, ch) => pre + ch.toUpperCase());
     }
     // Email = username huruf kecil dengan spasi jadi titik, mis. "Siti Aminah" -> siti.aminah@st1sampang.sch.id
     function emailDariNama(namaLengkap) {
