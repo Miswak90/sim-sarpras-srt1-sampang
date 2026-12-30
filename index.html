@@ -123,7 +123,7 @@
             <span role="img" aria-label="Logo Sekolah Rakyat" class="logo-sr w-20 h-20 sm:w-24 sm:h-24 rounded-3xl"></span>
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-[11px] font-bold text-gold">Transparansi Sarana &amp; Prasarana</span>
             <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">Portal Sarpras Sekolah Rakyat Terintegrasi 1 Sampang</h1>
-            <p class="text-xs sm:text-sm text-slate-200 max-w-xl">Pantau kondisi aset, laporan kerusakan, dan usulan kebutuhan di seluruh 7 unit secara real-time.</p>
+            <p class="text-xs sm:text-sm text-slate-200 max-w-xl">Pantau kondisi aset, laporan kerusakan, dan usulan kebutuhan di seluruh unit secara real-time.</p>
             <div class="flex flex-wrap gap-3 pt-1">
               <button onclick="openPortalAction('damage')" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-lg transition-all">Lapor Kerusakan</button>
               <button onclick="openPortalAction('request')" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-navy-dark text-xs font-extrabold shadow-lg transition-all">Ajukan Kebutuhan</button>
@@ -920,7 +920,7 @@
               <h2 class="text-sm font-black text-navy">Data Unit &amp; Nama ruang/kelas</h2>
               <p class="text-xs text-slate-500">Tambah, edit, atau hapus Unit. Klik salah satu Unit untuk mengelola daftar Nama ruang/kelas yang otomatis tersinkron ke form User &amp; Dashboard.</p>
             </div>
-            <span id="badgeUnitsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold self-start sm:self-auto">7 Unit</span>
+            <span id="badgeUnitsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold self-start sm:self-auto">0 Unit</span>
           </div>
           <div class="grid lg:grid-cols-12 gap-5">
             <!-- Panel Kiri: Daftar Unit -->
@@ -5097,13 +5097,13 @@
           <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-[10px] text-slate-300">Total Aset</p><p class="text-xl font-black text-white">${totalAset}</p></div>
           <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-[10px] text-slate-300">Laporan Aktif</p><p class="text-xl font-black text-rose-300">${aktif}</p></div>
           <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-[10px] text-slate-300">Usulan ACC</p><p class="text-xl font-black text-gold">${usulan}</p></div>
-          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-[10px] text-slate-300">Cakupan</p><p class="text-xl font-black text-emerald-300">7 Unit</p></div>
+          <div class="bg-white/10 rounded-2xl p-3.5"><p class="text-[10px] text-slate-300">Cakupan</p><p class="text-xl font-black text-emerald-300">${getActiveUnitsData().length} Unit</p></div>
         `;
       }
       const mobStats = document.getElementById('mobHomePortalStats');
       if (mobStats) {
         const kotak = (label, val, warna) => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">${label}</p><p class="text-xl font-black ${warna}">${val}</p></div>`;
-        mobStats.innerHTML = kotak('Total Aset', totalAset, 'text-navy') + kotak('Laporan Aktif', aktif, 'text-rose-600') + kotak('Usulan ACC', usulan, 'text-amber-600') + kotak('Cakupan', '7 Unit', 'text-emerald-600');
+        mobStats.innerHTML = kotak('Total Aset', totalAset, 'text-navy') + kotak('Laporan Aktif', aktif, 'text-rose-600') + kotak('Usulan ACC', usulan, 'text-amber-600') + kotak('Cakupan', `${getActiveUnitsData().length} Unit`, 'text-emerald-600');
       }
       const grid = document.getElementById('portalUnitsGrid');
       if (grid) {
