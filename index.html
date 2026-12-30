@@ -3143,16 +3143,24 @@
         <p class="para"><b>B. Dampak</b><br>${esc(nilaiDok('spDampak') || '-').replace(/\n/g, '<br>')}</p>
         <p class="para"><b>C. Permohonan Tindak Lanjut</b><br>${esc(nilaiDok('spPermohonan') || '-').replace(/\n/g, '<br>')}</p>
         <p class="para">Demikian pengaduan ini kami sampaikan. Atas perhatian dan tindak lanjutnya, kami ucapkan terima kasih.</p>
-        <div class="kepsek" style="margin-top: 18px;">
-          ${esc(p.kepsekJabatan)}
-          <div class="gap"></div>
-          <u><b>${esc(p.kepsekNama)}</b></u><br>NIP. ${esc(p.kepsekNip)}
+        <div class="sign" style="margin-top: 18px; text-align: center;">
+          <div>
+            Menyetujui,
+            <div class="gap"></div>
+            <u><b>${esc(p.kepsekNama)}</b></u><br>NIP. ${esc(p.kepsekNip)}<br>${esc(p.kepsekJabatan)}
+          </div>
+          <div>
+            Yang melaporkan,
+            <div class="gap"></div>
+            <u><b>${esc(p.wakaNama)}</b></u><br>NIP. ${esc(p.wakaNip)}<br>Wakil Kepala Sekolah Bidang Sarana dan Prasarana
+          </div>
         </div>
         <p style="margin-top: 18px;">Tembusan:<br><i>${esc(nilaiDok('spTembusan') || '-')}</i></p>
         <div style="page-break-before: always;">
           ${kopDokumenHtml()}
           <table class="meta">
-            <tr><td>Nomor</td><td>: ${esc(nomor)}</td><td style="text-align:right">Tanggal: ${esc(tanggalIndonesia(tglSurat))}</td></tr>
+            <tr><td>Nomor</td><td>: ${esc(nomor)}</td><td></td></tr>
+            <tr><td>Tanggal</td><td>: ${esc(tanggalIndonesia(tglSurat))}</td><td></td></tr>
           </table>
           <p class="judul" style="margin-top: 10px;">LAMPIRAN DOKUMENTASI KERUSAKAN FASILITAS</p>
           ${gridFoto}
