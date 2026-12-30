@@ -3098,12 +3098,13 @@
       const pilih = (appState.damages || []).filter(d => spTerpilih.has(d.id))
         .sort((a, b) => a.unit.localeCompare(b.unit, 'id') || (a.tglIso || '').localeCompare(b.tglIso || ''));
       if (!pilih.length) return showToast('Pilih minimal satu laporan kerusakan.', 'info');
+      if (pilih.length > 2) pilih.sort((a, b) => (a.tglIso || '').localeCompare(b.tglIso || '') || a.unit.localeCompare(b.unit, 'id'));
       const p = pengaturanDok();
       const nomor = nilaiDok('spNomor');
       const tglSurat = nilaiDok('spTanggal') || todayLocal();
       const tgls = pilih.map(d => d.tglIso).filter(Boolean).sort();
       const rentang = !tgls.length ? '-' : tgls[0] === tgls[tgls.length - 1]
-        ? tanggalIndonesia(tgls[0]) : `${tanggalIndonesia(tgls[0])} sampai ${tanggalIndonesia(tgls[tgls.length - 1])}`;
+        ? tanggalIndonesia(tgls[0]) : `${tanggalIndonesia(tgls[0])} - ${tanggalIndonesia(tgls[tgls.length - 1])}`;
       let nomorFoto = 0;
       const uraian = pilih.map(d => {
         let ref = '';
@@ -3140,7 +3141,7 @@
         </table>
         <p style="margin: 14px 0 10px;">Yth. ${esc(nilaiDok('spTujuan') || '-')}</p>
         <p class="para">Dengan hormat,</p>
-        <p class="para">Bersama surat ini kami melaporkan kerusakan sarana dan prasarana di ${esc(p.kopBaris3)}, berdasarkan dokumentasi tanggal ${esc(rentang)}, dengan rincian sebagai berikut:</p>
+        <p class="para">Bersama surat ini kami melaporkan kerusakan sarana dan prasarana di Sekolah Rakyat Terintegrasi 1 Sampang, berdasarkan observasi lapangan yang di dokumentasikan pada tanggal ${esc(rentang)}, dengan rincian sebagai berikut:</p>
         <p class="para"><b>A. Uraian Kerusakan</b></p>
         <ol class="uraian">${uraian}</ol>
         <p class="para"><b>B. Dampak</b><br>${esc(nilaiDok('spDampak') || '-').replace(/\n/g, '<br>')}</p>
