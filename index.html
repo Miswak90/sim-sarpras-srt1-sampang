@@ -281,7 +281,7 @@
               <button type="button" id="jenisTersediaBtn" onclick="setJenisPengajuan('tersedia')" class="py-2.5 px-2 rounded-xl text-xs font-bold border">Barang tersedia (habis pakai)</button>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
-              <div>
+              <div id="reqUnitWrap">
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
                 <select id="mobReqUnit" onchange="syncRoomSuggestions('mobReqUnit', 'mobReqRoomList')" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white">
                   <option>SRD</option><option>SRMP</option><option>SRMA</option>
@@ -296,7 +296,7 @@
                 </select>
               </div>
             </div>
-            <div>
+            <div id="reqRoomWrap">
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
               <input id="mobReqRoom" maxlength="100" list="mobReqRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
               <datalist id="mobReqRoomList"></datalist>
@@ -6472,6 +6472,9 @@
       document.getElementById('reqBaruFields').classList.toggle('hidden', tersedia);
       document.getElementById('reqTersediaFields').classList.toggle('hidden', !tersedia);
       document.getElementById('reqPrioritasWrap').classList.toggle('hidden', tersedia);
+      document.getElementById('reqUnitWrap').classList.toggle('hidden', tersedia);
+      document.getElementById('reqRoomWrap').classList.toggle('hidden', tersedia);
+      ['mobReqUnit', 'mobReqRoom'].forEach(id => { document.getElementById(id).required = !tersedia; });
       ['mobReqTitle', 'mobReqQty', 'mobReqDesc', 'mobReqPriority'].forEach(id => { document.getElementById(id).required = !tersedia; });
       ['reqTersediaItem', 'reqTersediaQty', 'reqTersediaKet'].forEach(id => { document.getElementById(id).required = tersedia; });
       const aktif = 'py-2.5 px-2 rounded-xl text-xs font-bold border bg-navy text-white border-navy';
@@ -6492,14 +6495,12 @@
       if (typeof pilih.stok === 'number' && jumlah > pilih.stok) return showToast(`Jumlah melebihi stok tersedia (${pilih.stok} ${pilih.satuan || ''}).`, 'info');
       if (!(jumlah > 0) || jumlah > 1000) return showToast('Isi jumlah antara 1 dan 1000.', 'info');
       if (!keperluan) return showToast('Isi keperluan permintaan.', 'info');
-      const room = pickRoom(v('mobReqUnit'), v('mobReqRoom'));
-      if (room === null) return;
       if (btn) btn.disabled = true;
       try {
         await addDoc(collection(db, 'permintaan_habis'), {
           itemId: pilih.id, itemNama: pilih.nama, satuan: pilih.satuan || '',
           jumlahDiminta: jumlah, keperluan,
-          unit: v('mobReqUnit'), room,
+          unit: '', room: '',
           pemohonUid: currentUser.uid,
           pemohonNama: currentUser.displayName || currentUser.email,
           pemohonEmail: currentUser.email || '',
