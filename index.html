@@ -3130,7 +3130,7 @@
         </style></head><body>
         ${kopDokumenHtml()}
         <table class="meta">
-          <tr><td>Nomor</td><td>: ${esc(nomor)}</td><td style="text-align:right">Sampang, ${esc(tanggalIndonesia(tglSurat))}</td></tr>
+          <tr><td>Nomor</td><td>: ${esc(nomor)}</td><td></td></tr>
           <tr><td>Sifat</td><td>: ${esc(nilaiDok('spSifat') || 'Segera')}</td><td></td></tr>
           <tr><td>Lampiran</td><td>: ${fotoItems.length ? fotoItems.length + ' foto dokumentasi' : '-'}</td><td></td></tr>
           <tr><td>Hal</td><td>: ${esc(nilaiDok('spHal') || '-')}</td><td></td></tr>
@@ -3143,16 +3143,17 @@
         <p class="para"><b>B. Dampak</b><br>${esc(nilaiDok('spDampak') || '-').replace(/\n/g, '<br>')}</p>
         <p class="para"><b>C. Permohonan Tindak Lanjut</b><br>${esc(nilaiDok('spPermohonan') || '-').replace(/\n/g, '<br>')}</p>
         <p class="para">Demikian pengaduan ini kami sampaikan. Atas perhatian dan tindak lanjutnya, kami ucapkan terima kasih.</p>
-        <div class="sign" style="margin-top: 18px; text-align: center;">
+        <p style="text-align: right; margin: 18px 0 0;">Sampang, ${esc(tanggalIndonesia(tglSurat))}</p>
+        <div class="sign" style="margin-top: 6px; text-align: center;">
           <div>
-            Menyetujui,
+            Menyetujui,<br>${esc(p.kepsekJabatan)}
             <div class="gap"></div>
-            <u><b>${esc(p.kepsekNama)}</b></u><br>NIP. ${esc(p.kepsekNip)}<br>${esc(p.kepsekJabatan)}
+            <u><b>${esc(p.kepsekNama)}</b></u><br>NIP. ${esc(p.kepsekNip)}
           </div>
           <div>
-            Yang melaporkan,
+            Yang melaporkan,<br>Wakil Kepala Sekolah Bidang Sarana dan Prasarana
             <div class="gap"></div>
-            <u><b>${esc(p.wakaNama)}</b></u><br>NIP. ${esc(p.wakaNip)}<br>Wakil Kepala Sekolah Bidang Sarana dan Prasarana
+            <u><b>${esc(p.wakaNama)}</b></u><br>NIP. ${esc(p.wakaNip)}
           </div>
         </div>
         <p style="margin-top: 18px;">Tembusan:<br><i>${esc(nilaiDok('spTembusan') || '-')}</i></p>
