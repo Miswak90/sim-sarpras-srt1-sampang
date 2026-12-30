@@ -3143,7 +3143,7 @@
         <p class="para"><b>B. Dampak</b><br>${esc(nilaiDok('spDampak') || '-').replace(/\n/g, '<br>')}</p>
         <p class="para"><b>C. Permohonan Tindak Lanjut</b><br>${esc(nilaiDok('spPermohonan') || '-').replace(/\n/g, '<br>')}</p>
         <p class="para">Demikian pengaduan ini kami sampaikan. Atas perhatian dan tindak lanjutnya, kami ucapkan terima kasih.</p>
-        <div class="sign" style="margin-top: 18px; text-align: center;">
+        <div class="sign" style="margin-top: 18px; text-align: left; grid-template-columns: 1fr 1fr;">
           <div>
             <p style="margin: 0 0 6px;">Sampang, ${esc(tanggalIndonesia(tglSurat))}</p>
             Menyetujui,<br>${esc(p.kepsekJabatan).replace(/ (Terintegrasi)/, '<br>$1')}
