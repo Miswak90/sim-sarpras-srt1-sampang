@@ -263,7 +263,7 @@
               <textarea id="mobDmgDesc" maxlength="2000" rows="3" required placeholder="Jelaskan lokasi dan kondisi kerusakan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></textarea>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Lampiran Foto (Opsional)</label>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Kerusakan <span class="text-rose-600">(Wajib)</span></label>
               <input type="file" accept="image/*" onchange="handleDamagePhotoSelect(event)" class="block w-full text-[11px] text-slate-500 file:mr-2.5 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-navy file:text-white cursor-pointer" />
               <p class="mt-1.5 text-[11px] text-slate-500 leading-relaxed">Pakai Timemark untuk foto ber-stempel waktu: buka aplikasi Timemark, ambil foto, lalu pilih hasilnya dari galeri di atas.</p>
               <img id="mobDmgPhotoPreview" alt="Preview" class="hidden w-full max-h-44 object-cover rounded-2xl mt-2.5 border border-slate-200" />
@@ -6379,6 +6379,7 @@
       }
       const kategori = document.getElementById('mobDmgKategori').value;
       if (!KATEGORI_LAPOR.includes(kategori)) return showToast('Pilih tingkat kerusakan: Ringan, Sedang, atau Berat.', 'info');
+      if (!pendingDamagePhoto) return showToast('Lampirkan foto kerusakan terlebih dahulu.', 'info');
       const title = document.getElementById('mobDmgTitle').value.trim();
       const desc = document.getElementById('mobDmgDesc').value.trim();
       if (btn) btn.disabled = true;
