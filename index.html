@@ -1511,7 +1511,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, deleteField,
-      onSnapshot, serverTimestamp, writeBatch
+      onSnapshot, serverTimestamp, writeBatch, getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1928,17 +1928,41 @@
       }
     }
 
+    // Penanggung jawab disimpan per nama unit: ikut pindah saat diganti nama, dihapus saat unit dihapus
+    async function pindahkanPJUnit(namaLama, namaBaru) {
+      const uid = (appState.unitPJ || {})[namaLama];
+      if (!uid) return;
+      if (namaBaru) await setDoc(doc(db, 'unit_pj', namaBaru), { uid, updatedAt: serverTimestamp(), updatedBy: currentUser?.email || '' });
+      await deleteDoc(doc(db, 'unit_pj', namaLama));
+    }
+
+    // Unit bawaan tidak bisa dihapus permanen (akan muncul lagi), jadi ditandai tersembunyi di Firestore
+    async function sembunyikanUnitBawaan(nama) {
+      const snap = await getDocs(collection(db, 'units'));
+      const kunci = nama.trim().toLowerCase();
+      const cocok = snap.docs.find(d => String(d.data().name || '').trim().toLowerCase() === kunci);
+      // Ruang/kelas ikut dikosongkan saat unit bawaan dihapus
+      if (cocok) await updateDoc(doc(db, 'units', cocok.id), { rooms: [], hidden: true, updatedAt: serverTimestamp() });
+      else await addDoc(collection(db, 'units'), { name: nama, rooms: [], hidden: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }
+
     async function editUnitItem(id) {
       const unit = appState.unitsData.find(u => u.id === id);
       if (!unit) return;
       const newName = prompt('Ubah Nama Unit:', unit.name);
       if (!newName || !newName.trim() || newName.trim() === unit.name) return;
       const clean = tidy(newName);
-      if (DEFAULT_UNITS.includes(unit.name)) return showToast('Nama 7 unit bawaan tidak bisa diubah.', 'info');
       if (appState.unitsData.some(u => u.id !== id && u.name.toLowerCase() === clean.toLowerCase())) return showToast('Nama unit sudah dipakai.', 'info');
       const oldName = unit.name;
       try {
-        await updateDoc(doc(db, 'units', id), { name: clean, updatedAt: serverTimestamp() });
+        if (DEFAULT_UNITS.includes(oldName) && db) {
+          // Unit bawaan: buat unit baru dengan nama baru (membawa ruang), lalu sembunyikan yang bawaan
+          await addDoc(collection(db, 'units'), { name: clean, rooms: unit.rooms || [], createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          await sembunyikanUnitBawaan(oldName);
+        } else {
+          await updateDoc(doc(db, 'units', id), { name: clean, updatedAt: serverTimestamp() });
+        }
+        await pindahkanPJUnit(oldName, clean);
         await applyRename({ unit: oldName, newUnit: clean });
         showToast(`Unit, data, dan folder diubah menjadi "${clean}".`);
       } catch (err) {
@@ -1951,7 +1975,11 @@
       if (!unit) return;
       if (!confirm(`Hapus unit "${unit.name}" beserta seluruh daftar ruang/kelasnya?`)) return;
       try {
-        if (db && !String(id).startsWith('default-') && !String(id).startsWith('local-')) {
+        if (db && DEFAULT_UNITS.includes(unit.name) && !String(id).startsWith('local-')) {
+          await pindahkanPJUnit(unit.name, null);
+          await sembunyikanUnitBawaan(unit.name);
+        } else if (db && !String(id).startsWith('default-') && !String(id).startsWith('local-')) {
+          await pindahkanPJUnit(unit.name, null);
           await deleteDoc(doc(db, 'units', id));
         } else {
           appState.unitsData = appState.unitsData.filter(u => u.id !== id);
@@ -4328,6 +4356,8 @@
 
     function renderAll() {
       syncUnitDropdowns();
+      refreshUnitOptions();
+      renderPJList();
       renderPortal();
       renderDesktop();
       renderMobile();
@@ -5421,17 +5451,25 @@
       if (unsubUnits) unsubUnits();
       try {
         unsubUnits = onSnapshot(collection(db, 'units'), (snapshot) => {
-          const fsUnits = snapshot.docs.map(d => ({
+          const semua = snapshot.docs.map(d => ({
             id: d.id,
             name: d.data().name || 'Unit',
-            rooms: Array.isArray(d.data().rooms) ? d.data().rooms : []
+            rooms: Array.isArray(d.data().rooms) ? d.data().rooms : [],
+            hidden: d.data().hidden === true
           }));
-          const merged = DEFAULT_UNITS.map((defName, i) => {
-            const match = fsUnits.find(u => u.name.trim().toLowerCase() === defName.trim().toLowerCase());
-            return match ? match : { id: 'default-' + i, name: defName, rooms: [] };
+          const kunciNama = n => n.trim().toLowerCase();
+          const namaTampil = new Set(semua.filter(u => !u.hidden).map(u => kunciNama(u.name)));
+          const fsUnits = semua.filter(u => !u.hidden);
+          // Unit bawaan yang dihapus (disembunyikan) tidak dibuat ulang
+          const namaDisembunyikan = new Set(semua.filter(u => u.hidden).map(u => kunciNama(u.name)).filter(n => !namaTampil.has(n)));
+          const merged = [];
+          DEFAULT_UNITS.forEach((defName, i) => {
+            if (namaDisembunyikan.has(kunciNama(defName))) return;
+            const match = fsUnits.find(u => kunciNama(u.name) === kunciNama(defName));
+            merged.push(match ? match : { id: 'default-' + i, name: defName, rooms: [] });
           });
           fsUnits.forEach(u => {
-            if (!merged.some(m => m.id === u.id || m.name.trim().toLowerCase() === u.name.trim().toLowerCase())) {
+            if (!merged.some(m => m.id === u.id || kunciNama(m.name) === kunciNama(u.name))) {
               merged.push(u);
             }
           });
