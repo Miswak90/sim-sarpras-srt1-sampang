@@ -245,6 +245,16 @@
               <input id="mobDmgRoom" maxlength="100" type="text" placeholder="Silahkan isi lokasi kerusakan dengan mengetik manual..." class="hidden w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
             </div>
             <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Tingkat Kerusakan</label>
+              <select id="mobDmgKategori" onchange="tampilkanInfoKategori()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
+                <option value="">— Pilih tingkat kerusakan —</option>
+                <option value="Ringan">Ringan</option>
+                <option value="Sedang">Sedang</option>
+                <option value="Berat">Berat</option>
+              </select>
+              <p id="mobDmgKategoriInfo" class="mt-1.5 text-[10px] text-slate-500 leading-relaxed">Ringan: masih bisa dipakai, perlu diperbaiki. Sedang: fungsi terganggu, belum membahayakan. Berat: tidak bisa dipakai atau membahayakan keselamatan.</p>
+            </div>
+            <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
               <input id="mobDmgTitle" maxlength="150" type="text" required placeholder="Contoh: Keran kamar mandi bocor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
             </div>
@@ -392,6 +402,10 @@
               <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
               Laporan Kerusakan
             </button>
+            <button id="sideBtnSuratPengaduan" data-admin-only onclick="setActiveSidebar('sideBtnSuratPengaduan'); scrollToSection('secSuratPengaduan')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-rose-200 transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Surat Pengaduan
+            </button>
             <button id="sideBtnRequests" data-admin-only onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 transition-all">
               <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               Pengajuan Kebutuhan
@@ -477,6 +491,7 @@
         <nav class="lg:hidden flex gap-1 overflow-x-auto bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm">
             <button id="tab_secOverview" onclick="setActiveSidebar('sideBtnOverview'); scrollToSection('secOverview')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Ringkasan</button>
             <button id="tab_secDamages" data-admin-only onclick="setActiveSidebar('sideBtnDamages'); scrollToSection('secDamages')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Kerusakan</button>
+            <button id="tab_secSuratPengaduan" data-admin-only onclick="setActiveSidebar('sideBtnSuratPengaduan'); scrollToSection('secSuratPengaduan')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Surat Pengaduan</button>
             <button id="tab_secRequests" data-admin-only onclick="setActiveSidebar('sideBtnRequests'); scrollToSection('secRequests')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Pengajuan</button>
             <button id="tab_secManageAssets" data-admin-only onclick="setActiveSidebar('sideBtnManageAssets'); scrollToSection('secManageAssets')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Aset</button>
             <button id="tab_secIncoming" onclick="setActiveSidebar('sideBtnIncoming'); scrollToSection('secIncoming')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold">Barang Masuk</button>
@@ -978,6 +993,41 @@
               <button type="submit" class="px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold shadow-md">Simpan Pengaturan</button>
             </div>
           </form>
+        </div>
+
+        <!-- Menu Surat Pengaduan Kerusakan (dibuat otomatis dari laporan yang dipilih) -->
+        <div id="secSuratPengaduan" data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-sm font-black text-navy">Surat Pengaduan Kerusakan</h2>
+            <p class="text-xs text-slate-500">Pilih laporan dari pelapor. Uraian kerusakan, nomor foto, dan lampiran dokumentasi dibuat otomatis dari laporan yang dipilih. Kop dan tanda tangan mengikuti menu Pengaturan Dokumen.</p>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-5">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-black text-navy uppercase tracking-wider">Pilih laporan</h3>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="spPilihSemua(true)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-navy">Pilih semua</button>
+                  <button type="button" onclick="spPilihSemua(false)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-navy">Kosongkan</button>
+                </div>
+              </div>
+              <p id="spJumlahTerpilih" class="text-[11px] text-slate-500">Belum ada laporan dipilih.</p>
+              <div id="spDaftarLaporan" class="space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
+            </div>
+            <form onsubmit="cetakSuratPengaduan(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <h3 class="text-xs font-black text-navy uppercase tracking-wider">Data surat</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor surat</label><input id="spNomor" required maxlength="100" type="text" placeholder="Contoh: B-506/9/KS.00.03/SRT.1-SPG/12/2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Sifat</label><select id="spSifat" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"><option>Segera</option><option>Sangat Segera</option><option>Biasa</option></select></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal surat</label><input id="spTanggal" required type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" /></div>
+                <div class="col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Hal</label><input id="spHal" maxlength="150" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" /></div>
+                <div class="col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Yth. (tujuan surat)</label><input id="spTujuan" maxlength="200" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" /></div>
+              </div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Dampak</label><textarea id="spDampak" rows="3" maxlength="1000" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Permohonan tindak lanjut</label><textarea id="spPermohonan" rows="4" maxlength="1000" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Tembusan</label><input id="spTembusan" maxlength="200" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" /></div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold shadow-md">Cetak Surat Pengaduan</button>
+            </form>
+          </div>
         </div>
 
         <!-- Menu Data Unit & Nama ruang/kelas -->
@@ -1837,6 +1887,7 @@
       const ids = [
         'sideBtnOverview',
         'sideBtnDamages',
+        'sideBtnSuratPengaduan',
         'sideBtnRequests',
         'sideBtnAssets',
         'sideBtnUnits',
@@ -2270,6 +2321,32 @@
     let pendingDistributeId = null;
     let pendingEditIncomingId = null;
 
+    // Tingkat kerusakan laporan: Ringan, Sedang, Berat
+    const KATEGORI_LAPOR = ['Ringan', 'Sedang', 'Berat'];
+    function rankKategori(k) {
+      const i = KATEGORI_LAPOR.indexOf(k);
+      return i < 0 ? 3 : 2 - i;
+    }
+    function badgeKategori(k) {
+      const warna = { Ringan: 'bg-amber-100 text-amber-800', Sedang: 'bg-orange-100 text-orange-800', Berat: 'bg-rose-100 text-rose-800' };
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black ${warna[k] || 'bg-slate-100 text-slate-600'}">${esc(k || 'Belum dikategorikan')}</span>`;
+    }
+    function tampilkanInfoKategori() {
+      const info = document.getElementById('mobDmgKategoriInfo');
+      const k = document.getElementById('mobDmgKategori')?.value;
+      if (!info) return;
+      const uraian = {
+        Ringan: 'Masih bisa dipakai, perlu diperbaiki.',
+        Sedang: 'Fungsi terganggu, belum membahayakan.',
+        Berat: 'Tidak bisa dipakai atau membahayakan keselamatan.'
+      };
+      info.textContent = uraian[k] || 'Ringan: masih bisa dipakai, perlu diperbaiki. Sedang: fungsi terganggu, belum membahayakan. Berat: tidak bisa dipakai atau membahayakan keselamatan.';
+    }
+    function isoLokalDariTs(ts) {
+      if (!ts?.toMillis) return '';
+      const d = new Date(ts.toMillis());
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
     function todayLocal() {
       const t = new Date();
       t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
@@ -2973,6 +3050,118 @@
       } catch (err) {
         showToast('Pengaturan BELUM tersimpan: ' + (err.message || err), 'info');
       }
+    }
+
+    // ---------- Surat Pengaduan Kerusakan ----------
+    let spTerpilih = new Set();
+    const SP_DAMPAK_BAWAAN = 'Kerusakan ini membahayakan keselamatan peserta didik dan warga sekolah serta berpotensi makin parah selama musim penghujan.';
+    const SP_PERMOHONAN_BAWAAN = '1. Penanganan darurat pada bagian yang retak, berlubang, atau roboh tanpa menunggu masa jeda pekerjaan berakhir.\n2. Pemeriksaan kekuatan struktur tanah, tepi lintasan, dan badan jalan oleh pihak teknis.\n3. Perbaikan bagian yang rusak sesuai laporan terlampir.';
+
+    function renderSuratPengaduan() {
+      const daftarEl = document.getElementById('spDaftarLaporan');
+      if (!daftarEl) return;
+      const laporan = [...(appState.damages || [])].sort((a, b) => a.unit.localeCompare(b.unit, 'id') || (a.tglIso || '').localeCompare(b.tglIso || ''));
+      daftarEl.innerHTML = laporan.length ? laporan.map(d => `
+        <label class="flex gap-2.5 items-start p-3 rounded-xl border ${spTerpilih.has(d.id) ? 'border-navy bg-white' : 'border-slate-200 bg-white'} cursor-pointer">
+          <input type="checkbox" class="mt-0.5" ${spTerpilih.has(d.id) ? 'checked' : ''} onchange="spToggle(${jsArg(d.id)}, this.checked)" />
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-navy">${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''}</p>
+            <p class="text-[11px] text-slate-700 truncate">${esc(d.title)}</p>
+            <p class="text-[10px] text-slate-500">${esc(d.status)} · ${esc(d.tglIso ? tanggalIndonesia(d.tglIso) : d.time)} · ${safeUrl(d.photoUrl) ? 'ada foto' : 'tanpa foto'}</p>
+          </div>
+        </label>`).join('') : '<p class="text-[11px] text-slate-400 text-center py-6">Belum ada laporan kerusakan.</p>';
+      const jumlah = document.getElementById('spJumlahTerpilih');
+      if (jumlah) jumlah.textContent = spTerpilih.size ? `${spTerpilih.size} laporan dipilih.` : 'Belum ada laporan dipilih.';
+      const tgl = document.getElementById('spTanggal');
+      if (tgl && !tgl.value) tgl.value = todayLocal();
+      const set = (id, v) => { const el = document.getElementById(id); if (el && !el.value) el.value = v; };
+      set('spHal', 'Pengaduan Kerusakan Fasilitas Sekolah');
+      set('spTujuan', 'Kepala Pusat Pendidikan, Pelatihan, dan Pengembangan Profesi');
+      set('spDampak', SP_DAMPAK_BAWAAN);
+      set('spPermohonan', SP_PERMOHONAN_BAWAAN);
+      set('spTembusan', 'Kementerian Pekerjaan Umum');
+    }
+
+    function spToggle(id, dipilih) {
+      if (dipilih) spTerpilih.add(id); else spTerpilih.delete(id);
+      renderSuratPengaduan();
+    }
+
+    function spPilihSemua(pilih) {
+      spTerpilih = new Set(pilih ? (appState.damages || []).map(d => d.id) : []);
+      renderSuratPengaduan();
+    }
+
+    function cetakSuratPengaduan(e) {
+      e.preventDefault();
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat mencetak surat.', 'info');
+      const pilih = (appState.damages || []).filter(d => spTerpilih.has(d.id))
+        .sort((a, b) => a.unit.localeCompare(b.unit, 'id') || (a.tglIso || '').localeCompare(b.tglIso || ''));
+      if (!pilih.length) return showToast('Pilih minimal satu laporan kerusakan.', 'info');
+      const p = pengaturanDok();
+      const nomor = nilaiDok('spNomor');
+      const tglSurat = nilaiDok('spTanggal') || todayLocal();
+      const tgls = pilih.map(d => d.tglIso).filter(Boolean).sort();
+      const rentang = !tgls.length ? '-' : tgls[0] === tgls[tgls.length - 1]
+        ? tanggalIndonesia(tgls[0]) : `${tanggalIndonesia(tgls[0])} sampai ${tanggalIndonesia(tgls[tgls.length - 1])}`;
+      let nomorFoto = 0;
+      const uraian = pilih.map(d => {
+        let ref = '';
+        if (safeUrl(d.photoUrl)) { nomorFoto++; ref = ` (Foto ${nomorFoto})`; }
+        const tingkat = d.kategori ? ` (Rusak ${esc(d.kategori)})` : '';
+        return `<li><b>${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''}:</b> ${esc(d.title)}${tingkat}${d.desc ? '. ' + esc(d.desc) : ''}${ref}</li>`;
+      }).join('');
+      const fotoItems = [];
+      let no = 0;
+      pilih.forEach(d => { if (safeUrl(d.photoUrl)) { no++; fotoItems.push({ no, d }); } });
+      const barisFoto = [];
+      for (let i = 0; i < fotoItems.length; i += 2) barisFoto.push(fotoItems.slice(i, i + 2));
+      const sel = (f) => f.map(({ no, d }) => `<td style="width:50%"><img src="${safeUrl(d.photoUrl)}" alt="Foto ${no}" style="width:100%; max-height:85mm; object-fit:contain;" /><p class="cap"><b>Foto ${no}. ${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''}</b><br>${esc(d.title)}${d.desc ? ' — ' + esc(d.desc) : ''}</p></td>`).join('') + (f.length === 1 ? '<td style="width:50%"></td>' : '');
+      const gridFoto = barisFoto.length ? `<table class="foto-grid">${barisFoto.map(f => `<tr>${sel(f)}</tr>`).join('')}</table>` : '<p class="center">Tidak ada foto pada laporan yang dipilih.</p>';
+      const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Surat Pengaduan Kerusakan ${esc(nomor)}</title>
+        <style>${DOK_CSS}
+          .meta td { border: none; padding: 0 4px 0 0; vertical-align: top; }
+          .meta td:first-child { width: 16%; }
+          .foto-grid td { border: 1px solid #000; padding: 6px; vertical-align: top; }
+          .cap { margin: 4px 0 0; font-size: 10pt; }
+          .lampiran-judul { font-weight: normal; margin: 0 0 6px; }
+          ol.uraian { margin: 0 0 10px; padding-left: 22px; text-align: justify; }
+          ol.uraian li { margin-bottom: 4px; }
+        </style></head><body>
+        ${kopDokumenHtml()}
+        <table class="meta">
+          <tr><td>Nomor</td><td>: ${esc(nomor)}</td><td style="text-align:right">Sampang, ${esc(tanggalIndonesia(tglSurat))}</td></tr>
+          <tr><td>Sifat</td><td>: ${esc(nilaiDok('spSifat') || 'Segera')}</td><td></td></tr>
+          <tr><td>Lampiran</td><td>: ${fotoItems.length ? fotoItems.length + ' foto dokumentasi' : '-'}</td><td></td></tr>
+          <tr><td>Hal</td><td>: ${esc(nilaiDok('spHal') || '-')}</td><td></td></tr>
+        </table>
+        <p style="margin: 14px 0 10px;">Yth. ${esc(nilaiDok('spTujuan') || '-')}</p>
+        <p class="para">Dengan hormat,</p>
+        <p class="para">Bersama surat ini kami melaporkan kerusakan sarana dan prasarana di ${esc(p.kopBaris3)}, berdasarkan dokumentasi tanggal ${esc(rentang)}, dengan rincian sebagai berikut:</p>
+        <p class="para"><b>A. Uraian Kerusakan</b></p>
+        <ol class="uraian">${uraian}</ol>
+        <p class="para"><b>B. Dampak</b><br>${esc(nilaiDok('spDampak') || '-').replace(/\n/g, '<br>')}</p>
+        <p class="para"><b>C. Permohonan Tindak Lanjut</b><br>${esc(nilaiDok('spPermohonan') || '-').replace(/\n/g, '<br>')}</p>
+        <p class="para">Demikian pengaduan ini kami sampaikan. Atas perhatian dan tindak lanjutnya, kami ucapkan terima kasih.</p>
+        <div class="kepsek" style="margin-top: 18px;">
+          ${esc(p.kepsekJabatan)}
+          <div class="gap"></div>
+          <u><b>${esc(p.kepsekNama)}</b></u><br>NIP. ${esc(p.kepsekNip)}
+        </div>
+        <p style="margin-top: 18px;">Tembusan:<br><i>${esc(nilaiDok('spTembusan') || '-')}</i></p>
+        <div style="page-break-before: always;">
+          ${kopDokumenHtml()}
+          <table class="meta">
+            <tr><td>Nomor</td><td>: ${esc(nomor)}</td><td style="text-align:right">Tanggal: ${esc(tanggalIndonesia(tglSurat))}</td></tr>
+          </table>
+          <p class="judul" style="margin-top: 10px;">LAMPIRAN DOKUMENTASI KERUSAKAN FASILITAS</p>
+          ${gridFoto}
+        </div>
+        <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
+        </body></html>`;
+      const w = window.open('', '_blank');
+      if (!w) return showToast('Pop-up diblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.', 'info');
+      w.document.open(); w.document.write(html); w.document.close();
     }
 
     function printBAST(itemId, idx) {
@@ -4619,9 +4808,11 @@
       renderUsersList();
       renderUnitsManager();
       renderPengaturanDokForm();
+      renderSuratPengaduan();
+      tampilkanInfoKategori();
     }
 
-    const PANELS = ['secOverview', 'secDamages', 'secRequests', 'secManageAssets', 'secIncoming', 'secConsumables', 'secBendAset', 'secPanduan', 'secManageUnits', 'secPinjam', 'secUsers', 'secPengaturanDok'];
+    const PANELS = ['secOverview', 'secDamages', 'secSuratPengaduan', 'secRequests', 'secManageAssets', 'secIncoming', 'secConsumables', 'secBendAset', 'secPanduan', 'secManageUnits', 'secPinjam', 'secUsers', 'secPengaturanDok'];
     let activePanel = 'secOverview';
 
     function scrollToSection(id) {
@@ -4798,7 +4989,7 @@
 
     function openExportModal() {
       lastHeaderTabBeforeExport = document.getElementById('btnModeUsers')?.classList.contains('bg-gold') ? 'users' : 'desktop';
-      lastSidebarBeforeExport = { secOverview: 'sideBtnOverview', secDamages: 'sideBtnDamages', secRequests: 'sideBtnRequests', secManageAssets: 'sideBtnManageAssets', secManageUnits: 'sideBtnUnits', secPanduan: 'sideBtnPanduan', secPengaturanDok: 'sideBtnPengaturanDok', secUsers: 'sideBtnUsers' }[activePanel];
+      lastSidebarBeforeExport = { secOverview: 'sideBtnOverview', secDamages: 'sideBtnDamages', secSuratPengaduan: 'sideBtnSuratPengaduan', secRequests: 'sideBtnRequests', secManageAssets: 'sideBtnManageAssets', secManageUnits: 'sideBtnUnits', secPanduan: 'sideBtnPanduan', secPengaturanDok: 'sideBtnPengaturanDok', secUsers: 'sideBtnUsers' }[activePanel];
       setHeaderActiveTab('export');
       setActiveSidebar('sideBtnExport');
       document.getElementById('exportModal').classList.remove('hidden');
@@ -5455,9 +5646,10 @@
       const dmgBadge = document.getElementById('badgeDamagesCount');
       if (dmgBadge) dmgBadge.textContent = `${damages.length} Data`;
       if (dmgList) {
-        dmgList.innerHTML = damages.length ? damages.map(d => `
+        const damagesUrut = [...damages].sort((a, b) => rankKategori(a.kategori) - rankKategori(b.kategori));
+        dmgList.innerHTML = damages.length ? damagesUrut.map(d => `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(d.title)}</span><span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${esc(d.status)}</span></div>
+            <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(d.title)}</span><span class="flex gap-1 shrink-0">${badgeKategori(d.kategori)}<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${esc(d.status)}</span></span></div>
             <p class="text-[11px] text-slate-500">${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''} · ${d.time}</p>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="openDetailModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold">Detail</button>
@@ -5752,6 +5944,8 @@
               reporter: data.reporterName || data.reporterEmail || 'Pengguna',
               reporterUid: data.reporterUid || '',
               time: formatRelativeTime(data.createdAt),
+              tglIso: isoLokalDariTs(data.createdAt),
+              kategori: data.kategori || '',
               status: data.status || 'Menunggu Cek',
               adminNote: data.adminNote || '',
               sortTime: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0
@@ -6066,6 +6260,7 @@
           <tr><td>Tanggal laporan</td><td>${esc(item.time || '-')}</td></tr>
           <tr><td>Unit / ruang</td><td>${esc(item.unit || '-')}${item.room ? ' / ' + esc(item.room) : ''}</td></tr>
           <tr><td>Judul kerusakan</td><td>${esc(item.title)}</td></tr>
+          <tr><td>Tingkat kerusakan</td><td>${esc(item.kategori || 'Belum dikategorikan')}</td></tr>
           <tr><td>Pelapor</td><td>${esc(item.reporter || '-')}</td></tr>
           <tr><td>Status</td><td>${esc(item.status || '-')}</td></tr>
         </table>
@@ -6100,6 +6295,7 @@
         <p class="text-xs font-bold text-navy">${esc(item.id)} · ${esc(item.unit)}${item.room ? ' · ' + esc(item.room) : ''} · ${item.time}</p>
         <h4 class="text-base font-black text-navy">${esc(item.title)}</h4>
         <p class="text-xs text-slate-600">${esc(item.desc)}</p>
+        <p class="text-xs text-slate-500"><strong>Tingkat:</strong> ${esc(item.kategori || 'Belum dikategorikan')}</p>
         <p class="text-xs text-slate-500"><strong>Pelapor:</strong> ${esc(item.reporter)}</p>
         ${photoHtml}
         ${isAdminUser() ? `<button type="button" onclick="printLaporanKerusakan(${jsArg(item.id)})" class="mt-3 w-full py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy/90">Cetak Laporan Kerusakan</button>` : ''}
@@ -6166,6 +6362,8 @@
           } else if (!room && pilihRuang.required) return showToast('Pilih nama ruang/kelas.', 'info');
         }
       }
+      const kategori = document.getElementById('mobDmgKategori').value;
+      if (!KATEGORI_LAPOR.includes(kategori)) return showToast('Pilih tingkat kerusakan: Ringan, Sedang, atau Berat.', 'info');
       const title = document.getElementById('mobDmgTitle').value.trim();
       const desc = document.getElementById('mobDmgDesc').value.trim();
       if (btn) btn.disabled = true;
@@ -6176,13 +6374,14 @@
           photoUrl = await uploadPhotoToGoogleDrive(await pendingDamagePhoto, `kerusakan_${unit}_${title}.jpg`, unit, room);
         }
         await addDoc(collection(db, 'laporan_kerusakan'), {
-          unit, room, title, desc, photoUrl,
+          unit, room, kategori, title, desc, photoUrl,
           reporterName: currentUser.displayName || currentUser.email, reporterEmail: currentUser.email || '',
           reporterUid: currentUser.uid,
           status: 'Menunggu Cek', adminNote: '', createdAt: serverTimestamp()
         });
         form.reset();
         aturFormRuangDmg();
+        tampilkanInfoKategori();
         pendingDamagePhoto = '';
         const preview = document.getElementById('mobDmgPhotoPreview');
         if (preview) { preview.src = ''; preview.classList.add('hidden'); }
@@ -6360,6 +6559,7 @@
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg,
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
+      spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
