@@ -3115,10 +3115,10 @@
       const fotoItems = [];
       let no = 0;
       pilih.forEach(d => { if (safeUrl(d.photoUrl)) { no++; fotoItems.push({ no, d }); } });
-      const barisFoto = [];
-      for (let i = 0; i < fotoItems.length; i += 2) barisFoto.push(fotoItems.slice(i, i + 2));
-      const sel = (f) => f.map(({ no, d }) => `<td style="width:50%"><img src="${safeUrl(d.photoUrl)}" alt="Foto ${no}" style="width:100%; max-height:85mm; object-fit:contain;" /><p class="cap"><b>Foto ${no}. ${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''}</b><br>${esc(d.title)}${d.desc ? ' — ' + esc(d.desc) : ''}</p></td>`).join('') + (f.length === 1 ? '<td style="width:50%"></td>' : '');
-      const gridFoto = barisFoto.length ? `<table class="foto-grid">${barisFoto.map(f => `<tr>${sel(f)}</tr>`).join('')}</table>` : '<p class="center">Tidak ada foto pada laporan yang dipilih.</p>';
+      const kartuFoto = ({ no, d }, lebar, tinggiMaks) => `<div style="width:${lebar}; box-sizing:border-box; border:1px solid #000; padding:6px; text-align:left;"><img src="${safeUrl(d.photoUrl)}" alt="Foto ${no}" style="width:100%; max-height:${tinggiMaks}; object-fit:contain; display:block;" /><p class="cap"><b>Foto ${no}. ${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''}</b><br>${esc(d.title)}${d.desc ? ' — ' + esc(d.desc) : ''}</p></div>`;
+      const gridFoto = !fotoItems.length ? '<p class="center">Tidak ada foto pada laporan yang dipilih.</p>'
+        : fotoItems.length === 1 ? `<div style="display:flex; justify-content:center;">${kartuFoto(fotoItems[0], '100%', '200mm')}</div>`
+        : `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">${fotoItems.map(f => kartuFoto(f, 'calc(50% - 5px)', '85mm')).join('')}</div>`;
       const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Surat Pengaduan Kerusakan ${esc(nomor)}</title>
         <style>${DOK_CSS}
           .meta td { border: none; padding: 0 4px 0 0; vertical-align: top; }
