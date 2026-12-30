@@ -238,10 +238,12 @@
               <input id="mobDmgUnitLain" maxlength="60" type="text" placeholder="Tulis nama unit / gedung..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
             </div>
             <div id="mobDmgRoomWrap" class="hidden">
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-              <input id="mobDmgRoom" maxlength="100" list="mobDmgRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
-              <datalist id="mobDmgRoomList"></datalist>
-              <div id="mobDmgRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+              <label id="mobDmgRoomLabel" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
+              <select id="mobDmgRoomPilih" onchange="aturRuangLainnyaDmg()" class="hidden w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
+                <option value="">— Pilih ruang/kelas —</option>
+              </select>
+              <input id="mobDmgRoom" maxlength="100" type="text" placeholder="Silahkan isi lokasi kerusakan dengan mengetik manual..." class="hidden w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+            </div>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Kerusakan</label>
@@ -1831,29 +1833,68 @@
       syncRoomSuggestions('mobReqUnit', 'mobReqRoomList');
     }
 
-    // Lapor kerusakan: ruang hanya tampil jika unit sudah dipilih dan punya ruang, atau jika memilih Lainnya
+    // Lapor kerusakan: tanpa unit = ruang tersembunyi; unit biasa = dropdown ruang; Lainnya = isian manual lokasi
     function aturFormRuangDmg() {
       const unitEl = document.getElementById('mobDmgUnit');
       if (!unitEl) return;
       const pilih = unitEl.value;
       const lainnya = pilih === UNIT_LAINNYA;
-      const unitObj = pilih && !lainnya ? getActiveUnitsData().find(u => u.name === pilih) : null;
-      const adaRuang = !!(unitObj && Array.isArray(unitObj.rooms) && unitObj.rooms.length);
       const wrapUnit = document.getElementById('mobDmgUnitLainWrap');
       const inputUnit = document.getElementById('mobDmgUnitLain');
       const wrapRuang = document.getElementById('mobDmgRoomWrap');
+      const label = document.getElementById('mobDmgRoomLabel');
+      const pilihRuang = document.getElementById('mobDmgRoomPilih');
       const inputRuang = document.getElementById('mobDmgRoom');
       if (wrapUnit) wrapUnit.classList.toggle('hidden', !lainnya);
       if (inputUnit) { inputUnit.required = lainnya; if (!lainnya) inputUnit.value = ''; }
-      const tampilRuang = !!pilih && (lainnya || adaRuang);
-      if (wrapRuang) wrapRuang.classList.toggle('hidden', !tampilRuang);
-      if (inputRuang) { inputRuang.required = tampilRuang; if (!tampilRuang) inputRuang.value = ''; }
+      if (!pilih) {
+        wrapRuang?.classList.add('hidden');
+        if (pilihRuang) pilihRuang.value = '';
+        if (inputRuang) { inputRuang.value = ''; inputRuang.required = false; }
+        return;
+      }
+      wrapRuang?.classList.remove('hidden');
+      if (lainnya) {
+        if (label) label.textContent = 'Lokasi Kerusakan';
+        if (pilihRuang) { pilihRuang.classList.add('hidden'); pilihRuang.required = false; pilihRuang.value = ''; }
+        if (inputRuang) { inputRuang.classList.remove('hidden'); inputRuang.required = true; }
+        return;
+      }
+      const unitObj = getActiveUnitsData().find(u => u.name === pilih);
+      const rooms = unitObj && Array.isArray(unitObj.rooms) ? unitObj.rooms : [];
+      if (label) label.textContent = 'Nama Ruang / Kelas';
+      if (inputRuang) { inputRuang.classList.add('hidden'); inputRuang.required = false; inputRuang.value = ''; }
+      if (pilihRuang) {
+        const nilaiLama = pilihRuang.value;
+        pilihRuang.innerHTML = (rooms.length
+          ? '<option value="">— Pilih ruang/kelas —</option>' + rooms.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')
+          : '<option value="">Belum ada ruang/kelas terdaftar untuk unit ini</option>')
+          + `<option value="${UNIT_LAINNYA}">Lainnya</option>`;
+        if (rooms.includes(nilaiLama) || nilaiLama === UNIT_LAINNYA) pilihRuang.value = nilaiLama;
+        pilihRuang.classList.remove('hidden');
+        pilihRuang.dataset.wajib = rooms.length ? '1' : '0';
+        aturRuangLainnyaDmg();
+      }
+    }
+
+    // Pilihan "Lainnya" di dropdown ruang membuka isian manual lokasi kerusakan
+    function aturRuangLainnyaDmg() {
+      const pilihRuang = document.getElementById('mobDmgRoomPilih');
+      const inputRuang = document.getElementById('mobDmgRoom');
+      const label = document.getElementById('mobDmgRoomLabel');
+      if (!pilihRuang || !inputRuang) return;
+      const manual = pilihRuang.value === UNIT_LAINNYA;
+      pilihRuang.required = !manual && pilihRuang.dataset.wajib === '1';
+      inputRuang.classList.toggle('hidden', !manual);
+      inputRuang.required = manual;
+      if (!manual) inputRuang.value = '';
+      if (label) label.textContent = manual ? 'Lokasi Kerusakan' : 'Nama Ruang / Kelas';
     }
 
     function syncRoomSuggestions(unitSelectId, datalistId) {
       const unitEl = document.getElementById(unitSelectId);
       const listEl = document.getElementById(datalistId);
-      if (unitSelectId === 'mobDmgUnit') aturFormRuangDmg();
+      if (unitSelectId === 'mobDmgUnit') return aturFormRuangDmg();
       if (!unitEl || !listEl) return;
       const unitObj = getActiveUnitsData().find(u => u.name === unitEl.value);
       const rooms = unitObj && Array.isArray(unitObj.rooms) ? unitObj.rooms : [];
@@ -1955,6 +1996,42 @@
       const kunci = String(nama || '').trim().toLowerCase();
       const snap = await getDocs(collection(db, 'units'));
       return snap.docs.filter(d => String(d.data().name || '').trim().toLowerCase() === kunci);
+    }
+
+    // Urutan unit dan ruang diatur admin sendiri (▲ ▼). Urutan unit disimpan sebagai angka 'urutan' di Firestore.
+    async function pindahUrutanUnit(id, arah) {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat mengatur urutan.', 'info');
+      const daftar = getActiveUnitsData().slice();
+      const i = daftar.findIndex(u => u.id === id);
+      const j = i + arah;
+      if (i < 0 || j < 0 || j >= daftar.length) return;
+      [daftar[i], daftar[j]] = [daftar[j], daftar[i]];
+      try {
+        await Promise.all(daftar.map((u, k) => {
+          u.urutan = k;
+          if (db && !String(u.id).startsWith('local-')) return updateDoc(doc(db, 'units', u.id), { urutan: k, updatedAt: serverTimestamp() });
+        }));
+        if (!db) renderAll();
+      } catch (err) {
+        showToast('Gagal mengubah urutan unit: ' + err.message, 'info');
+      }
+    }
+
+    async function pindahUrutanRuang(unitId, idx, arah) {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat mengatur urutan.', 'info');
+      const unit = appState.unitsData.find(u => u.id === unitId);
+      if (!unit) return;
+      const rooms = [...(unit.rooms || [])];
+      const j = idx + arah;
+      if (idx < 0 || j < 0 || j >= rooms.length) return;
+      [rooms[idx], rooms[j]] = [rooms[j], rooms[idx]];
+      try {
+        if (db && !String(unit.id).startsWith('local-')) await updateDoc(doc(db, 'units', unit.id), { rooms, updatedAt: serverTimestamp() });
+        unit.rooms = rooms;
+        renderAll();
+      } catch (err) {
+        showToast('Gagal mengubah urutan ruang/kelas: ' + err.message, 'info');
+      }
     }
 
     async function editUnitItem(id) {
@@ -2093,6 +2170,8 @@
                 <p class="text-[10px] ${active ? 'text-gold' : 'text-slate-500'}">${roomCount} ruang/kelas</p>
               </div>
               <div class="flex gap-1 shrink-0" onclick="event.stopPropagation()">
+                <button type="button" title="Naikkan" onclick="pindahUrutanUnit(${jsArg(u.id)}, -1)" class="px-1.5 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-slate-100 text-slate-600'}">▲</button>
+                <button type="button" title="Turunkan" onclick="pindahUrutanUnit(${jsArg(u.id)}, 1)" class="px-1.5 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-slate-100 text-slate-600'}">▼</button>
                 <button type="button" onclick="editUnitItem(${jsArg(u.id)})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-sky-50 text-sky-700'}">Edit</button>
                 <button type="button" onclick="deleteUnitItem(${jsArg(u.id)})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-rose-500/80 text-white hover:bg-rose-600' : 'bg-rose-50 text-rose-700'}">Hapus</button>
               </div>
@@ -2113,6 +2192,8 @@
           <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
             <span class="font-bold text-navy truncate">${esc(r)}</span>
             <div class="flex gap-1 shrink-0">
+              <button type="button" title="Naikkan" onclick="pindahUrutanRuang(${jsArg(selectedUnit.id)}, ${idx}, -1)" class="px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold">▲</button>
+              <button type="button" title="Turunkan" onclick="pindahUrutanRuang(${jsArg(selectedUnit.id)}, ${idx}, 1)" class="px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold">▼</button>
               <button type="button" onclick="editRoomItem(${jsArg(selectedUnit.id)}, ${idx})" class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold">Edit</button>
               <button type="button" onclick="deleteRoomItem(${jsArg(selectedUnit.id)}, ${idx})" class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
             </div>
@@ -5460,10 +5541,10 @@
         unsubUnits = onSnapshot(collection(db, 'units'), (snapshot) => {
           const kunci = n => String(n || '').trim().toLowerCase();
           const daftar = snapshot.docs
-            .map(d => ({ id: d.id, name: d.data().name || 'Unit', rooms: Array.isArray(d.data().rooms) ? d.data().rooms : [], hidden: d.data().hidden === true }))
+            .map(d => ({ id: d.id, name: d.data().name || 'Unit', rooms: Array.isArray(d.data().rooms) ? d.data().rooms : [], hidden: d.data().hidden === true, urutan: typeof d.data().urutan === 'number' ? d.data().urutan : null }))
             .filter(u => !u.hidden)
             .filter((u, i, arr) => arr.findIndex(x => kunci(x.name) === kunci(u.name)) === i)
-            .sort((x, y) => x.name.localeCompare(y.name, 'id', { sensitivity: 'base', numeric: true }));
+            .sort((x, y) => (x.urutan ?? 1e9) - (y.urutan ?? 1e9) || x.name.localeCompare(y.name, 'id', { sensitivity: 'base', numeric: true }));
           appState.unitsData = daftar;
           renderAll();
         }, err => console.warn('Firestore units error:', err.message));
@@ -5835,8 +5916,17 @@
       const wrapRuang = document.getElementById('mobDmgRoomWrap');
       let room = '';
       if (wrapRuang && !wrapRuang.classList.contains('hidden')) {
-        room = pickRoom(unit, document.getElementById('mobDmgRoom').value);
-        if (room === null) return;
+        if (pilihUnit === UNIT_LAINNYA) {
+          room = tidy(document.getElementById('mobDmgRoom').value);
+          if (!room) return showToast('Silahkan isi lokasi kerusakan.', 'info');
+        } else {
+          const pilihRuang = document.getElementById('mobDmgRoomPilih');
+          room = pilihRuang.value;
+          if (room === UNIT_LAINNYA) {
+            room = tidy(document.getElementById('mobDmgRoom').value);
+            if (!room) return showToast('Silahkan isi lokasi kerusakan.', 'info');
+          } else if (!room && pilihRuang.required) return showToast('Pilih nama ruang/kelas.', 'info');
+        }
       }
       const title = document.getElementById('mobDmgTitle').value.trim();
       const desc = document.getElementById('mobDmgDesc').value.trim();
@@ -6030,7 +6120,7 @@
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
-      confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest,
+      confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
