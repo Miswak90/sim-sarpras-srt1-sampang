@@ -1940,9 +1940,9 @@
     async function sembunyikanUnitBawaan(nama) {
       const snap = await getDocs(collection(db, 'units'));
       const kunci = nama.trim().toLowerCase();
-      const cocok = snap.docs.find(d => String(d.data().name || '').trim().toLowerCase() === kunci);
-      // Ruang/kelas ikut dikosongkan saat unit bawaan dihapus
-      if (cocok) await updateDoc(doc(db, 'units', cocok.id), { rooms: [], hidden: true, updatedAt: serverTimestamp() });
+      const cocok = snap.docs.filter(d => String(d.data().name || '').trim().toLowerCase() === kunci);
+      // Semua dokumen dengan nama itu disembunyikan (bisa ada lebih dari satu, mis. karena tambah ruang), ruangnya dikosongkan
+      if (cocok.length) await Promise.all(cocok.map(d => updateDoc(doc(db, 'units', d.id), { rooms: [], hidden: true, updatedAt: serverTimestamp() })));
       else await addDoc(collection(db, 'units'), { name: nama, rooms: [], hidden: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
     }
 
