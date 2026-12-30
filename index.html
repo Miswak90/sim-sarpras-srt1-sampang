@@ -1541,17 +1541,7 @@
     let pendingEditRequestId = null;
     let pendingEditAssetId = null;
     let pendingDeleteItem = null;
-    const DEFAULT_UNITS = [
-      'SRD',
-      'SRMP',
-      'SRMA',
-      'Asrama Guru & Tendik',
-      'Asrama Siswa Putra & Putri',
-      'Dapur & Ruang Makan Siswa',
-      'Area Bersama'
-    ];
-
-    let UNITS_LIST = [...DEFAULT_UNITS];
+    let UNITS_LIST = [];
 
     const appState = {
       currentMode: 'portal',
@@ -1559,7 +1549,7 @@
       portalUnit: 'Semua Unit',
       desktopUnit: 'Semua Unit',
       selectedManageUnitId: null,
-      unitsData: DEFAULT_UNITS.map((name, i) => ({ id: 'default-' + i, name, rooms: [] })),
+      unitsData: [],
       damages: [],
       requests: [],
       assets: [],
@@ -1804,9 +1794,7 @@
     }
 
     function getActiveUnitsData() {
-      return appState.unitsData && appState.unitsData.length
-        ? appState.unitsData
-        : DEFAULT_UNITS.map((name, i) => ({ id: 'default-' + i, name, rooms: [] }));
+      return appState.unitsData || [];
     }
 
     function syncUnitDropdowns() {
@@ -1906,6 +1894,7 @@
       const input = document.getElementById('newUnitName');
       const name = input.value.trim();
       if (!name) return;
+      if (appState.unitsData.some(u => u.name.toLowerCase() === name.toLowerCase())) return showToast('Nama unit sudah ada.', 'info');
       try {
         if (db) {
           const ref = await addDoc(collection(db, 'units'), {
@@ -1936,14 +1925,11 @@
       await deleteDoc(doc(db, 'unit_pj', namaLama));
     }
 
-    // Unit bawaan tidak bisa dihapus permanen (akan muncul lagi), jadi ditandai tersembunyi di Firestore
-    async function sembunyikanUnitBawaan(nama) {
+    // Unit hanya berasal dari koleksi units di Firestore: yang ditambah langsung tampil, yang dihapus langsung hilang
+    async function dokumenUnitDenganNama(nama) {
+      const kunci = String(nama || '').trim().toLowerCase();
       const snap = await getDocs(collection(db, 'units'));
-      const kunci = nama.trim().toLowerCase();
-      const cocok = snap.docs.filter(d => String(d.data().name || '').trim().toLowerCase() === kunci);
-      // Semua dokumen dengan nama itu disembunyikan (bisa ada lebih dari satu, mis. karena tambah ruang), ruangnya dikosongkan
-      if (cocok.length) await Promise.all(cocok.map(d => updateDoc(doc(db, 'units', d.id), { rooms: [], hidden: true, updatedAt: serverTimestamp() })));
-      else await addDoc(collection(db, 'units'), { name: nama, rooms: [], hidden: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      return snap.docs.filter(d => String(d.data().name || '').trim().toLowerCase() === kunci);
     }
 
     async function editUnitItem(id) {
@@ -1955,14 +1941,12 @@
       if (appState.unitsData.some(u => u.id !== id && u.name.toLowerCase() === clean.toLowerCase())) return showToast('Nama unit sudah dipakai.', 'info');
       const oldName = unit.name;
       try {
-        if (DEFAULT_UNITS.includes(oldName) && db) {
-          // Unit bawaan: buat unit baru dengan nama baru (membawa ruang), lalu sembunyikan yang bawaan
-          await addDoc(collection(db, 'units'), { name: clean, rooms: unit.rooms || [], createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-          await sembunyikanUnitBawaan(oldName);
-        } else {
-          await updateDoc(doc(db, 'units', id), { name: clean, updatedAt: serverTimestamp() });
+        if (db && !String(id).startsWith('local-')) {
+          const docs = await dokumenUnitDenganNama(oldName);
+          await Promise.all(docs.map(d => updateDoc(doc(db, 'units', d.id), { name: clean, updatedAt: serverTimestamp() })));
+          await pindahkanPJUnit(oldName, clean);
         }
-        await pindahkanPJUnit(oldName, clean);
+        unit.name = clean;
         await applyRename({ unit: oldName, newUnit: clean });
         showToast(`Unit, data, dan folder diubah menjadi "${clean}".`);
       } catch (err) {
@@ -1975,12 +1959,10 @@
       if (!unit) return;
       if (!confirm(`Hapus unit "${unit.name}" beserta seluruh daftar ruang/kelasnya?`)) return;
       try {
-        if (db && DEFAULT_UNITS.includes(unit.name) && !String(id).startsWith('local-')) {
+        if (db && !String(id).startsWith('local-')) {
           await pindahkanPJUnit(unit.name, null);
-          await sembunyikanUnitBawaan(unit.name);
-        } else if (db && !String(id).startsWith('default-') && !String(id).startsWith('local-')) {
-          await pindahkanPJUnit(unit.name, null);
-          await deleteDoc(doc(db, 'units', id));
+          const docs = await dokumenUnitDenganNama(unit.name);
+          await Promise.all(docs.map(d => deleteDoc(doc(db, 'units', d.id))));
         } else {
           appState.unitsData = appState.unitsData.filter(u => u.id !== id);
           syncUnitDropdowns();
@@ -5451,29 +5433,13 @@
       if (unsubUnits) unsubUnits();
       try {
         unsubUnits = onSnapshot(collection(db, 'units'), (snapshot) => {
-          const semua = snapshot.docs.map(d => ({
-            id: d.id,
-            name: d.data().name || 'Unit',
-            rooms: Array.isArray(d.data().rooms) ? d.data().rooms : [],
-            hidden: d.data().hidden === true
-          }));
-          const kunciNama = n => n.trim().toLowerCase();
-          const namaTampil = new Set(semua.filter(u => !u.hidden).map(u => kunciNama(u.name)));
-          const fsUnits = semua.filter(u => !u.hidden);
-          // Unit bawaan yang dihapus (disembunyikan) tidak dibuat ulang
-          const namaDisembunyikan = new Set(semua.filter(u => u.hidden).map(u => kunciNama(u.name)).filter(n => !namaTampil.has(n)));
-          const merged = [];
-          DEFAULT_UNITS.forEach((defName, i) => {
-            if (namaDisembunyikan.has(kunciNama(defName))) return;
-            const match = fsUnits.find(u => kunciNama(u.name) === kunciNama(defName));
-            merged.push(match ? match : { id: 'default-' + i, name: defName, rooms: [] });
-          });
-          fsUnits.forEach(u => {
-            if (!merged.some(m => m.id === u.id || kunciNama(m.name) === kunciNama(u.name))) {
-              merged.push(u);
-            }
-          });
-          appState.unitsData = merged;
+          const kunci = n => String(n || '').trim().toLowerCase();
+          const daftar = snapshot.docs
+            .map(d => ({ id: d.id, name: d.data().name || 'Unit', rooms: Array.isArray(d.data().rooms) ? d.data().rooms : [], hidden: d.data().hidden === true }))
+            .filter(u => !u.hidden)
+            .filter((u, i, arr) => arr.findIndex(x => kunci(x.name) === kunci(u.name)) === i)
+            .sort((x, y) => x.name.localeCompare(y.name, 'id', { sensitivity: 'base', numeric: true }));
+          appState.unitsData = daftar;
           renderAll();
         }, err => console.warn('Firestore units error:', err.message));
 
