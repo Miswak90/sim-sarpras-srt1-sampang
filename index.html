@@ -3127,7 +3127,10 @@
           .lampiran-judul { font-weight: normal; margin: 0 0 6px; }
           ol.uraian { margin: 0 0 10px; padding-left: 22px; text-align: justify; }
           ol.uraian li { margin-bottom: 4px; }
+          .halaman-surat { min-height: 300mm; display: flex; flex-direction: column; }
+          .tembusan { margin: auto 0 0; }
         </style></head><body>
+        <div class="halaman-surat">
         ${kopDokumenHtml()}
         <table class="meta">
           <tr><td>Nomor</td><td>: ${esc(nomor)}</td><td></td></tr>
@@ -3157,7 +3160,8 @@
             <u><b>${esc(p.wakaNama)}</b></u><br>NIP. ${esc(p.wakaNip)}
           </div>
         </div>
-        <p style="margin-top: 18px;">Tembusan:<br><i>${esc(nilaiDok('spTembusan') || '-')}</i></p>
+        <p class="tembusan">Tembusan:<br><i>${esc(nilaiDok('spTembusan') || '-')}</i></p>
+        </div>
         <div style="page-break-before: always;">
           ${kopDokumenHtml()}
           <table class="meta">
