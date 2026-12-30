@@ -281,12 +281,10 @@
               <button type="button" id="jenisTersediaBtn" onclick="setJenisPengajuan('tersedia')" class="py-2.5 px-2 rounded-xl text-xs font-bold border">Barang tersedia (habis pakai)</button>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
-              <div id="reqUnitWrap">
+              <div id="mobReqUnitWrap">
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
-                <select id="mobReqUnit" onchange="syncRoomSuggestions('mobReqUnit', 'mobReqRoomList')" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white">
-                  <option>SRD</option><option>SRMP</option><option>SRMA</option>
-                  <option>Asrama Guru & Tendik</option><option>Asrama Siswa Putra & Putri</option>
-                  <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
+                <select id="mobReqUnit" onchange="syncRoomSuggestions('mobReqUnit')" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white">
+                  <option value="">— Pilih unit —</option>
                 </select>
               </div>
               <div id="reqPrioritasWrap">
@@ -296,11 +294,14 @@
                 </select>
               </div>
             </div>
-            <div id="reqRoomWrap">
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
-              <input id="mobReqRoom" maxlength="100" list="mobReqRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white" />
-              <datalist id="mobReqRoomList"></datalist>
-              <div id="mobReqRoomChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+            <div id="mobReqUnitLainWrap" class="hidden">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Unit (belum terdaftar)</label>
+              <input id="mobReqUnitLain" maxlength="60" type="text" placeholder="Tulis nama unit / gedung..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+            </div>
+            <div id="mobReqRoomWrap" class="hidden">
+              <label id="mobReqRoomLabel" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
+              <select id="mobReqRoomPilih" onchange="aturRuangLainnyaReq()" class="hidden w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></select>
+              <input id="mobReqRoom" maxlength="100" type="text" placeholder="Silahkan isi lokasi dengan mengetik manual..." class="hidden w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
             </div>
             <div id="reqBaruFields" class="space-y-3.5">
               <div>
@@ -1936,9 +1937,9 @@
         let opts = '';
         if (id === 'desktopUnitFilter') opts += `<option value="Semua Unit">Semua Unit</option>`;
         if (id === 'editUserUnit') opts += `<option value="-">-</option>`;
-        if (id === 'mobDmgUnit') opts += `<option value="">— Pilih unit —</option>`;
+        if (id === 'mobDmgUnit' || id === 'mobReqUnit') opts += `<option value="">— Pilih unit —</option>`;
         opts += UNITS_LIST.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
-        if (id === 'mobDmgUnit') opts += `<option value="${UNIT_LAINNYA}">Lainnya (belum terdaftar)</option>`;
+        if (id === 'mobDmgUnit' || id === 'mobReqUnit') opts += `<option value="${UNIT_LAINNYA}">Lainnya (belum terdaftar)</option>`;
         el.innerHTML = opts;
         if (prev && Array.from(el.options).some(o => o.value === prev)) {
           el.value = prev;
@@ -1948,18 +1949,22 @@
       syncRoomSuggestions('mobReqUnit', 'mobReqRoomList');
     }
 
-    // Lapor kerusakan: tanpa unit = ruang tersembunyi; unit biasa = dropdown ruang; Lainnya = isian manual lokasi
-    function aturFormRuangDmg() {
-      const unitEl = document.getElementById('mobDmgUnit');
+    // Lapor kerusakan dan permintaan barang memakai pola unit + ruang yang sama.
+    // p = awalan id: 'mobDmg' atau 'mobReq'. Tanpa unit = ruang tersembunyi; unit biasa = dropdown ruang; Lainnya = isian manual.
+    function aturFormRuang(p) {
+      // Barang tersedia (habis pakai) tidak memakai unit dan ruang
+      if (p === 'mobReq' && !document.getElementById('reqTersediaFields').classList.contains('hidden')) return;
+      const unitEl = document.getElementById(p + 'Unit');
       if (!unitEl) return;
       const pilih = unitEl.value;
       const lainnya = pilih === UNIT_LAINNYA;
-      const wrapUnit = document.getElementById('mobDmgUnitLainWrap');
-      const inputUnit = document.getElementById('mobDmgUnitLain');
-      const wrapRuang = document.getElementById('mobDmgRoomWrap');
-      const label = document.getElementById('mobDmgRoomLabel');
-      const pilihRuang = document.getElementById('mobDmgRoomPilih');
-      const inputRuang = document.getElementById('mobDmgRoom');
+      const wrapUnit = document.getElementById(p + 'UnitLainWrap');
+      const inputUnit = document.getElementById(p + 'UnitLain');
+      const wrapRuang = document.getElementById(p + 'RoomWrap');
+      const label = document.getElementById(p + 'RoomLabel');
+      const pilihRuang = document.getElementById(p + 'RoomPilih');
+      const inputRuang = document.getElementById(p + 'Room');
+      const lokasi = p === 'mobDmg' ? 'Lokasi Kerusakan' : 'Lokasi';
       if (wrapUnit) wrapUnit.classList.toggle('hidden', !lainnya);
       if (inputUnit) { inputUnit.required = lainnya; if (!lainnya) inputUnit.value = ''; }
       if (!pilih) {
@@ -1970,7 +1975,7 @@
       }
       wrapRuang?.classList.remove('hidden');
       if (lainnya) {
-        if (label) label.textContent = 'Lokasi Kerusakan';
+        if (label) label.textContent = lokasi;
         if (pilihRuang) { pilihRuang.classList.add('hidden'); pilihRuang.required = false; pilihRuang.value = ''; }
         if (inputRuang) { inputRuang.classList.remove('hidden'); inputRuang.required = true; }
         return;
@@ -1988,28 +1993,32 @@
         if (rooms.includes(nilaiLama) || nilaiLama === UNIT_LAINNYA) pilihRuang.value = nilaiLama;
         pilihRuang.classList.remove('hidden');
         pilihRuang.dataset.wajib = rooms.length ? '1' : '0';
-        aturRuangLainnyaDmg();
+        aturRuangLainnya(p);
       }
     }
 
-    // Pilihan "Lainnya" di dropdown ruang membuka isian manual lokasi kerusakan
-    function aturRuangLainnyaDmg() {
-      const pilihRuang = document.getElementById('mobDmgRoomPilih');
-      const inputRuang = document.getElementById('mobDmgRoom');
-      const label = document.getElementById('mobDmgRoomLabel');
+    // Pilihan "Lainnya" di dropdown ruang membuka isian manual lokasi
+    function aturRuangLainnya(p) {
+      const pilihRuang = document.getElementById(p + 'RoomPilih');
+      const inputRuang = document.getElementById(p + 'Room');
+      const label = document.getElementById(p + 'RoomLabel');
       if (!pilihRuang || !inputRuang) return;
       const manual = pilihRuang.value === UNIT_LAINNYA;
       pilihRuang.required = !manual && pilihRuang.dataset.wajib === '1';
       inputRuang.classList.toggle('hidden', !manual);
       inputRuang.required = manual;
       if (!manual) inputRuang.value = '';
-      if (label) label.textContent = manual ? 'Lokasi Kerusakan' : 'Nama Ruang / Kelas';
+      if (label) label.textContent = manual ? (p === 'mobDmg' ? 'Lokasi Kerusakan' : 'Lokasi') : 'Nama Ruang / Kelas';
     }
+    function aturFormRuangDmg() { aturFormRuang('mobDmg'); }
+    function aturRuangLainnyaDmg() { aturRuangLainnya('mobDmg'); }
+    function aturRuangLainnyaReq() { aturRuangLainnya('mobReq'); }
 
     function syncRoomSuggestions(unitSelectId, datalistId) {
       const unitEl = document.getElementById(unitSelectId);
       const listEl = document.getElementById(datalistId);
       if (unitSelectId === 'mobDmgUnit') return aturFormRuangDmg();
+      if (unitSelectId === 'mobReqUnit') return aturFormRuang('mobReq');
       if (!unitEl || !listEl) return;
       const unitObj = getActiveUnitsData().find(u => u.name === unitEl.value);
       const rooms = unitObj && Array.isArray(unitObj.rooms) ? unitObj.rooms : [];
@@ -6472,9 +6481,12 @@
       document.getElementById('reqBaruFields').classList.toggle('hidden', tersedia);
       document.getElementById('reqTersediaFields').classList.toggle('hidden', !tersedia);
       document.getElementById('reqPrioritasWrap').classList.toggle('hidden', tersedia);
-      document.getElementById('reqUnitWrap').classList.toggle('hidden', tersedia);
-      document.getElementById('reqRoomWrap').classList.toggle('hidden', tersedia);
-      ['mobReqUnit', 'mobReqRoom'].forEach(id => { document.getElementById(id).required = !tersedia; });
+      document.getElementById('mobReqUnitWrap').classList.toggle('hidden', tersedia);
+      document.getElementById('mobReqRoomWrap').classList.toggle('hidden', tersedia);
+      if (tersedia) document.getElementById('mobReqUnitLainWrap').classList.add('hidden');
+      document.getElementById('mobReqUnit').required = !tersedia;
+      if (tersedia) ['mobReqUnitLain', 'mobReqRoomPilih', 'mobReqRoom'].forEach(id => { document.getElementById(id).required = false; });
+      else aturFormRuang('mobReq');
       ['mobReqTitle', 'mobReqQty', 'mobReqDesc', 'mobReqPriority'].forEach(id => { document.getElementById(id).required = !tersedia; });
       ['reqTersediaItem', 'reqTersediaQty', 'reqTersediaKet'].forEach(id => { document.getElementById(id).required = tersedia; });
       const aktif = 'py-2.5 px-2 rounded-xl text-xs font-bold border bg-navy text-white border-navy';
@@ -6538,6 +6550,33 @@
       }
     }
 
+    // Baca unit dan ruang dengan aturan yang sama seperti lapor kerusakan
+    function bacaUnitRuangReq() {
+      const pilihUnit = document.getElementById('mobReqUnit').value;
+      if (!pilihUnit) { showToast('Pilih unit terlebih dahulu.', 'info'); return null; }
+      let unit = pilihUnit;
+      if (pilihUnit === UNIT_LAINNYA) {
+        unit = tidy(document.getElementById('mobReqUnitLain').value);
+        if (!unit) { showToast('Tulis nama unit yang belum terdaftar.', 'info'); return null; }
+      }
+      let room = '';
+      const wrapRuang = document.getElementById('mobReqRoomWrap');
+      if (wrapRuang && !wrapRuang.classList.contains('hidden')) {
+        if (pilihUnit === UNIT_LAINNYA) {
+          room = tidy(document.getElementById('mobReqRoom').value);
+          if (!room) { showToast('Silahkan isi lokasi.', 'info'); return null; }
+        } else {
+          const pilihRuang = document.getElementById('mobReqRoomPilih');
+          room = pilihRuang.value;
+          if (room === UNIT_LAINNYA) {
+            room = tidy(document.getElementById('mobReqRoom').value);
+            if (!room) { showToast('Silahkan isi lokasi.', 'info'); return null; }
+          } else if (!room && pilihRuang.required) { showToast('Pilih nama ruang/kelas.', 'info'); return null; }
+        }
+      }
+      return { unit, room };
+    }
+
     async function submitMobileRequest(e) {
       e.preventDefault();
       if (!requireAuth('mengajukan kebutuhan')) return;
@@ -6545,18 +6584,19 @@
       const form = e.target;
       const btn = form.querySelector('button[type="submit"]');
       const value = id => document.getElementById(id).value.trim();
-      const room = pickRoom(value('mobReqUnit'), value('mobReqRoom'));
-      if (room === null) return;
+      const ur = bacaUnitRuangReq();
+      if (!ur) return;
       if (btn) btn.disabled = true;
       try {
         await addDoc(collection(db, 'pengajuan_kebutuhan'), {
-          unit: value('mobReqUnit'), priority: value('mobReqPriority'), room,
+          unit: ur.unit, priority: value('mobReqPriority'), room: ur.room,
           title: value('mobReqTitle'), qty: value('mobReqQty'), reason: value('mobReqDesc'),
           reporterName: currentUser.displayName || currentUser.email, reporterEmail: currentUser.email || '',
           reporterUid: currentUser.uid,
           status: 'Menunggu ACC', adminNote: '', createdAt: serverTimestamp()
         });
         form.reset();
+        aturFormRuang('mobReq');
         switchMobileTab('home');
         showToast('Pengajuan berhasil terkirim.');
       } catch (err) {
@@ -6574,7 +6614,7 @@
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
-      confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg,
+      confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg, aturRuangLainnyaReq,
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut,
