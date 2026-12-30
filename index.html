@@ -230,12 +230,14 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
               <select id="mobDmgUnit" onchange="syncRoomSuggestions('mobDmgUnit', 'mobDmgRoomList')" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
-                <option>SRD</option><option>SRMP</option><option>SRMA</option>
-                <option>Asrama Guru & Tendik</option><option>Asrama Siswa Putra & Putri</option>
-                <option>Dapur & Ruang Makan Siswa</option><option>Area Bersama</option>
+                <option value="">— Pilih unit —</option>
               </select>
             </div>
-            <div>
+            <div id="mobDmgUnitLainWrap" class="hidden">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Unit (belum terdaftar)</label>
+              <input id="mobDmgUnitLain" maxlength="60" type="text" placeholder="Tulis nama unit / gedung..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+            </div>
+            <div id="mobDmgRoomWrap" class="hidden">
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Ruang / Kelas</label>
               <input id="mobDmgRoom" maxlength="100" list="mobDmgRoomList" type="text" required placeholder="Pilih atau ketik Nama Ruang / Kelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
               <datalist id="mobDmgRoomList"></datalist>
@@ -1542,6 +1544,7 @@
     let pendingEditAssetId = null;
     let pendingDeleteItem = null;
     let UNITS_LIST = [];
+    const UNIT_LAINNYA = '__lainnya__';
 
     const appState = {
       currentMode: 'portal',
@@ -1816,7 +1819,9 @@
         let opts = '';
         if (id === 'desktopUnitFilter') opts += `<option value="Semua Unit">Semua Unit</option>`;
         if (id === 'editUserUnit') opts += `<option value="-">-</option>`;
+        if (id === 'mobDmgUnit') opts += `<option value="">— Pilih unit —</option>`;
         opts += UNITS_LIST.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
+        if (id === 'mobDmgUnit') opts += `<option value="${UNIT_LAINNYA}">Lainnya (belum terdaftar)</option>`;
         el.innerHTML = opts;
         if (prev && Array.from(el.options).some(o => o.value === prev)) {
           el.value = prev;
@@ -1826,9 +1831,29 @@
       syncRoomSuggestions('mobReqUnit', 'mobReqRoomList');
     }
 
+    // Lapor kerusakan: ruang hanya tampil jika unit sudah dipilih dan punya ruang, atau jika memilih Lainnya
+    function aturFormRuangDmg() {
+      const unitEl = document.getElementById('mobDmgUnit');
+      if (!unitEl) return;
+      const pilih = unitEl.value;
+      const lainnya = pilih === UNIT_LAINNYA;
+      const unitObj = pilih && !lainnya ? getActiveUnitsData().find(u => u.name === pilih) : null;
+      const adaRuang = !!(unitObj && Array.isArray(unitObj.rooms) && unitObj.rooms.length);
+      const wrapUnit = document.getElementById('mobDmgUnitLainWrap');
+      const inputUnit = document.getElementById('mobDmgUnitLain');
+      const wrapRuang = document.getElementById('mobDmgRoomWrap');
+      const inputRuang = document.getElementById('mobDmgRoom');
+      if (wrapUnit) wrapUnit.classList.toggle('hidden', !lainnya);
+      if (inputUnit) { inputUnit.required = lainnya; if (!lainnya) inputUnit.value = ''; }
+      const tampilRuang = !!pilih && (lainnya || adaRuang);
+      if (wrapRuang) wrapRuang.classList.toggle('hidden', !tampilRuang);
+      if (inputRuang) { inputRuang.required = tampilRuang; if (!tampilRuang) inputRuang.value = ''; }
+    }
+
     function syncRoomSuggestions(unitSelectId, datalistId) {
       const unitEl = document.getElementById(unitSelectId);
       const listEl = document.getElementById(datalistId);
+      if (unitSelectId === 'mobDmgUnit') aturFormRuangDmg();
       if (!unitEl || !listEl) return;
       const unitObj = getActiveUnitsData().find(u => u.name === unitEl.value);
       const rooms = unitObj && Array.isArray(unitObj.rooms) ? unitObj.rooms : [];
@@ -5800,9 +5825,19 @@
       if (!requireAuth('melaporkan kerusakan')) return;
       const form = e.target;
       const btn = form.querySelector('button[type="submit"]');
-      const unit = document.getElementById('mobDmgUnit').value;
-      const room = pickRoom(unit, document.getElementById('mobDmgRoom').value);
-      if (room === null) return;
+      const pilihUnit = document.getElementById('mobDmgUnit').value;
+      if (!pilihUnit) return showToast('Pilih unit terlebih dahulu.', 'info');
+      let unit = pilihUnit;
+      if (pilihUnit === UNIT_LAINNYA) {
+        unit = tidy(document.getElementById('mobDmgUnitLain').value);
+        if (!unit) return showToast('Tulis nama unit yang belum terdaftar.', 'info');
+      }
+      const wrapRuang = document.getElementById('mobDmgRoomWrap');
+      let room = '';
+      if (wrapRuang && !wrapRuang.classList.contains('hidden')) {
+        room = pickRoom(unit, document.getElementById('mobDmgRoom').value);
+        if (room === null) return;
+      }
       const title = document.getElementById('mobDmgTitle').value.trim();
       const desc = document.getElementById('mobDmgDesc').value.trim();
       if (btn) btn.disabled = true;
@@ -5819,6 +5854,7 @@
           status: 'Menunggu Cek', adminNote: '', createdAt: serverTimestamp()
         });
         form.reset();
+        aturFormRuangDmg();
         pendingDamagePhoto = '';
         const preview = document.getElementById('mobDmgPhotoPreview');
         if (preview) { preview.src = ''; preview.classList.add('hidden'); }
