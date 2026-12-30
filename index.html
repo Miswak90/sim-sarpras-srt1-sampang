@@ -4728,11 +4728,21 @@
       }
     }
 
+    // Huruf kapital di awal setiap kata (dan setelah titik/tanda hubung), apa pun huruf yang diketik
+    function kapitalKata(teks) {
+      return String(teks || '').toLowerCase().replace(/(^|[\s\-.])(\p{L})/gu, (m, pre, ch) => pre + ch.toUpperCase());
+    }
     // Username = nama tanpa gelar (teks sebelum koma pertama), mis. "Miswak, S.Pd., Gr." -> "Miswak"
     function usernameDariNama(namaLengkap) {
-      const dasar = String(namaLengkap || '').split(',')[0].replace(/\s+/g, ' ').trim();
-      // Huruf kapital di awal setiap kata, apa pun huruf yang diketik (SITI AMINAH -> Siti Aminah)
-      return dasar.toLowerCase().replace(/(^|[\s\-])(\p{L})/gu, (m, pre, ch) => pre + ch.toUpperCase());
+      return kapitalKata(String(namaLengkap || '').split(',')[0].replace(/\s+/g, ' ').trim());
+    }
+    // Tampilan rapi di daftar user: nama Title Case, gelar tetap (dirapikan bila semua huruf besar)
+    function formatNamaTampil(nama) {
+      const bagian = String(nama || '').split(',');
+      const nama1 = kapitalKata(bagian[0].replace(/\s+/g, ' ').trim());
+      let gelar = bagian.slice(1).join(',').replace(/\s+/g, ' ').trim();
+      if (gelar && gelar === gelar.toUpperCase()) gelar = kapitalKata(gelar);
+      return gelar ? `${nama1}, ${gelar}` : nama1;
     }
     // Email = username huruf kecil dengan spasi jadi titik, mis. "Siti Aminah" -> siti.aminah@st1sampang.sch.id
     function emailDariNama(namaLengkap) {
@@ -5017,10 +5027,10 @@
         <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <p class="font-bold text-navy truncate">${esc(u.name || '-')}</p>
+              <p class="font-bold text-navy truncate">${esc(formatNamaTampil(u.name) || '-')}</p>
               ${roleBadge}
             </div>
-            <p class="text-[11px] text-slate-500 truncate">${esc(u.email)} · ${esc(u.unit || '-')}</p>
+            <p class="text-[11px] text-slate-500 truncate">${esc(String(u.email || '').toLowerCase())} · ${esc(u.unit || '-')}${u.nip ? ' · NIP ' + esc(u.nip) : ''}</p>
           </div>
           <div class="flex flex-wrap justify-end gap-1.5 shrink-0">
             ${u.status === 'pending' || u.status === 'rejected' ? `<span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">${u.status === 'pending' ? 'Menunggu ACC' : 'Ditolak'}</span>
