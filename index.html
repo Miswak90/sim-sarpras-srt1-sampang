@@ -1016,12 +1016,13 @@
               <form onsubmit="adminRegisterUser(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
                 <h3 class="text-xs font-black text-navy uppercase tracking-wider">Daftarkan User Baru</h3>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama</label>
-                  <input id="adminUserName" type="text" required placeholder="Contoh: Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama lengkap dan gelar</label>
+                  <input id="adminUserName" type="text" required maxlength="120" placeholder="Contoh: Miswak, S.Pd., Gr." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <p id="adminUserAkunPreview" class="text-[10px] text-slate-500 mt-1">Username: - · Email: -</p>
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
-                  <input id="adminUserPass" type="text" required minlength="6" placeholder="Minimal 6 karakter (mis: Sarpras2026)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">NIP <span class="font-normal text-slate-500">(dipakai sebagai password)</span></label>
+                  <input id="adminUserPass" type="text" required inputmode="numeric" pattern="[0-9]{6,}" title="NIP hanya angka, minimal 6 digit" placeholder="Contoh: 199604182026211017" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Peran (Role)</label>
@@ -1041,7 +1042,7 @@
                   <h3 class="text-xs font-black text-emerald-900 uppercase tracking-wider">Unggah Template Excel</h3>
                   <button type="button" onclick="downloadUserTemplate()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100 transition-all">Unduh Template (.xlsx)</button>
                 </div>
-                <p class="text-[11px] text-emerald-800/80">Unggah file <strong>Excel (.xlsx / .xls)</strong> atau <strong>.csv</strong> dengan kolom <strong>Nama</strong> (kolom A) dan <strong>Password</strong> (kolom B) terpisah per cell.</p>
+                <p class="text-[11px] text-emerald-800/80">Unggah file <strong>Excel (.xlsx / .xls)</strong> atau <strong>.csv</strong> dengan kolom <strong>Nama lengkap dan gelar</strong> (kolom A), <strong>NIP</strong> (kolom B, dipakai sebagai password), dan <strong>Peran</strong> (kolom C). Username dan email dibuat otomatis dari nama tanpa gelar.</p>
                 <input id="bulkUserFile" type="file" accept=".xlsx,.xls,.csv" onchange="handleBulkUserUpload(event)" class="block w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
                 <p id="bulkUserStatus" class="hidden text-[11px] font-semibold text-emerald-900 bg-white border border-emerald-200 rounded-xl p-2"></p>
               </div>
@@ -1082,7 +1083,7 @@
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Email atau Nama</label>
-          <input id="authEmail" type="text" required placeholder="nama@email.com atau Ibu Siti Aminah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          <input id="authEmail" type="text" required placeholder="nama@email.com atau Miswak" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
@@ -4454,7 +4455,7 @@
       const raw = document.getElementById('authEmail').value.trim();
       const pass = document.getElementById('authPassword').value;
       const fullName = document.getElementById('authFullName').value.trim();
-      const email = raw.includes('@') ? raw : `${raw.toLowerCase().replace(/[^a-z0-9]+/g, '.')}@srt1sampang.sch.id`;
+      const email = raw.includes('@') ? raw : emailDariNama(raw);
       const errEl = document.getElementById('authErrorMsg');
       errEl.classList.add('hidden');
       try {
@@ -4727,22 +4728,45 @@
       }
     }
 
+    // Username = nama tanpa gelar (teks sebelum koma pertama), mis. "Miswak, S.Pd., Gr." -> "Miswak"
+    function usernameDariNama(namaLengkap) {
+      return String(namaLengkap || '').split(',')[0].replace(/\s+/g, ' ').trim();
+    }
+    // Email = username huruf kecil dengan spasi jadi titik, mis. "Siti Aminah" -> siti.aminah@st1sampang.sch.id
+    function emailDariNama(namaLengkap) {
+      const slug = usernameDariNama(namaLengkap).toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+      return slug ? `${slug}@st1sampang.sch.id` : '';
+    }
+    function updateAkunPreview() {
+      const nama = document.getElementById('adminUserName')?.value || '';
+      const el = document.getElementById('adminUserAkunPreview');
+      if (!el) return;
+      const user = usernameDariNama(nama);
+      const email = emailDariNama(nama);
+      el.textContent = `Username: ${user || '-'} · Email: ${email || '-'}`;
+    }
+    function nipValid(nip) {
+      return /^[0-9]{6,}$/.test(String(nip || '').trim());
+    }
+
     // Membuat akun login di Firebase Auth tanpa mengeluarkan admin dari sesinya.
-    // Password TIDAK disimpan di Firestore.
-    async function createAccount(name, password, role) {
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.');
-      const email = `${slug}@srt1sampang.sch.id`;
+    // Password = NIP (tidak disimpan di Firestore). Nama lengkap + gelar dan NIP disimpan di data user untuk BAST.
+    async function createAccount(namaLengkap, nip, role) {
+      const username = usernameDariNama(namaLengkap);
+      const email = emailDariNama(namaLengkap);
+      const password = String(nip).trim();
+      if (!username || !email) throw new Error('Nama tidak valid.');
       if (!secondaryAuth) {
         secondaryAuth = getAuth(initializeApp(firebaseConfig, 'secondary'));
         await setPersistence(secondaryAuth, inMemoryPersistence);
       }
       const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
       try {
-        await updateProfile(cred.user, { displayName: name });
+        await updateProfile(cred.user, { displayName: namaLengkap });
         const oldDocs = appState.users.filter(u => (u.email || '').toLowerCase() === email && u.id !== cred.user.uid);
-        await setDoc(doc(db, 'users', cred.user.uid), { name, email, role, unit: '-', status: 'approved', createdAt: serverTimestamp() });
-        if (role === 'admin') await setDoc(doc(db, 'admins', cred.user.uid), { name, email, createdAt: serverTimestamp() });
-        if (role === 'bendahara') await setDoc(doc(db, 'bendahara', cred.user.uid), { name, email, createdAt: serverTimestamp() });
+        await setDoc(doc(db, 'users', cred.user.uid), { name: namaLengkap, username, nip: password, email, role, unit: '-', status: 'approved', createdAt: serverTimestamp() });
+        if (role === 'admin') await setDoc(doc(db, 'admins', cred.user.uid), { name: namaLengkap, nip: password, email, createdAt: serverTimestamp() });
+        if (role === 'bendahara') await setDoc(doc(db, 'bendahara', cred.user.uid), { name: namaLengkap, nip: password, email, createdAt: serverTimestamp() });
         for (const old of oldDocs) await deleteDoc(doc(db, 'users', old.id));
       } catch (err) {
         await deleteUser(cred.user).catch(() => {});
@@ -4766,13 +4790,15 @@
       const form = e.target;
       const btn = form.querySelector('button[type="submit"]');
       const name = document.getElementById('adminUserName').value.trim();
-      const password = document.getElementById('adminUserPass').value.trim();
+      const nip = document.getElementById('adminUserPass').value.trim();
       const role = document.getElementById('adminUserRole')?.value || 'user';
+      if (!nipValid(nip)) return showToast('NIP hanya angka, minimal 6 digit.', 'info');
       if (btn) btn.disabled = true;
       try {
-        await createAccount(name, password, role);
+        await createAccount(name, nip, role);
         form.reset();
-        showToast(`Akun ${role === 'admin' ? 'Admin' : 'User'} "${name}" berhasil dibuat.`);
+        updateAkunPreview();
+        showToast(`Akun ${role === 'admin' ? 'Admin' : 'User'} "${usernameDariNama(name)}" berhasil dibuat.`);
       } catch (err) {
         showToast('Gagal mendaftarkan user: ' + accountError(err), 'info');
       } finally {
@@ -4796,18 +4822,18 @@
     function downloadUserTemplate() {
       if (typeof XLSX !== 'undefined') {
         const wsData = [
-          ['Nama', 'Password', 'Peran'],
-          ['Ibu Siti Aminah', 'Sarpras2026', 'user'],
-          ['Bpk Ahmad Fauzi', 'Sarpras2026', 'admin']
+          ['Nama lengkap dan gelar', 'NIP', 'Peran'],
+          ['Miswak, S.Pd., Gr.', '199604182026211017', 'admin'],
+          ['Ibu Siti Aminah, S.Pd.', '198501012010012001', 'user']
         ];
         const ws = XLSX.utils.aoa_to_sheet(wsData);
-        ws['!cols'] = [{ wch: 26 }, { wch: 18 }, { wch: 10 }];
+        ws['!cols'] = [{ wch: 30 }, { wch: 22 }, { wch: 10 }];
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Template User');
         XLSX.writeFile(wb, 'template_user_sarpras.xlsx');
         return;
       }
-      const csv = 'Nama,Password\nIbu Siti Aminah,Sarpras2026\nBpk Ahmad Fauzi,Sarpras2026\n';
+      const csv = 'Nama lengkap dan gelar,NIP,Peran\nMiswak, S.Pd., Gr.,199604182026211017,admin\nIbu Siti Aminah, S.Pd.,198501012010012001,user\n';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'template_user_sarpras.csv';
@@ -4839,15 +4865,16 @@
         const failed = [];
         for (const r of rows) {
           const name = String(r[0] || '').trim();
-          const password = String(r[1] || '').trim();
-          if (!name || !password) continue;
+          const nip = String(r[1] || '').trim();
+          if (!name && !nip) continue;
           try {
+            if (!nipValid(nip)) throw new Error('NIP harus angka, minimal 6 digit');
             const peranTxt = String(r[2] || '').trim().toLowerCase();
             const role = peranTxt === 'admin' ? 'admin' : (peranTxt === 'bendahara' ? 'bendahara' : 'user');
-            await createAccount(name, password, role);
+            await createAccount(name, nip, role);
             count++;
           } catch (err) {
-            failed.push(`${name}: ${accountError(err)}`);
+            failed.push(`${usernameDariNama(name) || '(kosong)'}: ${accountError(err)}`);
           }
         }
         if (statusEl) statusEl.textContent = `${count} akun dibuat dari "${file.name}".` + (failed.length ? ` ${failed.length} gagal — ${failed.join('; ')}` : '');
@@ -4861,7 +4888,7 @@
     }
 
     function copyInviteTemplate() {
-      const text = `Assalamu'alaikum Bapak/Ibu,\nBerikut akses login SIM Sarpras Sekolah Rakyat Terintegrasi 1 Sampang:\nLink: ${window.location.origin}\nSilakan masuk menggunakan Nama/Email dan Password yang telah didaftarkan Admin.`;
+      const text = `Assalamu'alaikum Bapak/Ibu,\nBerikut akses login SIM Sarpras Sekolah Rakyat Terintegrasi 1 Sampang:\nLink: ${window.location.origin}\nSilakan masuk menggunakan Username (nama tanpa gelar) atau email nama@st1sampang.sch.id, dengan Password berupa NIP Bapak/Ibu.`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast('Template undangan WA berhasil disalin!')).catch(() => showToast('Gagal menyalin teks.', 'info'));
       } else {
@@ -5766,6 +5793,7 @@
     setJenisPengajuan('baru');
     document.getElementById('reqTersediaItem').addEventListener('change', updateStokInfo);
     document.getElementById('incHarga').addEventListener('input', formatHargaInput);
+    document.getElementById('adminUserName').addEventListener('input', updateAkunPreview);
     document.getElementById('incQty').addEventListener('input', hitungTotalIncoming);
 
     // Katalog barang habis pakai yang tersedia (ditulis admin, dibaca anggota)
