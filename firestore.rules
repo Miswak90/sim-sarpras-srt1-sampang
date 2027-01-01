@@ -216,14 +216,14 @@ service cloud.firestore {
 
     // Foto profil: semua akun yang sudah login boleh melihat, hanya pemilik yang boleh mengganti fotonya sendiri
     match /profil/{uid} {
-      allow read: if request.auth != null;
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['foto', 'updatedAt'])
-        && request.resource.data.foto is string
-        && request.resource.data.foto.size() < 300000;
-      allow delete: if false;
-    }
+  allow read: if request.auth != null;
+  allow create, update: if request.auth != null
+    && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['foto', 'nama', 'updatedAt'])
+    && (!('foto' in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() < 300000))
+    && (!('nama' in request.resource.data) || (request.resource.data.nama is string && request.resource.data.nama.size() <= 80));
+  allow delete: if false;
+}
 
     // Semua koleksi lain ditolak
     match /{document=**} {

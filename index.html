@@ -499,11 +499,11 @@
             </button>
           </nav>
         </div>
-        <div data-admin-only class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 text-xs">
-          <div class="w-9 h-9 rounded-xl bg-gold text-navy-dark font-black flex items-center justify-center shrink-0">BM</div>
+        <div id="sideProfilKartu" class="hidden p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 text-xs">
+          <button type="button" id="sideProfilAvatar" data-aksi-foto="1" title="Ganti foto dan nama" class="w-9 h-9 rounded-xl bg-gold text-navy-dark font-black text-xs flex items-center justify-center shrink-0 overflow-hidden">SR</button>
           <div class="min-w-0">
-            <p class="font-bold text-white truncate">Bpk. Miswak</p>
-            <p class="text-[10px] text-slate-400 leading-snug">Waka Sarpras<br>Sekolah Rakyat Terintegrasi 1 Sampang</p>
+            <p id="sideProfilNama" class="font-bold text-white truncate">Pengguna</p>
+            <p id="sideProfilPeran" class="text-[10px] text-slate-400 leading-snug">Akun</p>
           </div>
         </div>
       </aside>
@@ -1577,6 +1577,31 @@
     </div>
   </div>
 
+  <div id="modalFoto" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-navy">Foto dan Nama Profil</h3>
+        <button type="button" onclick="tutupModalFoto()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="flex flex-col items-center gap-3">
+        <div id="fotoEditArea" class="relative w-[220px] h-[220px] max-w-full rounded-full overflow-hidden bg-slate-100 border-2 border-slate-200 touch-none cursor-move select-none">
+          <div id="fotoEditInisial" class="absolute inset-0 flex items-center justify-center text-4xl font-black text-navy"></div>
+          <img id="fotoEditImg" alt="" draggable="false" class="hidden absolute max-w-none select-none pointer-events-none">
+        </div>
+        <p class="text-[11px] text-slate-500 text-center leading-snug">Geser foto untuk mengatur posisi. Geser penggeser di bawah untuk memperbesar.</p>
+        <input id="fotoEditZoom" type="range" min="1" max="3" step="0.01" value="1" class="w-full">
+        <button type="button" onclick="document.getElementById('inputFotoProfil').click()" class="text-xs font-bold text-navy underline underline-offset-2">Pilih foto dari perangkat</button>
+      </div>
+      <div class="space-y-1">
+        <label for="fotoEditNama" class="text-[11px] font-bold text-slate-600">Nama lengkap dengan gelar</label>
+        <input id="fotoEditNama" type="text" maxlength="80" placeholder="Contoh: Dr. Miswak, S.Pd." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="tutupModalFoto()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Batal</button>
+        <button type="button" id="fotoEditSimpan" onclick="simpanProfilSaya()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Simpan</button>
+      </div>
+    </div>
+  </div>
   <input id="inputFotoProfil" type="file" accept="image/*" class="hidden" />
   <div id="accessModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3 text-center">
@@ -1777,13 +1802,30 @@
       return new Date(ms).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
-    // ----- Foto profil: disimpan kecil (192 px) di koleksi profil, tanpa Firebase Storage -----
+    // ----- Foto dan nama profil: disimpan di koleksi profil/{uid} (foto 192 px, nama dengan gelar) -----
     const fotoMap = {};
+    const namaMap = {};
     let fotoSayaUnsub = null;
     let fotoSayaKunci = null;
+    const PROFIL_P = 220; // ukuran area pratinjau dalam px
+    let editW = 0, editH = 0, editS0 = 1, editZ = 1, editX = 0, editY = 0;
+    let editAdaGambar = false, editDiubah = false, editUrlObjek = null;
+    let geserEdit = null;
 
     function inisialDari(nama) {
       return String(nama || '').split(' ').map(w => w[0] || '').join('').substring(0, 2).toUpperCase() || 'SR';
+    }
+
+    function namaUntuk(uid) {
+      if (uid && namaMap[uid]) return namaMap[uid];
+      if (currentUser && uid === currentUser.uid) {
+        return currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
+      }
+      return 'Pengguna';
+    }
+
+    function namaTampilSaya() {
+      return namaUntuk(currentUser?.uid);
     }
 
     function fotoUntuk(uid) {
@@ -1796,9 +1838,14 @@
       return foto ? `<img src="${esc(foto)}" alt="" class="w-full h-full object-cover">` : esc(inisialDari(nama));
     }
 
-    function refreshFotoUI() {
+    // Memperbarui semua foto dan nama yang tampil di layar
+    function segarkanProfilTampilan() {
       document.querySelectorAll('[data-avatar-uid]').forEach(el => {
-        el.innerHTML = avatarIsi(el.dataset.avatarUid, el.dataset.avatarNama);
+        const uid = el.dataset.avatarUid;
+        el.innerHTML = avatarIsi(uid, namaUntuk(uid));
+      });
+      document.querySelectorAll('[data-nama-uid]').forEach(el => {
+        el.textContent = namaUntuk(el.dataset.namaUid);
       });
     }
 
@@ -1809,52 +1856,168 @@
       fotoSayaKunci = kunci;
       if (fotoSayaUnsub) { fotoSayaUnsub(); fotoSayaUnsub = null; }
       Object.keys(fotoMap).forEach(k => delete fotoMap[k]);
+      Object.keys(namaMap).forEach(k => delete namaMap[k]);
       if (!uid || !db) return;
-      // Admin membaca semua foto, akun lain hanya fotonya sendiri
+      // Admin membaca semua profil, akun lain hanya profilnya sendiri
       const sumber = isAdminUser() ? collection(db, 'profil') : doc(db, 'profil', uid);
       fotoSayaUnsub = onSnapshot(sumber, (snap) => {
         const daftar = snap.docs ? snap.docs : [snap];
         Object.keys(fotoMap).forEach(k => delete fotoMap[k]);
-        daftar.forEach(d => { const f = d.data()?.foto; if (f) fotoMap[d.id] = f; });
-        refreshFotoUI();
-      }, err => console.warn('Foto profil:', err.message));
+        Object.keys(namaMap).forEach(k => delete namaMap[k]);
+        daftar.forEach(d => {
+          const data = d.data() || {};
+          if (data.foto) fotoMap[d.id] = data.foto;
+          if (typeof data.nama === 'string' && data.nama.trim()) namaMap[d.id] = data.nama.trim();
+        });
+        segarkanProfilTampilan();
+      }, err => console.warn('Profil:', err.message));
     }
 
-    function kecilkanFoto(file) {
-      return new Promise((resolve, reject) => {
-        if (!file.type.startsWith('image/')) return reject(new Error('File harus berupa gambar.'));
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          const sisi = Math.min(img.width, img.height);
-          const ukuran = 192;
-          const kanvas = document.createElement('canvas');
-          kanvas.width = kanvas.height = ukuran;
-          kanvas.getContext('2d').drawImage(img, (img.width - sisi) / 2, (img.height - sisi) / 2, sisi, sisi, 0, 0, ukuran, ukuran);
-          URL.revokeObjectURL(url);
-          const hasil = kanvas.toDataURL('image/jpeg', 0.82);
-          hasil.length > 300000 ? reject(new Error('Gambar terlalu besar, pilih foto lain.')) : resolve(hasil);
-        };
-        img.onerror = () => reject(new Error('Gambar tidak bisa dibaca.'));
-        img.src = url;
-      });
+    // ----- Editor foto: geser dan perbesar, lalu disimpan sebagai potongan persegi 192 px -----
+    function jepitGambarEdit() {
+      const w = editW * editS0 * editZ, h = editH * editS0 * editZ;
+      editX = Math.min(0, Math.max(PROFIL_P - w, editX));
+      editY = Math.min(0, Math.max(PROFIL_P - h, editY));
     }
+
+    function posisiGambarEdit() {
+      const img = document.getElementById('fotoEditImg');
+      if (!img) return;
+      img.style.width = (editW * editS0 * editZ) + 'px';
+      img.style.height = (editH * editS0 * editZ) + 'px';
+      img.style.left = editX + 'px';
+      img.style.top = editY + 'px';
+    }
+
+    function aturZoomEdit(z) {
+      if (!editAdaGambar) return;
+      const lamaW = editW * editS0 * editZ, lamaH = editH * editS0 * editZ;
+      const fx = (PROFIL_P / 2 - editX) / lamaW, fy = (PROFIL_P / 2 - editY) / lamaH;
+      editZ = z;
+      const baruW = editW * editS0 * editZ, baruH = editH * editS0 * editZ;
+      editX = PROFIL_P / 2 - fx * baruW;
+      editY = PROFIL_P / 2 - fy * baruH;
+      jepitGambarEdit();
+      posisiGambarEdit();
+      editDiubah = true;
+    }
+
+    function resetGambarEdit() {
+      editAdaGambar = false;
+      document.getElementById('fotoEditImg')?.classList.add('hidden');
+      const inisial = document.getElementById('fotoEditInisial');
+      if (inisial) { inisial.classList.remove('hidden'); inisial.textContent = inisialDari(namaTampilSaya()); }
+      const zoom = document.getElementById('fotoEditZoom');
+      if (zoom) zoom.value = 1;
+    }
+
+    function muatGambarEdit(src, dariTersimpan) {
+      const probe = new Image();
+      probe.onload = () => {
+        editW = probe.naturalWidth;
+        editH = probe.naturalHeight;
+        editS0 = PROFIL_P / Math.min(editW, editH);
+        editZ = 1;
+        editX = (PROFIL_P - editW * editS0) / 2;
+        editY = (PROFIL_P - editH * editS0) / 2;
+        editAdaGambar = true;
+        editDiubah = !dariTersimpan;
+        const img = document.getElementById('fotoEditImg');
+        img.src = src;
+        img.classList.remove('hidden');
+        document.getElementById('fotoEditInisial')?.classList.add('hidden');
+        const zoom = document.getElementById('fotoEditZoom');
+        if (zoom) zoom.value = 1;
+        posisiGambarEdit();
+      };
+      probe.onerror = () => showToast('Gambar tidak bisa dibaca.', 'info');
+      probe.src = src;
+    }
+
+    function bukaModalFoto() {
+      if (!currentUser) return;
+      const modal = document.getElementById('modalFoto');
+      if (!modal) return;
+      document.getElementById('fotoEditNama').value = namaTampilSaya();
+      editDiubah = false;
+      const foto = fotoMap[currentUser.uid] || '';
+      if (foto) muatGambarEdit(foto, true); else resetGambarEdit();
+      modal.classList.remove('hidden');
+    }
+
+    function tutupModalFoto() {
+      document.getElementById('modalFoto')?.classList.add('hidden');
+      if (editUrlObjek) { URL.revokeObjectURL(editUrlObjek); editUrlObjek = null; }
+    }
+
+    function buatFotoEdit() {
+      const f = 192 / PROFIL_P;
+      const kanvas = document.createElement('canvas');
+      kanvas.width = kanvas.height = 192;
+      const img = document.getElementById('fotoEditImg');
+      kanvas.getContext('2d').drawImage(img, editX * f, editY * f, editW * editS0 * editZ * f, editH * editS0 * editZ * f);
+      const hasil = kanvas.toDataURL('image/jpeg', 0.85);
+      if (hasil.length > 300000) throw new Error('Gambar terlalu besar, pilih foto lain.');
+      return hasil;
+    }
+
+    async function simpanProfilSaya() {
+      if (!currentUser) return;
+      const tombol = document.getElementById('fotoEditSimpan');
+      const nama = document.getElementById('fotoEditNama').value.trim().slice(0, 80);
+      const data = { nama, updatedAt: serverTimestamp() };
+      try {
+        if (editAdaGambar && editDiubah) data.foto = buatFotoEdit();
+        tombol.disabled = true;
+        tombol.textContent = 'Menyimpan...';
+        await setDoc(doc(db, 'profil', currentUser.uid), data, { merge: true });
+        showToast('Foto dan nama profil disimpan.');
+        tutupModalFoto();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + (err.message || err), 'info');
+      } finally {
+        tombol.disabled = false;
+        tombol.textContent = 'Simpan';
+      }
+    }
+
+    (function pasangEditorFoto() {
+      const area = document.getElementById('fotoEditArea');
+      if (area) {
+        area.addEventListener('pointerdown', e => {
+          if (!editAdaGambar) return;
+          geserEdit = { x: e.clientX - editX, y: e.clientY - editY };
+          area.setPointerCapture?.(e.pointerId);
+          e.preventDefault();
+        });
+        area.addEventListener('pointermove', e => {
+          if (!geserEdit) return;
+          editX = e.clientX - geserEdit.x;
+          editY = e.clientY - geserEdit.y;
+          jepitGambarEdit();
+          posisiGambarEdit();
+          editDiubah = true;
+        });
+        const selesaiGeser = () => { geserEdit = null; };
+        area.addEventListener('pointerup', selesaiGeser);
+        area.addEventListener('pointercancel', selesaiGeser);
+      }
+      document.getElementById('fotoEditZoom')?.addEventListener('input', e => aturZoomEdit(Number(e.target.value)));
+    })();
 
     document.addEventListener('click', e => {
-      if (e.target.closest('[data-aksi-foto]') && currentUser) document.getElementById('inputFotoProfil')?.click();
+      if (e.target.closest('[data-aksi-foto]') && currentUser) bukaModalFoto();
     });
 
-    document.getElementById('inputFotoProfil')?.addEventListener('change', async (e) => {
+    document.getElementById('inputFotoProfil')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       e.target.value = '';
-      if (!file || !currentUser) return;
-      try {
-        const foto = await kecilkanFoto(file);
-        await setDoc(doc(db, 'profil', currentUser.uid), { foto, updatedAt: serverTimestamp() });
-        showToast('Foto profil diperbarui.');
-      } catch (err) {
-        showToast('Gagal menyimpan foto: ' + (err.message || err), 'info');
-      }
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { showToast('File harus berupa gambar.', 'info'); return; }
+      if (editUrlObjek) URL.revokeObjectURL(editUrlObjek);
+      editUrlObjek = URL.createObjectURL(file);
+      document.getElementById('modalFoto')?.classList.remove('hidden');
+      muatGambarEdit(editUrlObjek, false);
     });
 
     function renderHeaderAuth() {
@@ -1917,16 +2080,28 @@
       txt('tab_secOverview', bendahara ? 'Beranda' : 'Ringkasan');
       txt('tab_secIncoming', bendahara ? 'Data' : 'Barang Masuk');
 
+      const kartuSide = document.getElementById('sideProfilKartu');
+      if (kartuSide) {
+        kartuSide.classList.toggle('hidden', !currentUser);
+        if (currentUser) {
+          const unitSide = unitKoordinatorUser(currentUser.uid);
+          document.getElementById('sideProfilAvatar').dataset.avatarUid = currentUser.uid;
+          document.getElementById('sideProfilNama').dataset.namaUid = currentUser.uid;
+          document.getElementById('sideProfilPeran').textContent = isPrimaryAdmin() ? 'Admin Utama' : (admin ? 'Admin' : (bendahara ? 'Bendahara' : (memberStatus === 'approved' ? (unitSide ? labelKoordinator(unitSide) : 'Guru / Wali') : 'Belum di-ACC')));
+        }
+      }
+      segarkanProfilTampilan();
+
       if (authArea) {
         if (currentUser) {
-          const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
+          const displayName = namaTampilSaya();
           const unitKoordSaya = unitKoordinatorUser(currentUser.uid);
           const roleLabel = isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : (bendahara ? 'BENDAHARA' : (memberStatus === 'approved' ? (unitKoordSaya ? labelKoordinator(unitKoordSaya).toUpperCase() : 'GURU / WALI') : 'BELUM DI-ACC')));
           authArea.innerHTML = `
             <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1.5">
               <button type="button" data-aksi-foto="1" data-avatar-uid="${esc(currentUser.uid)}" data-avatar-nama="${esc(displayName)}" title="Ganti foto profil" class="w-7 h-7 rounded-xl bg-gold text-navy-dark font-black text-[11px] flex items-center justify-center shrink-0 overflow-hidden">${avatarIsi(currentUser.uid, displayName)}</button>
               <div class="hidden sm:block leading-tight max-w-[140px]">
-                <p class="text-[11px] font-bold text-white truncate">${esc(displayName)}</p>
+                <p class="text-[11px] font-bold text-white truncate" data-nama-uid="${esc(currentUser.uid)}">${esc(displayName)}</p>
                 <p class="text-[9px] font-bold text-gold truncate">${roleLabel}</p>
               </div>
               <button onclick="handleSignOut()" class="px-2.5 py-1 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-[10px] font-extrabold transition-all">Logout</button>
@@ -1957,10 +2132,11 @@
         detail.innerHTML = '';
         return;
       }
-      const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
+      const displayName = namaTampilSaya();
       const peran = isPrimaryAdmin() ? 'ADMIN UTAMA' : (isAdminUser() ? 'ADMIN' : (isBendahara() ? 'BENDAHARA' : (memberStatus === 'approved' ? 'GURU / WALI' : 'BELUM DI-ACC')));
       const status = (isAdminUser() || isBendahara() || memberStatus === 'approved') ? 'Disetujui' : 'Menunggu persetujuan';
       const pillMobile = document.getElementById('labelMobPill'); if (pillMobile) pillMobile.textContent = peran;
+      nama.dataset.namaUid = currentUser.uid;
       nama.textContent = displayName;
       email.textContent = currentUser.email || '-';
       inisial.dataset.avatarUid = currentUser.uid;
@@ -7236,7 +7412,7 @@
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg, aturRuangLainnyaReq,
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
-      openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut,
+      openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
