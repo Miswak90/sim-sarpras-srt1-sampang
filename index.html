@@ -308,9 +308,11 @@
             <div id="reqTersediaFields" class="hidden space-y-3.5">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih barang <span class="font-normal text-rose-600">(wajib)</span></label>
-                <input id="reqTersediaCari" list="reqTersediaDaftar" type="text" autocomplete="off" placeholder="Ketik untuk mencari, atau pilih dari daftar..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+                <div id="reqTersediaWrap" class="relative">
+                  <input id="reqTersediaCari" type="text" autocomplete="off" placeholder="Ketik untuk mencari, atau pilih dari daftar..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+                  <div id="reqTersediaSaran" class="hidden absolute left-0 right-0 top-full mt-1 z-30 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg"></div>
+                </div>
                 <p id="reqTersediaHasil" class="mt-1 mb-1 text-[11px] text-slate-500"></p>
-                <datalist id="reqTersediaDaftar"></datalist>
                 <select id="reqTersediaItem" class="hidden"></select>
                 <p id="reqTersediaStok" class="mt-1.5 text-[11px] font-bold text-emerald-700"></p>
               </div>
@@ -6804,11 +6806,9 @@
     function isiKatalogHabisForm() {
       const sel = document.getElementById('reqTersediaItem');
       const kotak = document.getElementById('reqTersediaCari');
-      const daftar = document.getElementById('reqTersediaDaftar');
-      if (!sel || !kotak || !daftar) return;
+      if (!sel || !kotak) return;
       const cur = sel.value;
       const urut = [...katalogHabis].sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'));
-      daftar.innerHTML = urut.map(k => `<option value="${esc(labelKatalog(k))}"></option>`).join('');
       const keterangan = document.getElementById('reqTersediaHasil');
       if (keterangan) keterangan.textContent = urut.length ? `${urut.length} barang habis pakai tersedia. Ketik untuk mencari.` : 'Belum ada barang habis pakai yang tersedia.';
       sel.innerHTML = '<option value="">— Pilih barang —</option>' + urut
@@ -6835,8 +6835,48 @@
       updateStokInfo();
     }
 
-    document.getElementById('reqTersediaCari')?.addEventListener('input', cocokkanKatalogDariKotak);
+    // Daftar saran muncul di bawah kotak (tidak memakai datalist, agar tampil di semua browser HP).
+    function renderSaranKatalog() {
+      const panel = document.getElementById('reqTersediaSaran');
+      const kotak = document.getElementById('reqTersediaCari');
+      if (!panel || !kotak) return;
+      const cari = kotak.value.trim().toLowerCase();
+      const hasil = katalogHabis
+        .filter(k => !cari || labelKatalog(k).toLowerCase().includes(cari))
+        .sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'));
+      panel.innerHTML = hasil.length
+        ? hasil.map(k => `<button type="button" data-id="${esc(k.id)}" class="w-full text-left px-3.5 py-2.5 text-xs border-b border-slate-100 last:border-0 hover:bg-slate-50">
+            <span class="font-bold text-navy">${esc(k.nama)}</span>${k.satuan ? ` <span class="text-slate-500">(${esc(k.satuan)})</span>` : ''}
+            <span class="text-emerald-700 text-[11px]"> · stok ${esc(k.stok)}</span></button>`).join('')
+        : '<p class="px-3.5 py-2.5 text-xs text-slate-500">Tidak ada barang yang cocok.</p>';
+      panel.classList.remove('hidden');
+    }
+
+    function sembunyikanSaran() {
+      document.getElementById('reqTersediaSaran')?.classList.add('hidden');
+    }
+
+    function pilihKatalogDariSaran(id) {
+      const k = katalogHabis.find(x => x.id === id);
+      const sel = document.getElementById('reqTersediaItem');
+      const kotak = document.getElementById('reqTersediaCari');
+      if (!k || !sel || !kotak) return;
+      sel.value = id;
+      kotak.value = labelKatalog(k);
+      sembunyikanSaran();
+      updateStokInfo();
+    }
+
+    document.getElementById('reqTersediaSaran')?.addEventListener('click', e => {
+      const tombol = e.target.closest('button[data-id]');
+      if (tombol) pilihKatalogDariSaran(tombol.dataset.id);
+    });
+    document.getElementById('reqTersediaCari')?.addEventListener('focus', renderSaranKatalog);
+    document.getElementById('reqTersediaCari')?.addEventListener('input', () => { cocokkanKatalogDariKotak(); renderSaranKatalog(); });
     document.getElementById('reqTersediaCari')?.addEventListener('change', cocokkanKatalogDariKotak);
+    document.addEventListener('pointerdown', e => {
+      if (!document.getElementById('reqTersediaWrap')?.contains(e.target)) sembunyikanSaran();
+    });
 
     function updateStokInfo() {
       const sel = document.getElementById('reqTersediaItem');
