@@ -309,6 +309,7 @@
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih barang <span class="font-normal text-rose-600">(wajib)</span></label>
                 <input id="reqTersediaCari" list="reqTersediaDaftar" type="text" autocomplete="off" placeholder="Ketik untuk mencari, atau pilih dari daftar..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+                <p id="reqTersediaHasil" class="mt-1 mb-1 text-[11px] text-slate-500"></p>
                 <datalist id="reqTersediaDaftar"></datalist>
                 <select id="reqTersediaItem" class="hidden"></select>
                 <p id="reqTersediaStok" class="mt-1.5 text-[11px] font-bold text-emerald-700"></p>
@@ -6368,6 +6369,8 @@
           renderIncoming();
           renderPermintaanHabis();
           sinkronKatalogHabis();
+          bangunKatalogHabis();
+          isiKatalogHabisForm();
         }, err => console.warn('Firestore barang_masuk error:', err.message));
 
         unsubAssets = onSnapshot(collection(db, 'aset'), (snapshot) => {
@@ -6782,12 +6785,17 @@
 
     // Katalog barang habis pakai yang tersedia (ditulis admin, dibaca anggota)
     function pantauKatalogHabis() {
-      if (unsubKatalog || !db || !currentUser) return;
-      unsubKatalog = onSnapshot(collection(db, 'katalog_habis'), (snap) => {
-        katalogHabis = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(k => k.tersedia);
-        katalogSiap = true;
-        isiKatalogHabisForm();
-      }, err => console.warn('Katalog habis:', err.message));
+      bangunKatalogHabis();
+      isiKatalogHabisForm();
+    }
+
+    // Daftar untuk semua peran diambil langsung dari barang masuk yang sudah diverifikasi habis pakai dan masih ada stok.
+    // ID-nya sama dengan ID yang diproses Waka saat menyerahkan permintaan.
+    function bangunKatalogHabis() {
+      katalogHabis = (appState.incoming || [])
+        .filter(x => x.verifikasi === 'habis_pakai' && (Number(x.remaining) || 0) > 0)
+        .map(x => ({ id: x.id, nama: x.name || '-', satuan: x.satuan || '', stok: Number(x.remaining) || 0 }));
+      katalogSiap = true;
     }
 
     // Satu kotak: ketik untuk mencari, daftar saran muncul otomatis. Pilihan disimpan di select tersembunyi.
@@ -6801,6 +6809,8 @@
       const cur = sel.value;
       const urut = [...katalogHabis].sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'));
       daftar.innerHTML = urut.map(k => `<option value="${esc(labelKatalog(k))}"></option>`).join('');
+      const keterangan = document.getElementById('reqTersediaHasil');
+      if (keterangan) keterangan.textContent = urut.length ? `${urut.length} barang habis pakai tersedia. Ketik untuk mencari.` : 'Belum ada barang habis pakai yang tersedia.';
       sel.innerHTML = '<option value="">— Pilih barang —</option>' + urut
         .map(k => `<option value="${esc(k.id)}">${esc(labelKatalog(k))}</option>`).join('');
       if (cur && katalogHabis.some(k => k.id === cur)) sel.value = cur;
