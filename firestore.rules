@@ -1,0 +1,222 @@
+rules_version = '2';
+// Aturan keamanan SIM Sarpras (revisi audit Januari 2027).
+// Prinsip: tolak semua, lalu buka hanya yang dibutuhkan setiap peran.
+// Peran: tamu (belum login), member (user terverifikasi dan disetujui),
+// bendahara, admin, dan admin utama (sagauteam@gmail.com).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+    function isMain() {
+      return verified() && request.auth.token.email == 'sagauteam@gmail.com';
+    }
+    function isAdmin() {
+      return isMain()
+        || (verified() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)))
+        || (signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+    function isBendahara() {
+      return (verified() && exists(/databases/$(database)/documents/bendahara/$(request.auth.token.email)))
+        || (signedIn() && exists(/databases/$(database)/documents/bendahara/$(request.auth.uid)));
+    }
+    // Member: akun yang sudah disetujui (atau admin)
+    function isMember() {
+      return isAdmin() || (signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('status', 'approved') == 'approved');
+    }
+    // PJ unit: akun yang ditunjuk Admin di unit_pj untuk unit tertentu (dan sudah disetujui)
+    function isPJUnit(unitName) {
+      return isMember() && signedIn()
+        && exists(/databases/$(database)/documents/unit_pj/$(unitName))
+        && get(/databases/$(database)/documents/unit_pj/$(unitName)).data.uid == request.auth.uid;
+    }
+    function kondisiValid(k) {
+      return k in ['Baik', 'Rusak Ringan', 'Rusak Berat'];
+    }
+    function validReport(d) {
+      return isMember()
+        && d.reporterUid == request.auth.uid
+        && d.title is string && d.title.size() <= 150
+        && d.unit is string && d.unit.size() <= 60
+        && d.room is string && d.room.size() <= 100
+        && d.adminNote == ''
+        && d.createdAt == request.time;
+    }
+
+    // Daftar admin: hanya admin utama yang bisa mengubah
+    match /admins/{email} {
+      allow get: if isMain() || (verified() && request.auth.token.email == email)
+        || (signedIn() && request.auth.uid == email);
+      allow list, write: if isMain();
+    }
+
+    // Daftar bendahara: hanya admin utama yang bisa mengubah
+    // Dokumen bendahara bisa berkunci email (login Google) atau UID (akun dibuat Admin).
+    // Aplikasi memeriksa keduanya, jadi keduanya harus bisa dibaca oleh pemiliknya.
+    match /bendahara/{email} {
+      allow get: if isMain() || (verified() && request.auth.token.email == email)
+        || (signedIn() && request.auth.uid == email);
+      allow list, write: if isMain();
+    }
+
+    // Laporan kerusakan: hanya member yang disetujui bisa membaca
+    // (berisi email dan UID pelapor). Tamu tidak bisa membaca.
+    match /laporan_kerusakan/{docId} {
+      allow read: if isMember();
+      allow create: if validReport(request.resource.data)
+        && request.resource.data.keys().hasOnly(['unit','room','kategori','title','desc','photoUrl',
+             'reporterName','reporterEmail','reporterUid','status','adminNote','createdAt'])
+        && request.resource.data.kategori in ['Ringan','Sedang','Berat']
+        && request.resource.data.status == 'Menunggu Cek'
+        && request.resource.data.desc is string
+        && request.resource.data.desc.size() <= 2000
+        && (request.resource.data.photoUrl == ''
+            || request.resource.data.photoUrl.matches('https://[^"<> ]+'));
+      // PJ unit hanya boleh mengubah status laporan dari unitnya sendiri
+      allow update: if isAdmin() || (isPJUnit(resource.data.unit)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['Menunggu Cek','Sedang Diperbaiki','Selesai']);
+      allow delete: if isAdmin();
+    }
+
+    // Pengajuan kebutuhan: hanya member yang disetujui bisa membaca
+    match /pengajuan_kebutuhan/{docId} {
+      allow read: if isMember();
+      allow create: if validReport(request.resource.data)
+        && request.resource.data.keys().hasOnly(['unit','priority','room','title','qty','reason',
+             'reporterName','reporterEmail','reporterUid','status','adminNote','createdAt'])
+        && request.resource.data.status == 'Menunggu ACC'
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 2000;
+      allow update, delete: if isAdmin();
+    }
+
+    // Data user: setiap orang hanya bisa membaca datanya sendiri; admin utama mengelola semua
+    match /users/{docId} {
+      allow get: if isMain() || (signedIn() && request.auth.uid == docId);
+      allow list, update, delete: if isMain();
+      // Pendaftar baru hanya boleh membuat datanya sendiri dengan status menunggu
+      allow create: if isMain() || (signedIn() && request.auth.uid == docId
+        && request.resource.data.keys().hasOnly(['name','email','role','unit','status','createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.role == 'user'
+        && request.resource.data.unit == '-'
+        && request.resource.data.status == 'pending');
+    }
+
+    // Aset: dibaca publik (halaman portal dan QR).
+    // Admin mengubah semua. PJ unit hanya boleh menambah aset untuk unitnya sendiri
+    // (sumber 'pj', tanpa BAST) dan hanya mengubah kondisi aset unitnya.
+    match /aset/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() || (isPJUnit(request.resource.data.unit)
+        && request.resource.data.keys().hasOnly(['unit','condition','room','name','qty','photoUrl','kode','seri','sumber','createdAt','createdBy'])
+        && request.resource.data.sumber == 'pj'
+        && request.resource.data.createdBy == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.room is string && request.resource.data.room.size() <= 100
+        && request.resource.data.qty is int && request.resource.data.qty > 0 && request.resource.data.qty <= 1000
+        && kondisiValid(request.resource.data.condition)
+        && request.resource.data.photoUrl == '');
+      allow update: if isAdmin() || (isPJUnit(resource.data.unit)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['condition','updatedAt','updatedBy'])
+        && kondisiValid(request.resource.data.condition));
+      allow delete: if isAdmin();
+    }
+
+    // Barang masuk: hanya member yang disetujui bisa membaca.
+    // Admin dan bendahara bisa mencatat; hanya admin yang mengubah/menghapus.
+    match /barang_masuk/{docId} {
+      allow read: if isMember();
+      allow create: if isAdmin() || isBendahara();
+      allow update, delete: if isAdmin();
+    }
+
+    // Peminjaman aset: peminjam hanya melihat miliknya, admin melihat semua
+    match /peminjaman/{docId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.peminjamUid == request.auth.uid);
+      allow create: if isMember()
+        && request.resource.data.peminjamUid == request.auth.uid
+        && request.resource.data.status == 'menunggu';
+      // Peminjam hanya boleh mengajukan pengembalian (dipinjam -> menunggu_kembali)
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.peminjamUid == request.auth.uid
+        && resource.data.status == 'dipinjam'
+        && request.resource.data.status == 'menunggu_kembali');
+      allow delete: if isAdmin();
+    }
+
+    // Status peminjaman per barang (seri): dibaca publik untuk halaman QR
+    match /aset_pinjam/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      // Peminjam hanya boleh mengajukan pengembalian
+      allow update: if signedIn()
+        && resource.data.status == 'dipinjam'
+        && request.resource.data.status == 'menunggu_kembali';
+    }
+
+    // Pengajuan pinjam: kunci dokumen = uid__seri. Pemilik membuat dan melihat miliknya.
+    match /pengajuan_pinjam/{docId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.peminjamUid == request.auth.uid);
+      allow create: if isMember() && request.resource.data.peminjamUid == request.auth.uid;
+      allow update, delete: if isAdmin()
+        || (signedIn() && resource.data.peminjamUid == request.auth.uid);
+    }
+
+    // Pinjaman aktif per user (id dokumen = uid). Pemilik dan admin yang mengubah.
+    match /pinjam_aktif/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow delete: if isAdmin();
+    }
+
+    // Permintaan barang habis pakai: pemohon melihat miliknya, admin melihat semua
+    match /permintaan_habis/{docId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.pemohonUid == request.auth.uid);
+      allow create: if isMember()
+        && request.resource.data.pemohonUid == request.auth.uid
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.jumlahDiminta is int
+        && request.resource.data.jumlahDiminta > 0
+        && request.resource.data.jumlahDiminta <= 1000;
+      allow update, delete: if isAdmin();
+    }
+
+    // Katalog barang habis pakai: member membaca, admin mengubah
+    match /katalog_habis/{docId} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    // Penanggung jawab unit: dibaca publik, hanya admin yang mengubah
+    match /unit_pj/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Unit dan ruang: dibaca publik, hanya admin yang mengubah
+    match /units/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Pengaturan dokumen (kop surat, Waka, Kepsek): member membaca, admin mengubah
+    match /pengaturan/{docId} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    // Semua koleksi lain ditolak
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
