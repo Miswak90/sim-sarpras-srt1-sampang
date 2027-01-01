@@ -1573,6 +1573,8 @@
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3 text-center">
       <h3 id="accessTitle" class="text-base font-black text-navy"></h3>
       <p id="accessText" class="text-xs text-slate-600"></p>
+      <a id="accessWaBtn" href="#" target="_blank" rel="noopener" class="hidden block w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Kirim konfirmasi ke WA Miswak (085330839090)</a>
+      <p id="accessWaCatatan" class="hidden text-[11px] text-slate-500">Setelah pesan terkirim, Admin Utama akan memeriksa dan menyetujui akun Anda.</p>
       <div class="flex gap-2">
         <button onclick="closeModal('accessModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Lihat Portal</button>
         <button onclick="handleSignOut()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Logout</button>
@@ -6521,6 +6523,17 @@
       document.getElementById('accessText').textContent = waiting
         ? 'Akun Anda sudah terdaftar. Silakan tunggu persetujuan Admin Utama. Setelah di-ACC, halaman ini otomatis terbuka.'
         : 'Admin Utama tidak menyetujui akun ini. Silakan hubungi Waka Sarpras.';
+      const wa = document.getElementById('accessWaBtn');
+      if (wa) {
+        wa.classList.toggle('hidden', !waiting);
+        if (waiting) wa.href = `https://wa.me/6285330839090?text=${encodeURIComponent(pesanKonfirmasiWa())}`;
+      }
+      document.getElementById('accessWaCatatan')?.classList.toggle('hidden', !waiting);
+    }
+
+    function pesanKonfirmasiWa() {
+      const nama = currentUser?.displayName || (currentUser?.email || '').split('@')[0] || 'Pengguna';
+      return `Assalamualaikum, saya ${nama} (${currentUser?.email || '-'}) baru mendaftar akun SIM Sarpras Sekolah Rakyat Terintegrasi 1 Sampang. Mohon konfirmasi dan persetujuan akun saya. Terima kasih.`;
     }
 
     function watchUsers() {
