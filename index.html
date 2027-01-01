@@ -265,8 +265,8 @@
               <p class="text-[11px] text-slate-500">Pilih jenis pengajuan. Usulan akan diteruskan ke Waka Sarpras.</p>
             </div>
             <div class="grid grid-cols-2 gap-2" role="group" aria-label="Jenis pengajuan">
-              <button type="button" id="jenisBaruBtn" onclick="setJenisPengajuan('baru')" class="py-2.5 px-2 rounded-xl text-xs font-bold border">Barang baru</button>
-              <button type="button" id="jenisTersediaBtn" onclick="setJenisPengajuan('tersedia')" class="py-2.5 px-2 rounded-xl text-xs font-bold border">Barang tersedia (habis pakai)</button>
+              <button type="button" id="jenisBaruBtn" onclick="setJenisPengajuan('baru')" class="py-2.5 px-2 rounded-xl text-xs font-bold border bg-navy text-white border-navy">Barang baru</button>
+              <button type="button" id="jenisTersediaBtn" onclick="setJenisPengajuan('tersedia')" class="py-2.5 px-2 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-200">Barang habis pakai</button>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div id="mobReqUnitWrap">
@@ -308,6 +308,8 @@
             <div id="reqTersediaFields" class="hidden space-y-3.5">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih barang <span class="font-normal text-rose-600">(wajib)</span></label>
+                <input id="reqTersediaCari" type="search" autocomplete="off" placeholder="Ketik nama barang untuk mencari..." class="w-full px-3.5 py-2.5 mb-1.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+                <p id="reqTersediaHasil" class="mb-1 text-[11px] text-slate-500"></p>
                 <select id="reqTersediaItem" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white"></select>
                 <p id="reqTersediaStok" class="mt-1.5 text-[11px] font-bold text-emerald-700"></p>
               </div>
@@ -5194,6 +5196,7 @@
     let mobLaporSub = 'damage';
     function switchMobileTab(tab) {
       if (tab === 'damage' || tab === 'request') { mobLaporSub = tab; tab = 'lapor'; }
+      if (mobLaporSub === 'request' && tab === 'lapor') setJenisPengajuan('baru');
       if (tab === 'history') tab = 'profile';
       const tampil = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
       tampil('mobTabHome', tab === 'home');
@@ -6791,17 +6794,28 @@
       const sel = document.getElementById('reqTersediaItem');
       if (!sel) return;
       const cur = sel.value;
-      sel.innerHTML = '<option value="">— Pilih barang —</option>' + katalogHabis
-        .sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'))
+      const cari = (document.getElementById('reqTersediaCari')?.value || '').trim().toLowerCase();
+      const hasil = katalogHabis
+        .filter(k => !cari || String(k.nama || '').toLowerCase().includes(cari) || String(k.satuan || '').toLowerCase().includes(cari))
+        .sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'));
+      sel.innerHTML = '<option value="">— Pilih barang —</option>' + hasil
         .map(k => `<option value="${esc(k.id)}">${esc(k.nama)}${k.satuan ? ' (' + esc(k.satuan) + ')' : ''}</option>`).join('');
-      if (cur && katalogHabis.some(k => k.id === cur)) sel.value = cur;
+      const info = document.getElementById('reqTersediaHasil');
+      if (info) info.textContent = cari ? `${hasil.length} barang ditemukan` : `${katalogHabis.length} barang tersedia`;
+      if (cur && hasil.some(k => k.id === cur)) sel.value = cur;
+      if (cari && hasil.length === 1) sel.value = hasil[0].id;
       if (pendingPreselectHabis && katalogSiap) {
-        if (katalogHabis.some(k => k.id === pendingPreselectHabis)) sel.value = pendingPreselectHabis;
-        else showToast('Barang ini sedang tidak tersedia.', 'info');
+        if (katalogHabis.some(k => k.id === pendingPreselectHabis)) {
+          const cariEl = document.getElementById('reqTersediaCari');
+          if (cariEl) cariEl.value = '';
+          sel.value = pendingPreselectHabis;
+        } else showToast('Barang ini sedang tidak tersedia.', 'info');
         pendingPreselectHabis = null;
       }
       updateStokInfo();
     }
+
+    document.getElementById('reqTersediaCari')?.addEventListener('input', isiKatalogHabisForm);
 
     function updateStokInfo() {
       const sel = document.getElementById('reqTersediaItem');
@@ -6864,6 +6878,9 @@
           status: 'menunggu', createdAt: serverTimestamp()
         });
         form.reset();
+        const cariEl = document.getElementById('reqTersediaCari');
+        if (cariEl) cariEl.value = '';
+        isiKatalogHabisForm();
         setJenisPengajuan('baru');
         switchMobileTab('home');
         showToast('Permintaan barang terkirim. Waka Sarpras akan menyerahkan sesuai persetujuan.');
