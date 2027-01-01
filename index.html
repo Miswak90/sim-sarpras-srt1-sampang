@@ -4968,7 +4968,7 @@
         <div class="bg-white rounded-3xl p-4 border border-amber-200 shadow-sm space-y-3">
           <h3 class="text-sm font-black text-navy">Perlu tindakan <span class="ml-1 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold">${total}</span></h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${daftar.filter(x => x.n > 0).map(x => `<button type="button" data-sec="${esc(x.sec)}" class="notif-item text-left flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-navy">
+            ${daftar.filter(x => x.n > 0).map(x => `<button type="button" data-aksi="${esc(x.key)}" class="notif-item text-left flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-navy">
               <span>${esc(x.label)}</span><span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px]">${x.n}</span></button>`).join('')}
           </div>
         </div>`;
@@ -4978,9 +4978,28 @@
       });
     }
 
+    // Ketuk notifikasi: buka menu yang bisa menindaklanjuti jenis itu
+    function bukaNotifAdmin(kunci) {
+      if (kunci === 'pinjam') return openPinjamMenu();
+      if (kunci === 'habis') {
+        openPinjamMenu();
+        setTimeout(() => document.getElementById('hbsMenunggu')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+        return;
+      }
+      if (appState.currentMode !== 'desktop') switchAppMode('desktop');
+      const peta = {
+        akun: ['sideBtnUsers', 'secUsers'],
+        kerusakan: ['sideBtnDamages', 'secDamages'],
+        kebutuhan: ['sideBtnRequests', 'secRequests']
+      };
+      const [tombol, bagian] = peta[kunci] || [];
+      if (tombol) setActiveSidebar(tombol);
+      if (bagian) scrollToSection(bagian);
+    }
+
     document.addEventListener('click', e => {
       const tombol = e.target.closest('.notif-item');
-      if (tombol) scrollToSection(tombol.dataset.sec);
+      if (tombol) bukaNotifAdmin(tombol.dataset.aksi);
     });
 
     function renderAll() {
