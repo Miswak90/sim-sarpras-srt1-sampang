@@ -99,6 +99,14 @@
   <section id="viewPortal" class="fade-in min-h-screen bg-slate-50">
 
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+      <!-- Banner untuk pendaftar yang menunggu ACC -->
+      <div id="portalPendingBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-black text-navy">Akun Anda menunggu ACC Admin Utama</p>
+          <p class="text-[11px] text-slate-600">Kirim konfirmasi ke WA Miswak (085330839090) agar akun Anda segera diperiksa.</p>
+        </div>
+        <a id="portalWaBtn" href="#" target="_blank" rel="noopener" class="shrink-0 text-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Kirim konfirmasi WA</a>
+      </div>
       <!-- Hero -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061835] via-navy to-[#0F3878] text-white p-7 sm:p-12 shadow-2xl shadow-navy/20 ring-1 ring-gold/20">
         <div class="relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -331,7 +339,7 @@
 
           <div id="mobTabProfile" class="hidden bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center gap-3">
-              <div id="mobProfilInisial" class="w-12 h-12 rounded-2xl bg-gold text-navy-dark font-black flex items-center justify-center shrink-0">SR</div>
+              <button type="button" id="mobProfilInisial" data-aksi-foto="1" title="Ganti foto profil" class="w-12 h-12 rounded-2xl bg-gold text-navy-dark font-black flex items-center justify-center shrink-0 overflow-hidden">SR</button>
               <div class="min-w-0">
                 <h3 id="mobProfilNama" class="text-sm font-black text-navy truncate">Profil</h3>
                 <p id="mobProfilEmail" class="text-[11px] text-slate-500 truncate"></p>
@@ -1569,6 +1577,7 @@
     </div>
   </div>
 
+  <input id="inputFotoProfil" type="file" accept="image/*" class="hidden" />
   <div id="accessModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3 text-center">
       <h3 id="accessTitle" class="text-base font-black text-navy"></h3>
@@ -1672,7 +1681,7 @@
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
       createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider,
-      signInWithPopup, signInWithRedirect, getRedirectResult, signOut, setPersistence, inMemoryPersistence, deleteUser
+      signInWithPopup, getRedirectResult, signOut, setPersistence, inMemoryPersistence, deleteUser
     } from "firebase/auth";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, deleteField,
@@ -1768,7 +1777,88 @@
       return new Date(ms).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
+    // ----- Foto profil: disimpan kecil (192 px) di koleksi profil, tanpa Firebase Storage -----
+    const fotoMap = {};
+    let fotoSayaUnsub = null;
+    let fotoSayaKunci = null;
+
+    function inisialDari(nama) {
+      return String(nama || '').split(' ').map(w => w[0] || '').join('').substring(0, 2).toUpperCase() || 'SR';
+    }
+
+    function fotoUntuk(uid) {
+      if (!uid) return '';
+      return fotoMap[uid] || (currentUser && uid === currentUser.uid ? (currentUser.photoURL || '') : '');
+    }
+
+    function avatarIsi(uid, nama) {
+      const foto = fotoUntuk(uid);
+      return foto ? `<img src="${esc(foto)}" alt="" class="w-full h-full object-cover">` : esc(inisialDari(nama));
+    }
+
+    function refreshFotoUI() {
+      document.querySelectorAll('[data-avatar-uid]').forEach(el => {
+        el.innerHTML = avatarIsi(el.dataset.avatarUid, el.dataset.avatarNama);
+      });
+    }
+
+    function pantauFotoProfil() {
+      const uid = currentUser?.uid || null;
+      const kunci = uid ? `${uid}:${isAdminUser() ? 'a' : 'u'}` : null;
+      if (kunci === fotoSayaKunci) return;
+      fotoSayaKunci = kunci;
+      if (fotoSayaUnsub) { fotoSayaUnsub(); fotoSayaUnsub = null; }
+      Object.keys(fotoMap).forEach(k => delete fotoMap[k]);
+      if (!uid || !db) return;
+      // Admin membaca semua foto, akun lain hanya fotonya sendiri
+      const sumber = isAdminUser() ? collection(db, 'profil') : doc(db, 'profil', uid);
+      fotoSayaUnsub = onSnapshot(sumber, (snap) => {
+        const daftar = snap.docs ? snap.docs : [snap];
+        Object.keys(fotoMap).forEach(k => delete fotoMap[k]);
+        daftar.forEach(d => { const f = d.data()?.foto; if (f) fotoMap[d.id] = f; });
+        refreshFotoUI();
+      }, err => console.warn('Foto profil:', err.message));
+    }
+
+    function kecilkanFoto(file) {
+      return new Promise((resolve, reject) => {
+        if (!file.type.startsWith('image/')) return reject(new Error('File harus berupa gambar.'));
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const sisi = Math.min(img.width, img.height);
+          const ukuran = 192;
+          const kanvas = document.createElement('canvas');
+          kanvas.width = kanvas.height = ukuran;
+          kanvas.getContext('2d').drawImage(img, (img.width - sisi) / 2, (img.height - sisi) / 2, sisi, sisi, 0, 0, ukuran, ukuran);
+          URL.revokeObjectURL(url);
+          const hasil = kanvas.toDataURL('image/jpeg', 0.82);
+          hasil.length > 300000 ? reject(new Error('Gambar terlalu besar, pilih foto lain.')) : resolve(hasil);
+        };
+        img.onerror = () => reject(new Error('Gambar tidak bisa dibaca.'));
+        img.src = url;
+      });
+    }
+
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-aksi-foto]') && currentUser) document.getElementById('inputFotoProfil')?.click();
+    });
+
+    document.getElementById('inputFotoProfil')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file || !currentUser) return;
+      try {
+        const foto = await kecilkanFoto(file);
+        await setDoc(doc(db, 'profil', currentUser.uid), { foto, updatedAt: serverTimestamp() });
+        showToast('Foto profil diperbarui.');
+      } catch (err) {
+        showToast('Gagal menyimpan foto: ' + (err.message || err), 'info');
+      }
+    });
+
     function renderHeaderAuth() {
+      pantauFotoProfil();
       const nav = document.getElementById('headerRoleNav');
       const authArea = document.getElementById('headerAuthArea');
       const adminBanner = null;
@@ -1832,10 +1922,9 @@
           const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
           const unitKoordSaya = unitKoordinatorUser(currentUser.uid);
           const roleLabel = isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : (bendahara ? 'BENDAHARA' : (memberStatus === 'approved' ? (unitKoordSaya ? labelKoordinator(unitKoordSaya).toUpperCase() : 'GURU / WALI') : 'BELUM DI-ACC')));
-          const initials = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
           authArea.innerHTML = `
             <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1.5">
-              <div class="w-7 h-7 rounded-xl bg-gold text-navy-dark font-black text-[11px] flex items-center justify-center shrink-0">${esc(initials)}</div>
+              <button type="button" data-aksi-foto="1" data-avatar-uid="${esc(currentUser.uid)}" data-avatar-nama="${esc(displayName)}" title="Ganti foto profil" class="w-7 h-7 rounded-xl bg-gold text-navy-dark font-black text-[11px] flex items-center justify-center shrink-0 overflow-hidden">${avatarIsi(currentUser.uid, displayName)}</button>
               <div class="hidden sm:block leading-tight max-w-[140px]">
                 <p class="text-[11px] font-bold text-white truncate">${esc(displayName)}</p>
                 <p class="text-[9px] font-bold text-gold truncate">${roleLabel}</p>
@@ -1874,7 +1963,9 @@
       const pillMobile = document.getElementById('labelMobPill'); if (pillMobile) pillMobile.textContent = peran;
       nama.textContent = displayName;
       email.textContent = currentUser.email || '-';
-      inisial.textContent = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
+      inisial.dataset.avatarUid = currentUser.uid;
+      inisial.dataset.avatarNama = displayName;
+      inisial.innerHTML = avatarIsi(currentUser.uid, displayName);
       const kotak = (label, val) => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">${label}</p><p class="text-xs font-extrabold text-navy mt-0.5 break-words">${esc(val)}</p></div>`;
       detail.innerHTML = kotak('Peran', peran) + kotak('Status akun', status);
     }
@@ -5382,12 +5473,8 @@
         if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
           return showToast('Login Google dibatalkan.', 'info');
         }
-        // Browser HP tertentu tidak mendukung popup: pindah ke login lewat halaman Google (redirect).
-        try {
-          await signInWithRedirect(auth, new GoogleAuthProvider());
-        } catch (err2) {
-          showToast('Gagal login Google: ' + (err2.message || err2), 'info');
-        }
+        // Browser di dalam aplikasi (mis. browser bawaan HP) tidak mendukung login Google.
+        showToast('Login Google tidak bisa di browser ini. Buka aplikasi di Chrome, atau daftar dengan email dan password.', 'info');
       }
     }
 
@@ -6527,6 +6614,12 @@
       if (wa) {
         wa.classList.toggle('hidden', !waiting);
         if (waiting) wa.href = `https://wa.me/6285330839090?text=${encodeURIComponent(pesanKonfirmasiWa())}`;
+      }
+      const banner = document.getElementById('portalPendingBanner');
+      if (banner) {
+        banner.classList.toggle('hidden', !waiting);
+        const linkPortal = document.getElementById('portalWaBtn');
+        if (linkPortal && waiting) linkPortal.href = `https://wa.me/6285330839090?text=${encodeURIComponent(pesanKonfirmasiWa())}`;
       }
       document.getElementById('accessWaCatatan')?.classList.toggle('hidden', !waiting);
     }
