@@ -1668,7 +1668,7 @@
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
       createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider,
-      signInWithPopup, signOut, setPersistence, inMemoryPersistence, deleteUser
+      signInWithPopup, signInWithRedirect, getRedirectResult, signOut, setPersistence, inMemoryPersistence, deleteUser
     } from "firebase/auth";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, deleteField,
@@ -5308,7 +5308,15 @@
         closeModal('authModal');
         showToast('Berhasil masuk dengan Google!');
       } catch (err) {
-        showToast('Gagal login Google: ' + (err.message || err), 'info');
+        if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+          return showToast('Login Google dibatalkan.', 'info');
+        }
+        // Browser HP tertentu tidak mendukung popup: pindah ke login lewat halaman Google (redirect).
+        try {
+          await signInWithRedirect(auth, new GoogleAuthProvider());
+        } catch (err2) {
+          showToast('Gagal login Google: ' + (err2.message || err2), 'info');
+        }
       }
     }
 
@@ -6598,6 +6606,18 @@
     }
 
     if (asetParam || habisParam) { showAsetView(true); pantauAsetPublik(); renderAsetPublik(); }
+
+    // Hasil login Google lewat redirect (dipakai di browser yang tidak mendukung popup)
+    if (auth) {
+      getRedirectResult(auth).then((hasil) => {
+        if (hasil?.user) {
+          closeModal('authModal');
+          showToast('Berhasil masuk dengan Google!');
+        }
+      }).catch((err) => {
+        if (err?.code !== 'auth/no-auth-event') showToast('Gagal login Google: ' + (err.message || err), 'info');
+      });
+    }
 
     if (auth) {
       onAuthStateChanged(auth, (user) => {
