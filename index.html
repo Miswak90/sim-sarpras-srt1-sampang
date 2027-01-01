@@ -161,6 +161,7 @@
         <!-- Konten Utama -->
         <div class="flex-1 p-4 pb-24 space-y-5 -mt-3 bg-slate-50 rounded-t-3xl relative z-10">
           <div id="mobTabHome" class="space-y-5">
+            <div id="notifAdminMobile" class="hidden"></div>
             <!-- Ringkasan Portal Utama -->
             <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
               <div class="flex items-center justify-between gap-2">
@@ -501,6 +502,7 @@
 
       <!-- Main Content Admin -->
       <main class="flex-1 p-5 sm:p-8 space-y-6 overflow-x-hidden">
+        <div id="notifAdmin" class="hidden"></div>
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p id="labelEyebrowBeranda" class="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Ringkasan Administrasi</p>
@@ -4628,6 +4630,7 @@
     }
 
     function renderPinjamAdmin() {
+      renderNotifAdmin();
       const elMenunggu = document.getElementById('pinjamMenunggu');
       if (!elMenunggu) return;
       const urut = (arr) => [...arr].sort((x, y) => ((y.createdAt?.toMillis?.() || 0) - (x.createdAt?.toMillis?.() || 0)));
@@ -4698,6 +4701,7 @@
     }
 
     function renderPermintaanHabis() {
+      renderNotifAdmin();
       const elMenunggu = document.getElementById('hbsMenunggu');
       const elRiwayat = document.getElementById('hbsRiwayat');
       if (!elMenunggu || !elRiwayat) return;
@@ -4934,7 +4938,53 @@
       setTimeout(() => scrollToSection('secPinjam'), 80);
     }
 
+    // ----- Notifikasi untuk Admin dan Waka: jumlah yang menunggu tindakan -----
+    let notifAdminSebelumnya = null;
+
+    function hitungNotifAdmin() {
+      return [
+        { key: 'akun', label: 'Pendaftaran akun', n: (appState.users || []).filter(u => u.status === 'pending').length, sec: 'secUsers' },
+        { key: 'kerusakan', label: 'Laporan kerusakan', n: (appState.damages || []).filter(d => d.status === 'Menunggu Cek').length, sec: 'secDamages' },
+        { key: 'kebutuhan', label: 'Pengajuan kebutuhan', n: (appState.requests || []).filter(r => r.status === 'Menunggu ACC').length, sec: 'secRequests' },
+        { key: 'pinjam', label: 'Peminjaman barang', n: (pinjamList || []).filter(l => l.status === 'menunggu').length, sec: 'secPinjam' },
+        { key: 'habis', label: 'Permintaan barang habis pakai', n: (permintaanHabisList || []).filter(p => p.status === 'menunggu').length, sec: 'secConsumables' }
+      ];
+    }
+
+    function renderNotifAdmin() {
+      const wadah = ['notifAdmin', 'notifAdminMobile'].map(id => document.getElementById(id)).filter(Boolean);
+      if (!wadah.length) return;
+      if (!isAdminUser()) { wadah.forEach(el => el.classList.add('hidden')); return; }
+      const daftar = hitungNotifAdmin();
+      const total = daftar.reduce((t, x) => t + x.n, 0);
+      if (notifAdminSebelumnya) {
+        const naik = daftar.filter(x => x.n > (notifAdminSebelumnya[x.key] || 0));
+        if (naik.length) {
+          showToast('Ada yang perlu ditindak: ' + naik.map(x => `${x.n - (notifAdminSebelumnya[x.key] || 0)} ${x.label.toLowerCase()}`).join(', ') + '.', 'info');
+        }
+      }
+      notifAdminSebelumnya = Object.fromEntries(daftar.map(x => [x.key, x.n]));
+      const html = `
+        <div class="bg-white rounded-3xl p-4 border border-amber-200 shadow-sm space-y-3">
+          <h3 class="text-sm font-black text-navy">Perlu tindakan <span class="ml-1 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold">${total}</span></h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${daftar.filter(x => x.n > 0).map(x => `<button type="button" data-sec="${esc(x.sec)}" class="notif-item text-left flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-navy">
+              <span>${esc(x.label)}</span><span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px]">${x.n}</span></button>`).join('')}
+          </div>
+        </div>`;
+      wadah.forEach(el => {
+        el.innerHTML = total > 0 ? html : '';
+        el.classList.toggle('hidden', total === 0);
+      });
+    }
+
+    document.addEventListener('click', e => {
+      const tombol = e.target.closest('.notif-item');
+      if (tombol) scrollToSection(tombol.dataset.sec);
+    });
+
     function renderAll() {
+      renderNotifAdmin();
       syncUnitDropdowns();
       refreshUnitOptions();
       renderPJList();
@@ -5892,6 +5942,7 @@
     }
 
     function renderUsersList() {
+      renderNotifAdmin();
       const el = document.getElementById('adminUsersList');
       const badge = document.getElementById('badgeUsersCount');
       if (badge) badge.textContent = `${appState.users.length} User`;
