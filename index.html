@@ -3840,7 +3840,8 @@
       const filSumber = document.getElementById('incFilterSumber')?.value || '';
       const cocokSumber = i => !filSumber || (filSumber === '__kosong' ? !i.sumberPengadaan : i.sumberPengadaan === filSumber);
       const open = (appState.incoming || []).filter(i => (i.remaining || 0) > 0 && jenisVerif(i) === 'aset' && cocokSumber(i));
-      const shown = (appState.incoming || []).filter(i => (i.verifikasi === 'habis_pakai' ? (i.remaining || 0) > 0 : ((i.remaining || 0) > 0 || (i.distributions || []).length)) && ['aset', 'habis_pakai'].includes(jenisVerif(i)) && cocokSumber(i));
+      // Barang habis pakai tidak masuk daftar ini (tidak perlu BAST). Cukup di menu Barang Habis Pakai.
+      const shown = (appState.incoming || []).filter(i => jenisVerif(i) === 'aset' && ((i.remaining || 0) > 0 || (i.distributions || []).length) && cocokSumber(i));
       const countEl = document.getElementById('incomingCount');
       if (countEl) countEl.textContent = `${open.length} jenis barang · ${open.reduce((t, i) => t + (i.remaining || 0), 0)} unit menunggu`;
       const now = Date.now();
