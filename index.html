@@ -356,11 +356,13 @@
                 <p class="text-[11px] text-slate-500">Dicatat langsung untuk unit Anda tanpa BAST. Kode dibuat dari bulan dan tahun hari ini.</p>
               </div>
               <input id="unitPJNamaBarang" required maxlength="120" placeholder="Nama barang, mis. Kipas Angin Dinding" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
-              <input type="hidden" id="unitPJKategori" value="" />
-              <div class="space-y-1.5">
-                <p class="text-[11px] font-bold text-slate-600">Kategori barang</p>
-                <div id="unitPJKategoriList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
-              </div>
+              <select id="unitPJKategori" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
+                <option value="">— Pilih kategori —</option>
+              </select>
+              <details class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                <summary class="text-[11px] font-bold text-navy cursor-pointer">Panduan Kode Barang (lihat kategori)</summary>
+                <div class="overflow-x-auto mt-2"><table class="w-full text-[10px]"><tbody id="unitPJPanduan"></tbody></table></div>
+              </details>
               <div class="grid grid-cols-2 gap-2">
                 <input id="unitPJJumlah" type="number" min="1" max="1000" value="1" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
                 <select id="unitPJRuangPilih" onchange="aturRuangLainnyaPJ()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></select>
@@ -5105,35 +5107,21 @@
       }
     }
 
-    // Kategori ditampilkan sebagai kartu, dengan rincian nama barang di tiap kartu.
-    // Sumber nama: barang masuk dan aset yang kodenya berawalan kategori itu.
-    function namaBarangKategori(kode) {
-      const dariMasuk = (appState.incoming || []).filter(i => i.kategori === kode).map(i => i.name);
-      const dariAset = (appState.assets || []).filter(a => String(a.kode || '').split('-')[0] === kode).map(a => a.name);
-      return [...new Set([...dariMasuk, ...dariAset].filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'id'));
-    }
-
-    function pilihKategoriPJ(kode) {
-      const input = document.getElementById('unitPJKategori');
-      if (input) input.value = kode;
-      renderKategoriPJ();
-    }
-
+    // Dropdown kategori dan panel Panduan Kode Barang, sama seperti di menu admin.
     function renderKategoriPJ() {
-      const wadah = document.getElementById('unitPJKategoriList');
-      if (!wadah) return;
-      const terpilih = document.getElementById('unitPJKategori')?.value || '';
-      wadah.innerHTML = KATEGORI_BARANG.map(k => {
-        const nama = namaBarangKategori(k.kode);
-        const rincian = nama.length
-          ? esc(nama.slice(0, 8).join(', ')) + (nama.length > 8 ? ` dan ${nama.length - 8} lainnya` : '')
-          : 'Belum ada barang tercatat di kategori ini';
-        const aktif = terpilih === k.kode;
-        return `<button type="button" onclick="pilihKategoriPJ(${jsArg(k.kode)})" class="w-full text-left p-3 rounded-xl border ${aktif ? 'border-navy bg-navy/5 ring-2 ring-navy/15' : 'border-slate-200 bg-white hover:bg-slate-50'} transition-all">
-          <p class="text-xs font-bold text-navy">${esc(k.kode)} · ${esc(k.nama)}</p>
-          <p class="text-[10px] text-slate-500 leading-relaxed mt-0.5">${rincian}</p>
-        </button>`;
-      }).join('');
+      const pilih = document.getElementById('unitPJKategori');
+      if (pilih) {
+        const nilai = pilih.value;
+        pilih.innerHTML = '<option value="">— Pilih kategori —</option>' + KATEGORI_BARANG.map(k => `<option value="${esc(k.kode)}">${esc(k.kode)} · ${esc(k.nama)}</option>`).join('');
+        pilih.value = nilai;
+      }
+      const panduan = document.getElementById('unitPJPanduan');
+      if (panduan) panduan.innerHTML = KATEGORI_BARANG.map(k => `
+        <tr class="border-t border-slate-100">
+          <td class="py-1.5 pr-2 font-mono font-bold text-navy">${esc(k.kode)}</td>
+          <td class="py-1.5 pr-2 font-bold">${esc(k.nama)}${k.utama ? '' : ' <span class="text-[10px] text-slate-400">(tambahan)</span>'}</td>
+          <td class="py-1.5 text-slate-500">${esc(k.contoh)}</td>
+        </tr>`).join('');
     }
 
     // Ruang/kelas di form koordinator memakai pola yang sama dengan form Lapor:
@@ -5192,7 +5180,7 @@
         });
         e.target.reset();
         aturRuangLainnyaPJ();
-        pilihKategoriPJ('');
+        renderKategoriPJ();
         showToast(`${qty} unit ${nama} tercatat di ${unit}.`);
       } catch (err) {
         showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
@@ -6967,7 +6955,7 @@
       cetakBukuPanduan,
       cetakLabelJenis, cetakLabelSeri,
       addIncomingRow, syncIncRow, handleIncRowPhoto,
-      setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, aturRuangLainnyaPJ, pilihKategoriPJ, renderKategoriPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, aturRuangLainnyaPJ, renderKategoriPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
