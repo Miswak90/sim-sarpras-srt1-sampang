@@ -337,7 +337,7 @@
           <!-- Tab Unit: hanya untuk penanggung jawab (PJ) unit -->
           <div id="mobTabUnit" class="hidden space-y-4">
             <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-1">
-              <p class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Penanggung jawab unit</p>
+              <p id="unitPJLabel" class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Koordinator Sarpras</p>
               <h3 id="unitPJNama" class="text-base font-black text-navy">-</h3>
               <p id="unitPJRingkas" class="text-[11px] text-slate-500"></p>
             </div>
@@ -380,7 +380,7 @@
         <button id="mobNavDamage" onclick="switchMobileTab('damage')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Rusak</button>
         <button id="mobNavRequest" onclick="switchMobileTab('request')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Ajukan</button>
         <button id="mobNavHistory" onclick="switchMobileTab('history')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Riwayat</button>
-        <button id="mobNavUnit" onclick="switchMobileTab('unit')" class="hidden py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Unit</button>
+        <button id="mobNavUnit" onclick="switchMobileTab('unit')" class="hidden py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Koordinator</button>
         <button id="mobNavProfile" onclick="switchMobileTab('profile')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Profil</button>
       </div>
     </nav>
@@ -576,7 +576,7 @@
         <!-- Penanggung jawab per unit -->
         <div data-admin-only class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div>
-            <h2 class="text-sm font-black text-navy">Penanggung Jawab Unit</h2>
+            <h2 class="text-sm font-black text-navy">Koordinator Sarpras Unit</h2>
             <p class="text-[11px] text-slate-500">Dipakai otomatis sebagai penerima saat penyaluran dan di BAST. Nama, NIP, dan jabatan diambil dari akun user.</p>
           </div>
           <div id="pjList" class="grid sm:grid-cols-2 gap-3"></div>
@@ -1168,13 +1168,13 @@
                     <option value="user">USER (Guru / Wali Asrama)</option>
                     <option value="admin">ADMIN (Waka / Pengelola Sarpras)</option>
                     <option value="bendahara">BENDAHARA (Keuangan)</option>
-                    <option value="pj">PJ UNIT (Penanggung jawab sarpras unit)</option>
+                    <option value="pj">KOORDINATOR SARPRAS (per unit)</option>
                   </select>
                 </div>
                 <div id="adminUserUnitWrap" class="hidden">
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit yang dikelola</label>
                   <select id="adminUserUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
-                  <p class="text-[10px] text-slate-500 mt-1">Jika unit ini sudah punya PJ, PJ lama digantikan.</p>
+                  <p class="text-[10px] text-slate-500 mt-1">Jika unit ini sudah punya koordinator, koordinator lama digantikan.</p>
                 </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Daftarkan User</button>
                 <p id="adminUserMsg" class="hidden text-[11px] font-semibold p-2.5 rounded-xl"></p>
@@ -1336,6 +1336,7 @@
             <option value="user">USER (Guru / Wali Asrama)</option>
             <option value="admin">ADMIN (Waka / Pengelola Sarpras)</option>
             <option value="bendahara">BENDAHARA (Keuangan)</option>
+            <option value="pj">KOORDINATOR SARPRAS (per unit)</option>
           </select>
         </div>
         <div class="flex gap-2 pt-1">
@@ -1811,7 +1812,8 @@
       if (authArea) {
         if (currentUser) {
           const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Pengguna');
-          const roleLabel = isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : (bendahara ? 'BENDAHARA' : (memberStatus === 'approved' ? 'GURU / WALI' : 'BELUM DI-ACC')));
+          const unitKoordSaya = unitKoordinatorUser(currentUser.uid);
+          const roleLabel = isPrimaryAdmin() ? 'ADMIN UTAMA' : (admin ? 'ADMIN' : (bendahara ? 'BENDAHARA' : (memberStatus === 'approved' ? (unitKoordSaya ? labelKoordinator(unitKoordSaya).toUpperCase() : 'GURU / WALI') : 'BELUM DI-ACC')));
           const initials = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SR';
           authArea.innerHTML = `
             <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-2.5 py-1.5">
@@ -5003,8 +5005,14 @@
       renderDesktop();
     }
 
-    // ===== Penanggung jawab (PJ) unit =====
-    // PJ adalah akun yang ditunjuk Admin di unit_pj untuk satu unit.
+    // ===== Koordinator Sarpras unit =====
+    // Koordinator adalah akun yang ditunjuk Admin di unit_pj untuk satu unit.
+    // Label untuk semua unit: "Koordinator Sarpras" + nama unit, misalnya "Koordinator Sarpras SRMA".
+    function labelKoordinator(unit) { return unit ? `Koordinator Sarpras ${unit}` : 'Koordinator Sarpras'; }
+    function unitKoordinatorUser(uid) {
+      if (!uid) return '';
+      return Object.keys(appState.unitPJ || {}).find(k => appState.unitPJ[k] === uid) || '';
+    }
     function unitPJSaya() {
       const uid = currentUser?.uid;
       if (!uid) return '';
@@ -5025,6 +5033,8 @@
       const totalUnit = asetUnit.reduce((t, a) => t + (Number(a.qty) || 0), 0);
       const namaEl = document.getElementById('unitPJNama');
       if (namaEl) namaEl.textContent = unit;
+      const labelEl = document.getElementById('unitPJLabel');
+      if (labelEl) labelEl.textContent = labelKoordinator(unit);
       const ringkasEl = document.getElementById('unitPJRingkas');
       if (ringkasEl) ringkasEl.textContent = `${asetUnit.length} jenis aset · ${totalUnit} unit`;
 
@@ -5095,7 +5105,7 @@
     async function tambahAsetPJ(e) {
       e.preventDefault();
       const unit = unitPJSaya();
-      if (!unit) return showToast('Hanya penanggung jawab unit yang dapat menambah aset.', 'info');
+      if (!unit) return showToast('Hanya koordinator sarpras unit yang dapat menambah aset.', 'info');
       const nama = document.getElementById('unitPJNamaBarang').value.trim();
       const kategori = document.getElementById('unitPJKategori').value;
       const qty = parseInt(document.getElementById('unitPJJumlah').value, 10);
@@ -5507,7 +5517,7 @@
       if (!sel) return;
       const nama = (appState.unitsData || []).map(u => u.name).filter(Boolean);
       sel.innerHTML = '<option value="">— Pilih unit —</option>' + nama.map(n =>
-        `<option value="${esc(n)}">${esc(n)}${appState.unitPJ?.[n] ? ' (PJ saat ini akan diganti)' : ''}</option>`).join('');
+        `<option value="${esc(n)}">${esc(n)}${appState.unitPJ?.[n] ? ' (koordinator saat ini akan diganti)' : ''}</option>`).join('');
     }
 
     function updateAkunPreview() {
@@ -5578,7 +5588,7 @@
         form.reset();
         aturUnitPJForm();
         updateAkunPreview();
-        const labelPeran = { admin: 'Admin', bendahara: 'Bendahara', pj: `PJ ${unit}` }[role] || 'User';
+        const labelPeran = { admin: 'Admin', bendahara: 'Bendahara', pj: labelKoordinator(unit) }[role] || 'User';
         showToast(`Akun ${labelPeran} "${usernameDariNama(name)}" berhasil dibuat.`);
       } catch (err) {
         showToast('Gagal mendaftarkan user: ' + accountError(err), 'info');
@@ -5719,7 +5729,9 @@
       document.getElementById('editUserNip').value = u.nip || '';
       document.getElementById('editUserJabatan').value = u.jabatan || '';
       const roleEl = document.getElementById('editUserRole');
-      roleEl.value = isMain ? 'admin' : (u.role || 'user');
+      const unitKoord = unitKoordinatorUser(u.id);
+      roleEl.value = isMain ? 'admin' : (unitKoord ? 'pj' : (u.role || 'user'));
+      if (unitKoord) document.getElementById('editUserUnit').value = unitKoord;
       roleEl.disabled = isMain || !isPrimaryAdmin();
       updateEditUserFields();
       document.getElementById('editUserModal').classList.remove('hidden');
@@ -5729,7 +5741,8 @@
     function updateEditUserFields() {
       const role = document.getElementById('editUserRole').value;
       const isUser = role === 'user';
-      document.getElementById('editUserUnitWrap').classList.toggle('hidden', !isUser);
+      const isKoord = role === 'pj';
+      document.getElementById('editUserUnitWrap').classList.toggle('hidden', !(isUser || isKoord));
       document.getElementById('editUserJabatanWrap').classList.toggle('hidden', !isUser);
     }
 
@@ -5752,17 +5765,28 @@
       if (btn) btn.disabled = true;
       try {
         const nextRole = isMain ? 'admin' : (isPrimaryAdmin() ? document.getElementById('editUserRole').value : (existing?.role || 'user'));
-        const isUser = nextRole === 'user';
+        const isKoordinator = nextRole === 'pj';
+        const storedRole = isKoordinator ? 'user' : nextRole;
+        const isGuru = nextRole === 'user';
+        const unitDipilih = document.getElementById('editUserUnit').value;
+        if (isKoordinator && (!unitDipilih || unitDipilih === '-')) throw new Error('Pilih unit yang dikoordinasi.');
+        const unitBaru = (isKoordinator || isGuru) ? unitDipilih : '-';
         await updateDoc(doc(db, 'users', pendingEditUserId), {
           name: document.getElementById('editUserName').value.trim(),
-          unit: isUser ? document.getElementById('editUserUnit').value : '-',
+          unit: unitBaru,
           nip: document.getElementById('editUserNip').value.trim(),
-          jabatan: isUser ? document.getElementById('editUserJabatan').value.trim() : '',
-          role: nextRole,
+          jabatan: isGuru ? document.getElementById('editUserJabatan').value.trim() : '',
+          role: storedRole,
           updatedAt: serverTimestamp()
         });
-        if (existing && nextRole !== (existing.role || 'user')) {
-          await syncRoleDocs(pendingEditUserId, existing.email || '', existing.role || 'user', nextRole);
+        // Penunjukan koordinator per unit (unit_pj)
+        const unitLama = unitKoordinatorUser(pendingEditUserId);
+        if (unitLama && (!isKoordinator || unitLama !== unitBaru)) await deleteDoc(doc(db, 'unit_pj', unitLama));
+        if (isKoordinator && unitLama !== unitBaru) {
+          await setDoc(doc(db, 'unit_pj', unitBaru), { uid: pendingEditUserId, updatedAt: serverTimestamp(), updatedBy: currentUser?.email || '' });
+        }
+        if (existing && storedRole !== (existing.role || 'user')) {
+          await syncRoleDocs(pendingEditUserId, existing.email || '', existing.role || 'user', storedRole);
         }
         closeModal('editUserModal');
         showToast('Data user berhasil diperbarui.');
@@ -5785,13 +5809,16 @@
       }
       el.innerHTML = urutAbjadUser(appState.users).sort((a, b) => (b.status === 'pending') - (a.status === 'pending')).map(u => {
         const isMain = (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        const unitKoord = unitKoordinatorUser(u.id);
         const roleBadge = isMain
           ? `<span class="px-2 py-0.5 rounded-full bg-gold/25 text-navy-dark text-[9px] font-black">ADMIN UTAMA</span>`
           : (u.role === 'admin'
             ? `<span class="px-2 py-0.5 rounded-full bg-navy text-gold text-[9px] font-bold">ADMIN</span>`
             : (u.role === 'bendahara'
               ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold">BENDAHARA</span>`
-              : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold">USER</span>`));
+              : (unitKoord
+                ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[9px] font-bold">${esc(labelKoordinator(unitKoord).toUpperCase())}</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold">USER</span>`)));
         return `
         <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
           <div class="min-w-0">
