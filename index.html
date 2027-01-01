@@ -4555,11 +4555,24 @@
       pinjamList = []; asetPinjamAdmin = {}; permintaanHabisList = [];
     }
 
+    // Tampilan kosong dan ringkasan angka untuk riwayat peminjaman dan barang habis pakai
+    function kosongCantik(t) {
+      return `<div class="flex flex-col items-center gap-2 py-5 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 text-center">
+        <span class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+        </span>
+        <p class="text-[11px] text-slate-500">${t}</p>
+      </div>`;
+    }
+    function statRingkas(cls, n, label) {
+      return `<div class="rounded-xl border px-3 py-2 ${cls}"><p class="text-[10px] font-bold opacity-80">${label}</p><p class="text-base font-black">${n}</p></div>`;
+    }
+
     function renderPinjamAdmin() {
       const elMenunggu = document.getElementById('pinjamMenunggu');
       if (!elMenunggu) return;
       const urut = (arr) => [...arr].sort((x, y) => ((y.createdAt?.toMillis?.() || 0) - (x.createdAt?.toMillis?.() || 0)));
-      const kosong = (t) => `<p class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">${t}</p>`;
+      const kosong = kosongCantik;
       const tag = (cls, t) => `<span class="px-2 py-0.5 rounded-full ${cls} text-[9px] font-bold">${t}</span>`;
       const tombol = (cls, label, fn) => `<button type="button" onclick="${fn}" class="px-2.5 py-1 rounded-lg ${cls} font-bold">${label}</button>`;
       const kartu = (l, tags, body, aksi) => `
@@ -4607,7 +4620,11 @@
       const riwayat = urut(pinjamList.filter(l => l.status === 'kembali' || l.status === 'ditolak'));
       const jumlahEl = document.getElementById('pinjamRiwayatJumlah');
       if (jumlahEl) jumlahEl.textContent = riwayat.length ? `(${riwayat.length} pinjaman)` : '';
-      document.getElementById('pinjamRiwayat').innerHTML = riwayat.length ? riwayat.map(l => {
+      const selesaiCount = riwayat.filter(l => l.status === 'kembali').length;
+      const rusakCount = riwayat.filter(l => l.status === 'kembali' && l.kondisiKembali && l.kondisiKembali !== 'Baik').length;
+      const ditolakCount = riwayat.filter(l => l.status === 'ditolak').length;
+      const ringkasanPinjam = riwayat.length ? `<div class="grid grid-cols-3 gap-2">${statRingkas('bg-emerald-50 border-emerald-100 text-emerald-800', selesaiCount, 'Sudah kembali')}${statRingkas('bg-rose-50 border-rose-100 text-rose-800', rusakCount, 'Kembali rusak')}${statRingkas('bg-slate-50 border-slate-200 text-slate-700', ditolakCount, 'Ditolak')}</div>` : '';
+      document.getElementById('pinjamRiwayat').innerHTML = riwayat.length ? `<div class="space-y-2">${ringkasanPinjam}${riwayat.map(l => {
         const rusak = l.kondisiKembali && l.kondisiKembali !== 'Baik';
         const tags = l.status === 'ditolak' ? tag('bg-rose-100 text-rose-800', 'Ditolak') : tag('bg-emerald-100 text-emerald-800', 'Sudah kembali')
           + (rusak ? tag('bg-rose-100 text-rose-800', 'Rusak · tanggung jawab peminjam') : '')
@@ -4617,8 +4634,8 @@
           tombol('bg-rose-50 text-rose-700', 'Hapus riwayat', `hapusRiwayatPinjam(${jsArg(l.id)})`)
         ].join('');
         const body = rusak && !l.kondisiDicek ? `<p class="text-[11px] text-amber-800">Ubah kondisi aset di menu Aset, lalu tandai sudah dicek.</p>` : '';
-        return kartu(l, tags, body, aksi).replace('class="p-3 rounded-2xl', 'class="lap-kartu p-3 rounded-2xl');
-      }).join('') : kosong('Belum ada riwayat.');
+        return kartu(l, tags, body, aksi).replace('class="p-3 rounded-2xl', 'class="lap-kartu transition hover:shadow-sm p-3 rounded-2xl');
+      }).join('')}</div>` : kosong('Belum ada riwayat peminjaman. Riwayat muncul setelah barang dikembalikan atau pengajuan ditolak.');
     }
 
     function renderPermintaanHabis() {
@@ -4626,7 +4643,7 @@
       const elRiwayat = document.getElementById('hbsRiwayat');
       if (!elMenunggu || !elRiwayat) return;
       const urut = (arr) => [...arr].sort((x, y) => ((y.createdAt?.toMillis?.() || 0) - (x.createdAt?.toMillis?.() || 0)));
-      const kosong = (t) => `<p class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">${t}</p>`;
+      const kosong = kosongCantik;
       const menunggu = urut(permintaanHabisList.filter(p => p.status === 'menunggu'));
       elMenunggu.innerHTML = menunggu.length ? menunggu.map(p => {
         const item = (appState.incoming || []).find(x => x.id === p.itemId && x.verifikasi === 'habis_pakai');
@@ -4648,8 +4665,11 @@
       }).join('') : kosong('Tidak ada permintaan.');
 
       const riwayat = urut(permintaanHabisList.filter(p => p.status === 'diserahkan' || p.status === 'ditolak'));
-      elRiwayat.innerHTML = riwayat.length ? riwayat.map(p => `
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+      const diserahkanList = riwayat.filter(p => p.status === 'diserahkan');
+      const totalUnitKeluar = diserahkanList.reduce((t, p) => t + (Number(p.jumlahDisetujui) || 0), 0);
+      const ringkasanHbs = riwayat.length ? `<div class="grid grid-cols-3 gap-2">${statRingkas('bg-emerald-50 border-emerald-100 text-emerald-800', diserahkanList.length, 'Diserahkan')}${statRingkas('bg-sky-50 border-sky-100 text-sky-800', totalUnitKeluar, 'Total unit keluar')}${statRingkas('bg-slate-50 border-slate-200 text-slate-700', riwayat.length - diserahkanList.length, 'Ditolak')}</div>` : '';
+      elRiwayat.innerHTML = riwayat.length ? `<div class="space-y-2">${ringkasanHbs}${riwayat.map(p => `
+        <div class="transition hover:shadow-sm p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
           <div class="flex flex-wrap items-center gap-1.5">
             <p class="font-bold text-navy">${esc(p.itemNama || '-')}</p>
             ${p.status === 'ditolak'
@@ -4658,7 +4678,7 @@
           </div>
           <p class="text-[11px] text-slate-600">Pemohon: <b>${esc(p.pemohonNama || '-')}</b> · Keperluan: ${esc(p.keperluan || '-')}</p>
           <div><button type="button" onclick="hapusRiwayatPermintaanHabis(${jsArg(p.id)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus riwayat</button></div>
-        </div>`).join('') : kosong('Belum ada riwayat permintaan.');
+        </div>`).join('')}</div>` : kosong('Belum ada riwayat permintaan. Riwayat muncul setelah permintaan diserahkan atau ditolak.');
     }
 
     async function serahkanPermintaanHabis(id) {
