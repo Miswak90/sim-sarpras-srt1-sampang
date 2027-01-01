@@ -356,7 +356,8 @@
                 <p class="text-[11px] text-slate-500">Dicatat langsung untuk unit Anda tanpa BAST. Kode dibuat dari bulan dan tahun hari ini.</p>
               </div>
               <input id="unitPJNamaBarang" required maxlength="120" placeholder="Nama barang, mis. Kipas Angin Dinding" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
-              <select id="unitPJKategori" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></select>
+              <select id="unitPJKategori" required onchange="tampilkanNamaKategoriPJ()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></select>
+              <p id="unitPJKategoriDaftar" class="text-[10px] text-slate-500 leading-relaxed -mt-1">Pilih kategori untuk melihat contoh nama barang.</p>
               <div class="grid grid-cols-2 gap-2">
                 <input id="unitPJJumlah" type="number" min="1" max="1000" value="1" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
                 <select id="unitPJRuangPilih" onchange="aturRuangLainnyaPJ()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></select>
@@ -5057,6 +5058,7 @@
         </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">Belum ada aset di unit ini. Tambahkan lewat form di bawah.</p>');
 
       isiRuangKoordinator();
+      tampilkanNamaKategoriPJ();
       const kat = document.getElementById('unitPJKategori');
       if (kat && !kat.options.length) {
         kat.innerHTML = '<option value="">— Pilih kategori —</option>' + KATEGORI_BARANG.map(k => `<option value="${esc(k.kode)}">${esc(k.kode)} · ${esc(k.nama)}</option>`).join('');
@@ -5102,6 +5104,19 @@
       } catch (err) {
         showToast('Gagal menyimpan status: ' + (err.message || err), 'info');
       }
+    }
+
+    // Di bawah pilihan kategori, tampilkan contoh nama barang yang sudah pernah tercatat di kategori itu
+    function tampilkanNamaKategoriPJ() {
+      const kat = document.getElementById('unitPJKategori')?.value;
+      const el = document.getElementById('unitPJKategoriDaftar');
+      if (!el) return;
+      if (!kat) { el.textContent = 'Pilih kategori untuk melihat contoh nama barang.'; return; }
+      const nama = [...new Set((appState.incoming || []).filter(i => i.kategori === kat && i.name).map(i => i.name))]
+        .sort((a, b) => String(a).localeCompare(String(b), 'id'));
+      if (!nama.length) { el.textContent = 'Belum ada contoh nama barang di kategori ini. Tulis nama barang secara manual.'; return; }
+      const tampil = nama.slice(0, 12).join(', ');
+      el.textContent = `Contoh barang: ${tampil}${nama.length > 12 ? ` dan ${nama.length - 12} lainnya` : ''}`;
     }
 
     // Ruang/kelas di form koordinator memakai pola yang sama dengan form Lapor:
@@ -5160,6 +5175,7 @@
         });
         e.target.reset();
         aturRuangLainnyaPJ();
+        tampilkanNamaKategoriPJ();
         showToast(`${qty} unit ${nama} tercatat di ${unit}.`);
       } catch (err) {
         showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
@@ -6934,7 +6950,7 @@
       cetakBukuPanduan,
       cetakLabelJenis, cetakLabelSeri,
       addIncomingRow, syncIncRow, handleIncRowPhoto,
-      setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, aturRuangLainnyaPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, aturRuangLainnyaPJ, tampilkanNamaKategoriPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
