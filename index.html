@@ -1588,8 +1588,22 @@
           <div id="fotoEditInisial" class="absolute inset-0 flex items-center justify-center text-4xl font-black text-navy"></div>
           <img id="fotoEditImg" alt="" draggable="false" class="hidden absolute max-w-none select-none pointer-events-none">
         </div>
-        <p class="text-[11px] text-slate-500 text-center leading-snug">Geser foto untuk mengatur posisi. Geser penggeser di bawah untuk memperbesar.</p>
-        <input id="fotoEditZoom" type="range" min="1" max="3" step="0.01" value="1" class="w-full">
+        <p class="text-[11px] text-slate-500 text-center leading-snug">Geser foto ke segala arah agar pas di tengah. Bisa juga pakai tombol panah.</p>
+        <div class="flex items-center gap-2 w-full">
+          <span class="text-[10px] font-bold text-slate-500 shrink-0">Perbesar</span>
+          <input id="fotoEditZoom" type="range" min="1" max="3" step="0.01" value="1" class="w-full">
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 w-36">
+          <span></span>
+          <button type="button" onclick="geserFotoEdit(0, -10)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-black" aria-label="Geser ke atas">&uarr;</button>
+          <span></span>
+          <button type="button" onclick="geserFotoEdit(-10, 0)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-black" aria-label="Geser ke kiri">&larr;</button>
+          <button type="button" onclick="tengahkanFotoEdit()" class="py-1.5 rounded-lg bg-navy text-white text-[10px] font-extrabold">Tengah</button>
+          <button type="button" onclick="geserFotoEdit(10, 0)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-black" aria-label="Geser ke kanan">&rarr;</button>
+          <span></span>
+          <button type="button" onclick="geserFotoEdit(0, 10)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-black" aria-label="Geser ke bawah">&darr;</button>
+          <span></span>
+        </div>
         <button type="button" onclick="document.getElementById('inputFotoProfil').click()" class="text-xs font-bold text-navy underline underline-offset-2">Pilih foto dari perangkat</button>
       </div>
       <div class="space-y-1">
@@ -1897,6 +1911,24 @@
       const baruW = editW * editS0 * editZ, baruH = editH * editS0 * editZ;
       editX = PROFIL_P / 2 - fx * baruW;
       editY = PROFIL_P / 2 - fy * baruH;
+      jepitGambarEdit();
+      posisiGambarEdit();
+      editDiubah = true;
+    }
+
+    function geserFotoEdit(dx, dy) {
+      if (!editAdaGambar) return;
+      editX += dx;
+      editY += dy;
+      jepitGambarEdit();
+      posisiGambarEdit();
+      editDiubah = true;
+    }
+
+    function tengahkanFotoEdit() {
+      if (!editAdaGambar) return;
+      editX = (PROFIL_P - editW * editS0 * editZ) / 2;
+      editY = (PROFIL_P - editH * editS0 * editZ) / 2;
       jepitGambarEdit();
       posisiGambarEdit();
       editDiubah = true;
@@ -7412,7 +7444,7 @@
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg, aturRuangLainnyaReq,
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
-      openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya,
+      openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya, geserFotoEdit, tengahkanFotoEdit,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
