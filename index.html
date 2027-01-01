@@ -333,17 +333,54 @@
             <h3 class="text-sm font-black text-navy">Riwayat Saya &amp; Catatan Admin</h3>
             <div id="mobileHistoryList" class="space-y-2.5"></div>
           </div>
+
+          <!-- Tab Unit: hanya untuk penanggung jawab (PJ) unit -->
+          <div id="mobTabUnit" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-1">
+              <p class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Penanggung jawab unit</p>
+              <h3 id="unitPJNama" class="text-base font-black text-navy">-</h3>
+              <p id="unitPJRingkas" class="text-[11px] text-slate-500"></p>
+            </div>
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+              <h3 class="text-sm font-black text-navy">Kondisi aset unit</h3>
+              <div id="unitPJAset" class="space-y-2.5"></div>
+            </div>
+            <form id="unitPJTambahForm" onsubmit="tambahAsetPJ(event)" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+              <div>
+                <h3 class="text-sm font-black text-navy">Tambah aset unit</h3>
+                <p class="text-[11px] text-slate-500">Dicatat langsung untuk unit Anda tanpa BAST. Kode dibuat dari bulan dan tahun hari ini.</p>
+              </div>
+              <input id="unitPJNamaBarang" required maxlength="120" placeholder="Nama barang, mis. Kipas Angin Dinding" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              <select id="unitPJKategori" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></select>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="unitPJJumlah" type="number" min="1" max="1000" value="1" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+                <input id="unitPJRuang" required maxlength="100" list="unitPJRuangList" placeholder="Ruang / kelas" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              </div>
+              <datalist id="unitPJRuangList"></datalist>
+              <select id="unitPJKondisi" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
+                <option value="Baik">Baik</option>
+                <option value="Rusak Ringan">Rusak Ringan</option>
+                <option value="Rusak Berat">Rusak Berat</option>
+              </select>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Simpan aset</button>
+            </form>
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+              <h3 class="text-sm font-black text-navy">Laporan kerusakan unit</h3>
+              <div id="unitPJLaporan" class="space-y-2.5"></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Bottom Nav Modern (Fixed di layar HP) -->
     <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-3 py-2 shadow-[0_-8px_25px_-12px_rgba(11,42,91,0.18)]">
-      <div class="max-w-md mx-auto grid grid-cols-5 gap-1.5">
+      <div id="mobNavGrid" class="max-w-md mx-auto grid grid-cols-5 gap-1.5">
         <button id="mobNavHome" onclick="switchMobileTab('home')" class="py-2 rounded-2xl text-[10px] font-extrabold text-white bg-navy shadow-sm transition-all">Beranda</button>
         <button id="mobNavDamage" onclick="switchMobileTab('damage')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Rusak</button>
         <button id="mobNavRequest" onclick="switchMobileTab('request')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Ajukan</button>
         <button id="mobNavHistory" onclick="switchMobileTab('history')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Riwayat</button>
+        <button id="mobNavUnit" onclick="switchMobileTab('unit')" class="hidden py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Unit</button>
         <button id="mobNavProfile" onclick="switchMobileTab('profile')" class="py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all">Profil</button>
       </div>
     </nav>
@@ -1127,11 +1164,17 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Peran (Role)</label>
-                  <select id="adminUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                  <select id="adminUserRole" onchange="aturUnitPJForm()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                     <option value="user">USER (Guru / Wali Asrama)</option>
                     <option value="admin">ADMIN (Waka / Pengelola Sarpras)</option>
                     <option value="bendahara">BENDAHARA (Keuangan)</option>
+                    <option value="pj">PJ UNIT (Penanggung jawab sarpras unit)</option>
                   </select>
+                </div>
+                <div id="adminUserUnitWrap" class="hidden">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit yang dikelola</label>
+                  <select id="adminUserUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+                  <p class="text-[10px] text-slate-500 mt-1">Jika unit ini sudah punya PJ, PJ lama digantikan.</p>
                 </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold transition-all">Daftarkan User</button>
                 <p id="adminUserMsg" class="hidden text-[11px] font-semibold p-2.5 rounded-xl"></p>
@@ -4960,16 +5003,136 @@
       renderDesktop();
     }
 
+    // ===== Penanggung jawab (PJ) unit =====
+    // PJ adalah akun yang ditunjuk Admin di unit_pj untuk satu unit.
+    function unitPJSaya() {
+      const uid = currentUser?.uid;
+      if (!uid) return '';
+      return Object.keys(appState.unitPJ || {}).find(k => appState.unitPJ[k] === uid) || '';
+    }
+
+    function renderUnitPJ() {
+      const unit = unitPJSaya();
+      const grid = document.getElementById('mobNavGrid');
+      document.getElementById('mobNavUnit')?.classList.toggle('hidden', !unit);
+      grid?.classList.toggle('grid-cols-6', !!unit);
+      grid?.classList.toggle('grid-cols-5', !unit);
+      if (!unit) return;
+      const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+      const asetUnit = (appState.assets || []).filter(a => a.unit === unit)
+        .sort((x, y) => String(x.name || '').localeCompare(String(y.name || ''), 'id'));
+      const totalUnit = asetUnit.reduce((t, a) => t + (Number(a.qty) || 0), 0);
+      const namaEl = document.getElementById('unitPJNama');
+      if (namaEl) namaEl.textContent = unit;
+      const ringkasEl = document.getElementById('unitPJRingkas');
+      if (ringkasEl) ringkasEl.textContent = `${asetUnit.length} jenis aset · ${totalUnit} unit`;
+
+      const kondisiList = ['Baik', 'Rusak Ringan', 'Rusak Berat'];
+      set('unitPJAset', asetUnit.length ? asetUnit.map(a => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-navy truncate">${esc(a.name || '-')}</p>
+            <p class="text-[10px] text-slate-500 font-mono">${esc(a.kode || '-')} · ${esc(a.qty)} unit · ${esc(a.room || '-')}</p>
+          </div>
+          <div class="flex gap-2">
+            <select id="unitPJKond-${esc(a.id)}" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              ${kondisiList.map(k => `<option ${a.condition === k ? 'selected' : ''}>${k}</option>`).join('')}
+            </select>
+            <button type="button" onclick="simpanKondisiPJ(${jsArg(a.id)})" class="px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold">Simpan</button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">Belum ada aset di unit ini. Tambahkan lewat form di bawah.</p>');
+
+      const ruang = [...new Set(asetUnit.map(a => a.room).filter(Boolean))];
+      set('unitPJRuangList', ruang.map(r => `<option value="${esc(r)}">`).join(''));
+      const kat = document.getElementById('unitPJKategori');
+      if (kat && !kat.options.length) {
+        kat.innerHTML = '<option value="">— Pilih kategori —</option>' + KATEGORI_BARANG.map(k => `<option value="${esc(k.kode)}">${esc(k.kode)} · ${esc(k.nama)}</option>`).join('');
+      }
+
+      const laporan = (appState.damages || []).filter(d => d.unit === unit)
+        .sort((x, y) => ((y.createdAt?.toMillis?.() || 0) - (x.createdAt?.toMillis?.() || 0)));
+      const statusList = ['Menunggu Cek', 'Sedang Diperbaiki', 'Selesai'];
+      set('unitPJLaporan', laporan.length ? laporan.map(d => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <p class="text-xs font-bold text-navy">${esc(d.title || '-')}</p>
+          <p class="text-[10px] text-slate-500">${esc(d.room || '-')} · Tingkat ${esc(d.kategori || '-')}</p>
+          <div class="flex gap-2">
+            <select id="unitPJStat-${esc(d.id)}" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+              ${statusList.map(s => `<option ${d.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <button type="button" onclick="simpanStatusPJ(${jsArg(d.id)})" class="px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold">Simpan</button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">Belum ada laporan kerusakan dari unit ini.</p>');
+    }
+
+    async function simpanKondisiPJ(id) {
+      const unit = unitPJSaya();
+      const aset = (appState.assets || []).find(a => a.id === id && a.unit === unit);
+      const kondisi = document.getElementById('unitPJKond-' + id)?.value;
+      if (!aset || !kondisi) return showToast('Aset ini bukan milik unit Anda.', 'info');
+      try {
+        await updateDoc(doc(db, 'aset', id), { condition: kondisi, updatedAt: serverTimestamp(), updatedBy: currentUser.email || '' });
+        showToast(`Kondisi ${aset.name} disimpan: ${kondisi}.`);
+      } catch (err) {
+        showToast('Gagal menyimpan kondisi: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function simpanStatusPJ(id) {
+      const unit = unitPJSaya();
+      const lap = (appState.damages || []).find(d => d.id === id && d.unit === unit);
+      const status = document.getElementById('unitPJStat-' + id)?.value;
+      if (!lap || !status) return showToast('Laporan ini bukan dari unit Anda.', 'info');
+      try {
+        await updateDoc(doc(db, 'laporan_kerusakan', id), { status, updatedAt: serverTimestamp() });
+        showToast(`Status laporan diperbarui menjadi "${status}".`);
+      } catch (err) {
+        showToast('Gagal menyimpan status: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function tambahAsetPJ(e) {
+      e.preventDefault();
+      const unit = unitPJSaya();
+      if (!unit) return showToast('Hanya penanggung jawab unit yang dapat menambah aset.', 'info');
+      const nama = document.getElementById('unitPJNamaBarang').value.trim();
+      const kategori = document.getElementById('unitPJKategori').value;
+      const qty = parseInt(document.getElementById('unitPJJumlah').value, 10);
+      const room = document.getElementById('unitPJRuang').value.trim();
+      const condition = document.getElementById('unitPJKondisi').value;
+      if (!nama || !kategori || !room || !(qty >= 1 && qty <= 1000)) {
+        return showToast('Lengkapi nama, kategori, ruang, dan jumlah (1 sampai 1000).', 'info');
+      }
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        const kode = kodeJenisUntuk(nama, kategori, todayLocal(), daftarKodeJenis(kategori));
+        const mulai = seriBerikutnya(kode, new Map());
+        const seri = Array.from({ length: qty }, (_, k) => `${kode}-${pad3(mulai + k)}`);
+        await addDoc(collection(db, 'aset'), {
+          unit, condition, room, name: nama, qty, photoUrl: '', kode, seri,
+          sumber: 'pj', createdAt: serverTimestamp(), createdBy: currentUser.email || ''
+        });
+        e.target.reset();
+        showToast(`${qty} unit ${nama} tercatat di ${unit}.`);
+      } catch (err) {
+        showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function switchMobileTab(tab) {
-      const tabs = { home: 'mobTabHome', damage: 'mobTabDamage', request: 'mobTabRequest', history: 'mobTabHistory', profile: 'mobTabProfile' };
-      const navs = { home: 'mobNavHome', damage: 'mobNavDamage', request: 'mobNavRequest', history: 'mobNavHistory', profile: 'mobNavProfile' };
+      const tabs = { home: 'mobTabHome', damage: 'mobTabDamage', request: 'mobTabRequest', history: 'mobTabHistory', profile: 'mobTabProfile', unit: 'mobTabUnit' };
+      const navs = { home: 'mobNavHome', damage: 'mobNavDamage', request: 'mobNavRequest', history: 'mobNavHistory', profile: 'mobNavProfile', unit: 'mobNavUnit' };
       Object.entries(tabs).forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', k !== tab);
       });
       Object.entries(navs).forEach(([k, id]) => {
         const el = document.getElementById(id);
-        if (!el) return;
+        if (!el || (k === 'unit' && !unitPJSaya())) return;
         el.className = k === tab
           ? 'py-2 rounded-2xl text-[10px] font-extrabold text-white bg-navy shadow-sm transition-all'
           : 'py-2 rounded-2xl text-[10px] font-bold text-slate-500 hover:bg-slate-100 transition-all';
@@ -5335,6 +5498,18 @@
       const slug = usernameDariNama(namaLengkap).toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
       return slug ? `${slug}@st1sampang.sch.id` : '';
     }
+    // Tampilkan pilihan unit hanya untuk peran PJ unit
+    function aturUnitPJForm() {
+      const isPJ = document.getElementById('adminUserRole')?.value === 'pj';
+      document.getElementById('adminUserUnitWrap')?.classList.toggle('hidden', !isPJ);
+      if (!isPJ) return;
+      const sel = document.getElementById('adminUserUnit');
+      if (!sel) return;
+      const nama = (appState.unitsData || []).map(u => u.name).filter(Boolean);
+      sel.innerHTML = '<option value="">— Pilih unit —</option>' + nama.map(n =>
+        `<option value="${esc(n)}">${esc(n)}${appState.unitPJ?.[n] ? ' (PJ saat ini akan diganti)' : ''}</option>`).join('');
+    }
+
     function updateAkunPreview() {
       const nama = document.getElementById('adminUserName')?.value || '';
       const el = document.getElementById('adminUserAkunPreview');
@@ -5349,7 +5524,10 @@
 
     // Membuat akun login di Firebase Auth tanpa mengeluarkan admin dari sesinya.
     // Password = NIP (tidak disimpan di Firestore). Nama lengkap + gelar dan NIP disimpan di data user untuk BAST.
-    async function createAccount(namaLengkap, nip, role) {
+    async function createAccount(namaLengkap, nip, role, unit = '') {
+      // PJ unit disimpan sebagai user biasa, lalu ditunjuk di unit_pj untuk unit yang dipilih
+      const unitPJ = role === 'pj' ? unit : '';
+      const roleSimpan = role === 'pj' ? 'user' : role;
       const username = usernameDariNama(namaLengkap);
       const email = emailDariNama(namaLengkap);
       const password = String(nip).trim();
@@ -5362,7 +5540,8 @@
       try {
         await updateProfile(cred.user, { displayName: namaLengkap });
         const oldDocs = appState.users.filter(u => (u.email || '').toLowerCase() === email && u.id !== cred.user.uid);
-        await setDoc(doc(db, 'users', cred.user.uid), { name: namaLengkap, username, nip: password, email, role, unit: '-', status: 'approved', createdAt: serverTimestamp() });
+        await setDoc(doc(db, 'users', cred.user.uid), { name: namaLengkap, username, nip: password, email, role: roleSimpan, unit: unitPJ || '-', status: 'approved', createdAt: serverTimestamp() });
+        if (unitPJ) await setDoc(doc(db, 'unit_pj', unitPJ), { uid: cred.user.uid, updatedAt: serverTimestamp(), updatedBy: currentUser?.email || '' });
         if (role === 'admin') await setDoc(doc(db, 'admins', cred.user.uid), { name: namaLengkap, nip: password, email, createdAt: serverTimestamp() });
         if (role === 'bendahara') await setDoc(doc(db, 'bendahara', cred.user.uid), { name: namaLengkap, nip: password, email, createdAt: serverTimestamp() });
         for (const old of oldDocs) await deleteDoc(doc(db, 'users', old.id));
@@ -5390,13 +5569,17 @@
       const name = document.getElementById('adminUserName').value.trim();
       const nip = document.getElementById('adminUserPass').value.trim();
       const role = document.getElementById('adminUserRole')?.value || 'user';
+      const unit = role === 'pj' ? (document.getElementById('adminUserUnit')?.value || '') : '';
+      if (role === 'pj' && !unit) return showToast('Pilih unit yang dikelola PJ ini.', 'info');
       if (!nipValid(nip)) return showToast('NIP hanya angka, minimal 6 digit.', 'info');
       if (btn) btn.disabled = true;
       try {
-        await createAccount(name, nip, role);
+        await createAccount(name, nip, role, unit);
         form.reset();
+        aturUnitPJForm();
         updateAkunPreview();
-        showToast(`Akun ${role === 'admin' ? 'Admin' : 'User'} "${usernameDariNama(name)}" berhasil dibuat.`);
+        const labelPeran = { admin: 'Admin', bendahara: 'Bendahara', pj: `PJ ${unit}` }[role] || 'User';
+        showToast(`Akun ${labelPeran} "${usernameDariNama(name)}" berhasil dibuat.`);
       } catch (err) {
         showToast('Gagal mendaftarkan user: ' + accountError(err), 'info');
       } finally {
@@ -5798,6 +5981,7 @@
     }
 
     function renderMobile() {
+      renderUnitPJ();
       const uid = currentUser?.uid;
       const mine = [
         ...appState.damages.filter(d => d.reporterUid === uid).map(d => ({ ...d, type: 'Kerusakan' })),
@@ -6066,6 +6250,7 @@
           snapshot.docs.forEach(d => { appState.unitPJ[d.id] = d.data().uid; });
           renderPJList();
           fillPenerimaOptions();
+          renderUnitPJ();
         }, err => console.warn('Firestore unit_pj error:', err.message));
 
         unsubIncoming = onSnapshot(collection(db, 'barang_masuk'), (snapshot) => {
@@ -6664,7 +6849,7 @@
       cetakBukuPanduan,
       cetakLabelJenis, cetakLabelSeri,
       addIncomingRow, syncIncRow, handleIncRowPhoto,
-      setUnitPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
