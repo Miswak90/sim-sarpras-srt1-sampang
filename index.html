@@ -4028,7 +4028,7 @@
           const distId = newDistId();
           await addDoc(collection(db, 'aset'), {
             unit, condition: 'Baik', room, name: line.item.name, qty: line.qty, photoUrl: '',
-            kode, seri, sumber: 'barang_masuk', sumberId: line.item.id, penerima, distId,
+            kode, seri, sumber: 'barang_masuk', sumberId: line.item.id, distId,
             createdAt: serverTimestamp(), createdBy: currentUser.email || ''
           });
           await updateDoc(doc(db, 'barang_masuk', line.item.id), {
@@ -4150,6 +4150,31 @@
       }, () => { asetLive = null; renderAsetPublik(); });
     }
 
+    // Nama penerima tidak disimpan di data aset (publik). Diambil dari catatan barang masuk (hanya admin).
+    function penerimaAset(a) {
+      if (a.penerima) return a.penerima;
+      const barang = (appState.incoming || []).find(x => x.id === a.sumberId);
+      const dist = (barang?.distributions || []).find(x => x.distId === a.distId);
+      return dist?.penerima || '-';
+    }
+
+    // Sekali per sesi admin: hapus nama penerima dan peminjam dari dokumen publik yang lama
+    function bersihkanDataLama() {
+      if (!isAdminUser() || !db || window.__bersihDataLama) return;
+      window.__bersihDataLama = true;
+      getDocs(collection(db, 'aset')).then(snap => {
+        const batch = writeBatch(db);
+        let n = 0;
+        snap.docs.forEach(d => { if (d.data().penerima !== undefined) { batch.update(d.ref, { penerima: deleteField() }); n++; } });
+        return n ? batch.commit() : null;
+      }).then(() => getDocs(collection(db, 'aset_pinjam'))).then(snap => {
+        const batch = writeBatch(db);
+        let n = 0;
+        snap.docs.forEach(d => { if (d.data().peminjamNama !== undefined) { batch.update(d.ref, { peminjamNama: deleteField() }); n++; } });
+        return n ? batch.commit() : null;
+      }).catch(err => console.warn('Pembersihan data publik:', err.message));
+    }
+
     function renderAsetPublik() {
       const el = document.getElementById('asetBody');
       if (!el) return;
@@ -4173,7 +4198,6 @@
             <div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Kode</p><p class="font-mono font-bold text-navy break-all">${esc(asetParam)}</p></div>
             <div><p class="text-[10px] font-bold text-slate-500 uppercase">Status</p>${badge}</div>
             <div><p class="text-[10px] font-bold text-slate-500 uppercase">Masa pinjam</p><p class="font-bold text-navy">1 hari</p></div>
-            ${st !== 'tersedia' && a.peminjamNama ? `<div><p class="text-[10px] font-bold text-slate-500 uppercase">Peminjam</p><p class="font-bold text-navy">${esc(a.peminjamNama)}</p></div>` : ''}
             ${st !== 'tersedia' && a.tglJatuhTempo ? `<div><p class="text-[10px] font-bold text-slate-500 uppercase">Kembali paling lambat</p><p class="font-bold text-navy">${esc(tglTampil(a.tglJatuhTempo))}</p></div>` : ''}
             ${st !== 'tersedia' ? `<div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Disetujui oleh</p><p class="font-bold text-navy">Waka Sarpras</p></div>` : ''}
           </div>
@@ -4748,7 +4772,7 @@
         batch.update(doc(db, 'peminjaman', id), { status: 'dipinjam', tglPinjam: hariIni, tglJatuhTempo: jatuh, disetujuiOleh: 'Waka Sarpras', disetujuiAt: serverTimestamp() });
         batch.set(doc(db, 'aset_pinjam', l.seri), {
           nama: l.itemNama || '-', kode: l.seri, status: 'dipinjam', loanId: id,
-          peminjamUid: l.peminjamUid, peminjamNama: l.peminjamNama, perpanjangan: 0,
+          peminjamUid: l.peminjamUid, perpanjangan: 0,
           tglPinjam: hariIni, tglJatuhTempo: jatuh, disetujuiOleh: 'Waka Sarpras', updatedAt: serverTimestamp()
         });
         batch.delete(doc(db, 'pengajuan_pinjam', `${l.peminjamUid}__${l.seri}`));
@@ -4786,7 +4810,7 @@
         batch.update(doc(db, 'peminjaman', id), perubahan);
         batch.set(doc(db, 'aset_pinjam', l.seri), {
           nama: l.itemNama || '-', kode: l.seri, status: 'tersedia', loanId: '',
-          peminjamUid: '', peminjamNama: '', tglJatuhTempo: '', disetujuiOleh: '', perpanjangan: 0, updatedAt: serverTimestamp()
+          peminjamUid: '', tglJatuhTempo: '', disetujuiOleh: '', perpanjangan: 0, updatedAt: serverTimestamp()
         });
         if (l.peminjamUid) {
           const sisa = bangunPinjamAktif(l.peminjamUid, id);
@@ -5716,7 +5740,7 @@
               <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[11px] pt-1 border-t border-slate-100">
                 <dt class="text-slate-500">Kode</dt><dd class="font-semibold text-slate-800 font-mono truncate">${esc(a.kode || '-')}</dd>
                 <dt class="text-slate-500">Seri</dt><dd class="font-semibold text-slate-800 font-mono truncate">${seriTampil(a)}</dd>
-                <dt class="text-slate-500">Penerima</dt><dd class="font-semibold text-slate-800 truncate">${esc(a.penerima || '-')}</dd>
+                ${isAdminUser() ? `<dt class="text-slate-500">Penerima</dt><dd class="font-semibold text-slate-800 truncate">${esc(penerimaAset(a))}</dd>` : ''}
                 <dt class="text-slate-500">Tanggal</dt><dd class="font-semibold text-slate-800">${tglBast(a)}</dd>
               </dl>
             </div>
@@ -6015,6 +6039,7 @@
             sortTime: d.data().createdAt?.toMillis ? d.data().createdAt.toMillis() : 0
           }));
           items.sort((a, b) => b.sortTime - a.sortTime);
+          bersihkanDataLama();
           appState.assets = items;
           renderAll();
         }, err => console.warn('Firestore aset error:', err.message));
