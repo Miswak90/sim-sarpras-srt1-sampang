@@ -359,9 +359,9 @@
               <select id="unitPJKategori" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></select>
               <div class="grid grid-cols-2 gap-2">
                 <input id="unitPJJumlah" type="number" min="1" max="1000" value="1" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
-                <input id="unitPJRuang" required maxlength="100" list="unitPJRuangList" placeholder="Ruang / kelas" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
+                <select id="unitPJRuangPilih" onchange="aturRuangLainnyaPJ()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20"></select>
               </div>
-              <datalist id="unitPJRuangList"></datalist>
+              <input id="unitPJRuangManual" maxlength="100" type="text" placeholder="Tulis nama ruang / kelas..." class="hidden w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20" />
               <select id="unitPJKondisi" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20">
                 <option value="Baik">Baik</option>
                 <option value="Rusak Ringan">Rusak Ringan</option>
@@ -5056,8 +5056,7 @@
           </div>
         </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">Belum ada aset di unit ini. Tambahkan lewat form di bawah.</p>');
 
-      const ruang = [...new Set(asetUnit.map(a => a.room).filter(Boolean))];
-      set('unitPJRuangList', ruang.map(r => `<option value="${esc(r)}">`).join(''));
+      isiRuangKoordinator();
       const kat = document.getElementById('unitPJKategori');
       if (kat && !kat.options.length) {
         kat.innerHTML = '<option value="">— Pilih kategori —</option>' + KATEGORI_BARANG.map(k => `<option value="${esc(k.kode)}">${esc(k.kode)} · ${esc(k.nama)}</option>`).join('');
@@ -5105,6 +5104,35 @@
       }
     }
 
+    // Ruang/kelas di form koordinator memakai pola yang sama dengan form Lapor:
+    // daftar ruang dari unit, dan pilihan Lainnya untuk isian manual.
+    function isiRuangKoordinator() {
+      const unit = unitPJSaya();
+      const sel = document.getElementById('unitPJRuangPilih');
+      if (!sel || !unit) return;
+      const unitObj = getActiveUnitsData().find(u => u.name === unit);
+      const rooms = unitObj && Array.isArray(unitObj.rooms) ? unitObj.rooms : [];
+      const nilaiLama = sel.value;
+      sel.innerHTML = (rooms.length
+        ? '<option value="">— Pilih ruang/kelas —</option>' + rooms.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')
+        : '<option value="">Belum ada ruang/kelas terdaftar untuk unit ini</option>')
+        + `<option value="${UNIT_LAINNYA}">Lainnya</option>`;
+      if (rooms.includes(nilaiLama) || nilaiLama === UNIT_LAINNYA) sel.value = nilaiLama;
+      sel.dataset.wajib = rooms.length ? '1' : '0';
+      aturRuangLainnyaPJ();
+    }
+
+    function aturRuangLainnyaPJ() {
+      const sel = document.getElementById('unitPJRuangPilih');
+      const manual = document.getElementById('unitPJRuangManual');
+      if (!sel || !manual) return;
+      const manualOn = sel.value === UNIT_LAINNYA;
+      manual.classList.toggle('hidden', !manualOn);
+      manual.required = manualOn;
+      if (!manualOn) manual.value = '';
+      sel.required = !manualOn && sel.dataset.wajib === '1';
+    }
+
     async function tambahAsetPJ(e) {
       e.preventDefault();
       const unit = unitPJSaya();
@@ -5112,7 +5140,10 @@
       const nama = document.getElementById('unitPJNamaBarang').value.trim();
       const kategori = document.getElementById('unitPJKategori').value;
       const qty = parseInt(document.getElementById('unitPJJumlah').value, 10);
-      const room = document.getElementById('unitPJRuang').value.trim();
+      const sel = document.getElementById('unitPJRuangPilih');
+      const room = sel.value === UNIT_LAINNYA
+        ? document.getElementById('unitPJRuangManual').value.trim()
+        : sel.value;
       const condition = document.getElementById('unitPJKondisi').value;
       if (!nama || !kategori || !room || !(qty >= 1 && qty <= 1000)) {
         return showToast('Lengkapi nama, kategori, ruang, dan jumlah (1 sampai 1000).', 'info');
@@ -5128,6 +5159,7 @@
           sumber: 'pj', createdAt: serverTimestamp(), createdBy: currentUser.email || ''
         });
         e.target.reset();
+        aturRuangLainnyaPJ();
         showToast(`${qty} unit ${nama} tercatat di ${unit}.`);
       } catch (err) {
         showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
@@ -6902,7 +6934,7 @@
       cetakBukuPanduan,
       cetakLabelJenis, cetakLabelSeri,
       addIncomingRow, syncIncRow, handleIncRowPhoto,
-      setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
+      setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, aturRuangLainnyaPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
       switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
