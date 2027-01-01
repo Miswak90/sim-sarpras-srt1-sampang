@@ -99,6 +99,14 @@
   <section id="viewPortal" class="fade-in min-h-screen bg-slate-50">
 
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+      <!-- Banner untuk pendaftar yang menunggu ACC -->
+      <div id="portalPendingBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-black text-navy">Akun Anda menunggu ACC Admin Utama</p>
+          <p class="text-[11px] text-slate-600">Kirim konfirmasi ke WA Miswak (085330839090) agar akun Anda segera diperiksa.</p>
+        </div>
+        <a id="portalWaBtn" href="#" target="_blank" rel="noopener" class="shrink-0 text-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Kirim konfirmasi WA</a>
+      </div>
       <!-- Hero -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061835] via-navy to-[#0F3878] text-white p-7 sm:p-12 shadow-2xl shadow-navy/20 ring-1 ring-gold/20">
         <div class="relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -1672,7 +1680,7 @@
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
       createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider,
-      signInWithPopup, signInWithRedirect, getRedirectResult, signOut, setPersistence, inMemoryPersistence, deleteUser
+      signInWithPopup, getRedirectResult, signOut, setPersistence, inMemoryPersistence, deleteUser
     } from "firebase/auth";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, deleteField,
@@ -5382,12 +5390,8 @@
         if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
           return showToast('Login Google dibatalkan.', 'info');
         }
-        // Browser HP tertentu tidak mendukung popup: pindah ke login lewat halaman Google (redirect).
-        try {
-          await signInWithRedirect(auth, new GoogleAuthProvider());
-        } catch (err2) {
-          showToast('Gagal login Google: ' + (err2.message || err2), 'info');
-        }
+        // Browser di dalam aplikasi (mis. browser bawaan HP) tidak mendukung login Google.
+        showToast('Login Google tidak bisa di browser ini. Buka aplikasi di Chrome, atau daftar dengan email dan password.', 'info');
       }
     }
 
@@ -6527,6 +6531,12 @@
       if (wa) {
         wa.classList.toggle('hidden', !waiting);
         if (waiting) wa.href = `https://wa.me/6285330839090?text=${encodeURIComponent(pesanKonfirmasiWa())}`;
+      }
+      const banner = document.getElementById('portalPendingBanner');
+      if (banner) {
+        banner.classList.toggle('hidden', !waiting);
+        const linkPortal = document.getElementById('portalWaBtn');
+        if (linkPortal && waiting) linkPortal.href = `https://wa.me/6285330839090?text=${encodeURIComponent(pesanKonfirmasiWa())}`;
       }
       document.getElementById('accessWaCatatan')?.classList.toggle('hidden', !waiting);
     }
