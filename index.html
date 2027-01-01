@@ -3634,7 +3634,7 @@
       if (!list) return;
       const semua = (appState.incoming || []).filter(i => i.verifikasi === 'habis_pakai' && (!isBendahara() || i.sumberPengadaan === 'Bendahara'));
       const sudahDipakai = i => (i.pemakaian || []).length > 0;
-      const items = semua.filter(i => (Number(i.remaining) || 0) > 0 && sudahDipakai(i));
+      const items = semua.filter(i => (Number(i.remaining) || 0) > 0);
       const riwayatHabis = semua.filter(i => (Number(i.remaining) || 0) <= 0 && sudahDipakai(i));
       renderRiwayatHabis(riwayatHabis);
       const countEl = document.getElementById('consumablesCount');
