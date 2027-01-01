@@ -215,6 +215,11 @@ service cloud.firestore {
     }
 
     // Foto profil: semua akun yang sudah login boleh melihat, hanya pemilik yang boleh mengganti fotonya sendiri
+    match /slides/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /profil/{uid} {
   allow read: if request.auth != null;
   allow create, update: if request.auth != null

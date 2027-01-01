@@ -107,6 +107,15 @@
         </div>
         <a id="portalWaBtn" href="#" target="_blank" rel="noopener" class="shrink-0 text-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Kirim konfirmasi WA</a>
       </div>
+      <!-- Slideshow foto dan video (file di Google Drive, diatur dari menu Slide Portal) -->
+      <div id="slidePortalWrap" class="hidden">
+        <div id="slideViewport" class="relative overflow-hidden rounded-3xl bg-navy-dark aspect-[4/3] sm:aspect-[21/9] shadow-2xl shadow-navy/20 touch-pan-y select-none">
+          <div id="slideTrack" class="flex h-full transition-transform duration-700 ease-out"></div>
+          <button type="button" onclick="geserSlide(-1)" aria-label="Slide sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-navy-dark font-black text-lg">&lsaquo;</button>
+          <button type="button" onclick="geserSlide(1)" aria-label="Slide berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-navy-dark font-black text-lg">&rsaquo;</button>
+        </div>
+        <div id="slideDots" class="flex justify-center items-center gap-2 mt-3"></div>
+      </div>
       <!-- Hero -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061835] via-navy to-[#0F3878] text-white p-7 sm:p-12 shadow-2xl shadow-navy/20 ring-1 ring-gold/20">
         <div class="relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -496,6 +505,10 @@
             <button id="sideBtnExport" data-admin-only onclick="openExportModal()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Ekspor Rekap CSV
+            </button>
+            <button id="sideBtnSlide" data-admin-only onclick="bukaModalSlide()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H4zM8 20h8M12 16v4"/></svg>
+              Kelola Slide Portal
             </button>
           </nav>
         </div>
@@ -1616,6 +1629,28 @@
       </div>
     </div>
   </div>
+  <div id="modalSlide" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between p-5 border-b border-slate-100">
+        <h3 class="text-base font-black text-navy">Kelola Slide Portal</h3>
+        <button type="button" onclick="tutupModalSlide()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div class="space-y-2.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="text-xs font-extrabold text-navy">Tambah slide baru</p>
+          <input id="slideFile" type="file" accept="image/*,video/*" class="block w-full text-[11px] text-slate-500" />
+          <input id="slideJudul" type="text" maxlength="100" placeholder="Judul singkat (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          <p class="text-[10px] text-slate-500 leading-snug">Foto otomatis diperkecil. Video maksimal 36 MB. File disimpan di Google Drive folder Slide Portal.</p>
+          <button type="button" id="slideUnggah" onclick="unggahSlide()" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Unggah slide</button>
+          <p id="slideStatus" class="text-[11px] font-bold text-slate-600 min-h-[1rem]"></p>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold text-navy mb-2">Daftar slide (urut tampil)</p>
+          <div id="slideDaftar" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <input id="inputFotoProfil" type="file" accept="image/*" class="hidden" />
   <div id="accessModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3 text-center">
@@ -1724,7 +1759,7 @@
     } from "firebase/auth";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, deleteField,
-      onSnapshot, serverTimestamp, writeBatch, getDocs
+      onSnapshot, serverTimestamp, writeBatch, getDocs, query, orderBy
     } from "firebase/firestore";
 
     const firebaseConfig = {
@@ -2052,8 +2087,263 @@
       muatGambarEdit(editUrlObjek, false);
     });
 
+    // ----- Slide portal: foto dan video dari Google Drive, daftar urutan di koleksi slides -----
+    const SLIDE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbw2EkKs-CEEgRn6DWQeiWX36bJLQwxn0W5g6YI1ei7tMc9VtJK_clv6CFxOHWYvPg77/exec';
+    const SLIDE_MAKS_FOTO = 10 * 1024 * 1024;
+    const SLIDE_MAKS_VIDEO = 36 * 1024 * 1024;
+    let slideList = [];
+    let slideUnsub = null;
+    let slideIndex = 0;
+    let slideTimer = null;
+    let slideVideoAktif = false;
+    let slideSwipeX = null;
+
+    function thumbSlide(fileId, lebar) {
+      return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${lebar}`;
+    }
+
+    function mulaiSlideListener() {
+      if (slideUnsub || !db) return;
+      slideUnsub = onSnapshot(query(collection(db, 'slides'), orderBy('urutan')), (snap) => {
+        slideList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderSlidePortal();
+        renderDaftarSlideAdmin();
+      }, (err) => console.warn('Slide:', err.message));
+    }
+
+    function renderSlidePortal() {
+      const wrap = document.getElementById('slidePortalWrap');
+      const track = document.getElementById('slideTrack');
+      if (!wrap || !track) return;
+      if (!slideList.length) {
+        wrap.classList.add('hidden');
+        clearInterval(slideTimer);
+        track.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      slideIndex = Math.min(slideIndex, slideList.length - 1);
+      track.innerHTML = slideList.map((s, i) => {
+        const judul = esc(s.judul || (s.kind === 'video' ? 'Video kegiatan' : 'Foto kegiatan'));
+        const gambar = `<img src="${thumbSlide(s.fileId, 1280)}" alt="${judul}" loading="lazy" onerror="this.style.display='none'" class="w-full h-full object-cover">`;
+        const tombolPutar = s.kind === 'video'
+          ? `<button type="button" onclick="putarVideoSlide(${i})" aria-label="Putar video" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-white/90 hover:bg-white text-navy-dark text-2xl flex items-center justify-center shadow-lg">&#9654;</button>`
+          : '';
+        const keterangan = s.judul ? `<p class="absolute left-0 right-0 bottom-0 px-5 py-3 bg-gradient-to-t from-black/70 to-transparent text-white text-sm font-bold">${esc(s.judul)}</p>` : '';
+        return `<div class="relative shrink-0 w-full h-full" data-slide="${i}">${gambar}${tombolPutar}${keterangan}</div>`;
+      }).join('');
+      document.getElementById('slideDots').innerHTML = slideList.length > 1
+        ? slideList.map((s, i) => `<button type="button" onclick="pindahSlide(${i})" aria-label="Slide ${i + 1}" class="h-2 rounded-full transition-all ${i === slideIndex ? 'w-6 bg-gold' : 'w-2 bg-slate-400'}"></button>`).join('')
+        : '';
+      pindahSlide(slideIndex, true);
+    }
+
+    function kembalikanSlideVideo() {
+      document.querySelectorAll('#slideTrack [data-asli]').forEach(el => {
+        el.innerHTML = el.dataset.asli;
+        delete el.dataset.asli;
+      });
+    }
+
+    function pindahSlide(i, tanpaAnimasi) {
+      if (!slideList.length) return;
+      const n = slideList.length;
+      kembalikanSlideVideo();
+      slideIndex = ((i % n) + n) % n;
+      const track = document.getElementById('slideTrack');
+      if (track) {
+        if (tanpaAnimasi) track.style.transition = 'none';
+        track.style.transform = `translateX(-${slideIndex * 100}%)`;
+        if (tanpaAnimasi) { void track.offsetHeight; track.style.transition = ''; }
+      }
+      slideVideoAktif = false;
+      document.querySelectorAll('#slideDots button').forEach((b, k) => {
+        b.className = `h-2 rounded-full transition-all ${k === slideIndex ? 'w-6 bg-gold' : 'w-2 bg-slate-400'}`;
+      });
+      aturTimerSlide();
+    }
+
+    function geserSlide(arah) {
+      pindahSlide(slideIndex + arah);
+    }
+
+    // Foto berganti sendiri setiap 5 detik. Video tidak berpindah sendiri: diputar dengan tombol Putar.
+    function aturTimerSlide() {
+      clearInterval(slideTimer);
+      if (slideList.length < 2 || slideVideoAktif) return;
+      if (slideList[slideIndex]?.kind === 'video') return;
+      slideTimer = setInterval(() => pindahSlide(slideIndex + 1), 5000);
+    }
+
+    function putarVideoSlide(i) {
+      const s = slideList[i];
+      const el = document.querySelector(`#slideTrack [data-slide="${i}"]`);
+      if (!s || !el) return;
+      el.dataset.asli = el.innerHTML;
+      el.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(s.fileId)}/preview" title="${esc(s.judul || 'Video kegiatan')}" allow="autoplay; fullscreen" allowfullscreen class="w-full h-full border-0"></iframe>`;
+      slideVideoAktif = true;
+      clearInterval(slideTimer);
+    }
+
+    (function pasangSwipeSlide() {
+      const vp = document.getElementById('slideViewport');
+      if (!vp) return;
+      vp.addEventListener('pointerdown', e => { slideSwipeX = e.clientX; });
+      vp.addEventListener('pointerup', e => {
+        if (slideSwipeX === null) return;
+        const dx = e.clientX - slideSwipeX;
+        slideSwipeX = null;
+        if (Math.abs(dx) > 50) geserSlide(dx < 0 ? 1 : -1);
+      });
+    })();
+
+    // ----- Kelola slide (admin) -----
+    function bukaModalSlide() {
+      document.getElementById('modalSlide')?.classList.remove('hidden');
+      renderDaftarSlideAdmin();
+    }
+
+    function tutupModalSlide() {
+      document.getElementById('modalSlide')?.classList.add('hidden');
+    }
+
+    function renderDaftarSlideAdmin() {
+      const el = document.getElementById('slideDaftar');
+      if (!el) return;
+      if (!slideList.length) {
+        el.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Belum ada slide. Unggah foto atau video di atas.</p>';
+        return;
+      }
+      el.innerHTML = slideList.map((s, i) => `
+        <div class="flex items-center gap-3 p-2.5 rounded-2xl border border-slate-200">
+          <img src="${thumbSlide(s.fileId, 200)}" alt="" onerror="this.style.display='none'" class="w-16 h-12 rounded-lg object-cover bg-slate-100 shrink-0">
+          <div class="min-w-0 flex-1">
+            <input data-judul-id="${esc(s.id)}" value="${esc(s.judul || '')}" maxlength="100" placeholder="Judul singkat" class="w-full text-xs font-bold px-2 py-1 rounded-lg border border-slate-200">
+            <p class="text-[10px] text-slate-500 mt-0.5">${s.kind === 'video' ? 'Video' : 'Foto'} · urutan ${i + 1}</p>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button type="button" onclick="geserUrutanSlide(${i}, -1)" aria-label="Naikkan urutan" class="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg">&#9650;</button>
+            <button type="button" onclick="geserUrutanSlide(${i}, 1)" aria-label="Turunkan urutan" class="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg">&#9660;</button>
+          </div>
+          <button type="button" onclick="hapusSlide(${i})" class="px-2.5 py-1.5 text-[11px] font-bold bg-rose-500 hover:bg-rose-600 text-white rounded-lg shrink-0">Hapus</button>
+        </div>`).join('');
+    }
+
+    document.getElementById('slideDaftar')?.addEventListener('change', async (e) => {
+      const id = e.target.dataset.judulId;
+      if (!id) return;
+      try {
+        await updateDoc(doc(db, 'slides', id), { judul: e.target.value.trim().slice(0, 100) });
+        showToast('Judul slide disimpan.');
+      } catch (err) {
+        showToast('Gagal menyimpan judul: ' + err.message, 'info');
+      }
+    });
+
+    async function geserUrutanSlide(i, arah) {
+      const j = i + arah;
+      if (j < 0 || j >= slideList.length) return;
+      const a = slideList[i], b = slideList[j];
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, 'slides', a.id), { urutan: j + 1 });
+        batch.update(doc(db, 'slides', b.id), { urutan: i + 1 });
+        await batch.commit();
+      } catch (err) {
+        showToast('Gagal mengubah urutan: ' + err.message, 'info');
+      }
+    }
+
+    async function hapusSlide(i) {
+      const s = slideList[i];
+      if (!s || !confirm('Hapus slide ini dari portal dan dari Google Drive?')) return;
+      const status = document.getElementById('slideStatus');
+      try {
+        if (status) status.textContent = 'Menghapus...';
+        const res = await fetch(SLIDE_UPLOAD_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'delete', idToken: await currentUser.getIdToken(), fileId: s.fileId })
+        });
+        const hasil = await res.json();
+        if (hasil.status !== 'ok') throw new Error(hasil.message || 'Gagal menghapus file.');
+        await deleteDoc(doc(db, 'slides', s.id));
+        showToast('Slide dihapus.');
+      } catch (err) {
+        showToast('Gagal menghapus: ' + err.message, 'info');
+      } finally {
+        if (status) status.textContent = '';
+      }
+    }
+
+    function bacaSebagaiDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('File tidak bisa dibaca.'));
+        r.readAsDataURL(file);
+      });
+    }
+
+    function kecilkanFotoSlide(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const skala = Math.min(1, 1600 / Math.max(img.width, img.height));
+          const kanvas = document.createElement('canvas');
+          kanvas.width = Math.round(img.width * skala);
+          kanvas.height = Math.round(img.height * skala);
+          kanvas.getContext('2d').drawImage(img, 0, 0, kanvas.width, kanvas.height);
+          URL.revokeObjectURL(url);
+          resolve(kanvas.toDataURL('image/jpeg', 0.85));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Foto tidak bisa dibuka. Coba format JPG atau PNG.')); };
+        img.src = url;
+      });
+    }
+
+    async function unggahSlide() {
+      if (!currentUser) return;
+      const file = document.getElementById('slideFile').files?.[0];
+      const judul = document.getElementById('slideJudul').value.trim().slice(0, 100);
+      const tombol = document.getElementById('slideUnggah');
+      const status = document.getElementById('slideStatus');
+      if (!file) { showToast('Pilih foto atau video dulu.', 'info'); return; }
+      const isVideo = file.type.startsWith('video/');
+      if (!isVideo && !file.type.startsWith('image/')) { showToast('File harus foto atau video.', 'info'); return; }
+      if (isVideo && file.size > SLIDE_MAKS_VIDEO) { showToast('Video terlalu besar. Maksimal 36 MB.', 'info'); return; }
+      if (!isVideo && file.size > SLIDE_MAKS_FOTO) { showToast('Foto terlalu besar. Maksimal 10 MB.', 'info'); return; }
+      tombol.disabled = true;
+      try {
+        status.textContent = 'Menyiapkan file...';
+        const base64 = isVideo ? await bacaSebagaiDataUrl(file) : await kecilkanFotoSlide(file);
+        status.textContent = 'Mengunggah ke Google Drive...';
+        const nama = (file.name.replace(/\.[^.]+$/, '') || 'slide') + (isVideo ? '' : '.jpg');
+        const res = await fetch(SLIDE_UPLOAD_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'slide-upload', idToken: await currentUser.getIdToken(), base64, fileName: nama })
+        });
+        const hasil = await res.json();
+        if (hasil.status !== 'ok') throw new Error(hasil.message || 'Unggahan gagal.');
+        status.textContent = 'Menyimpan ke daftar slide...';
+        const urutan = slideList.reduce((m, s) => Math.max(m, Number(s.urutan) || 0), 0) + 1;
+        await addDoc(collection(db, 'slides'), {
+          fileId: hasil.fileId, kind: isVideo ? 'video' : 'foto', judul, urutan, createdAt: serverTimestamp()
+        });
+        document.getElementById('slideFile').value = '';
+        document.getElementById('slideJudul').value = '';
+        showToast('Slide berhasil ditambahkan.');
+      } catch (err) {
+        showToast('Gagal mengunggah: ' + err.message, 'info');
+      } finally {
+        tombol.disabled = false;
+        status.textContent = '';
+      }
+    }
+
     function renderHeaderAuth() {
       pantauFotoProfil();
+      mulaiSlideListener();
       const nav = document.getElementById('headerRoleNav');
       const authArea = document.getElementById('headerAuthArea');
       const adminBanner = null;
@@ -7444,7 +7734,7 @@
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg, aturRuangLainnyaReq,
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
-      openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya, geserFotoEdit, tengahkanFotoEdit,
+      openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya, geserFotoEdit, tengahkanFotoEdit, geserSlide, pindahSlide, putarVideoSlide, bukaModalSlide, tutupModalSlide, unggahSlide, geserUrutanSlide, hapusSlide,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
