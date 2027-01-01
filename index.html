@@ -3596,9 +3596,32 @@
         kosong: '<p class="text-xs text-slate-400 text-center py-6">Belum ada barang habis pakai. Barang dari Bendahara yang diverifikasi sebagai habis pakai tampil di sini.</p>' });
       list.innerHTML = items.length ? items.map(i => {
         const pakai = (i.pemakaian || []).map((p, idx) => ({ p, idx })).slice(-5).reverse();
-        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-          <div>
-            <p class="text-xs font-bold text-navy">${esc(i.name)} ${stokMenipis(i) ? BADGE_MENIPIS : ''} <span class="font-semibold text-slate-500">· stok ${esc(i.remaining)} dari ${esc(i.qty)} ${esc(i.satuan || '')}</span></p>
+        const masukQty = Number(i.qty) || 0;
+        const keluarQty = (i.pemakaian || []).reduce((t, p) => t + (Number(p.qty) || 0), 0);
+        const sisaQty = Number(i.remaining) || 0;
+        const persenKeluar = masukQty > 0 ? Math.min(100, Math.round((keluarQty / masukQty) * 100)) : 0;
+        const warnaBar = stokMenipis(i) ? 'bg-amber-500' : 'bg-emerald-500';
+        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2.5">
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-navy">${esc(i.name)} ${stokMenipis(i) ? BADGE_MENIPIS : ''}</p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-white border border-slate-200 py-2">
+                <p class="text-[10px] font-bold text-slate-500">Masuk</p>
+                <p class="text-sm font-black text-navy">${esc(masukQty)} <span class="text-[10px] font-semibold text-slate-500">${esc(i.satuan || '')}</span></p>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200 py-2">
+                <p class="text-[10px] font-bold text-slate-500">Keluar</p>
+                <p class="text-sm font-black text-rose-700">${esc(keluarQty)} <span class="text-[10px] font-semibold text-slate-500">${esc(i.satuan || '')}</span></p>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200 py-2">
+                <p class="text-[10px] font-bold text-slate-500">Sisa</p>
+                <p class="text-sm font-black text-emerald-700">${esc(sisaQty)} <span class="text-[10px] font-semibold text-slate-500">${esc(i.satuan || '')}</span></p>
+              </div>
+            </div>
+            <div class="h-2 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${persenKeluar}" aria-label="Persentase stok terpakai">
+              <div class="h-full ${warnaBar} rounded-full" style="width: ${persenKeluar}%"></div>
+            </div>
+            <p class="text-[10px] text-slate-500">${persenKeluar}% sudah terpakai</p>
             <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Sumber: ${esc(i.sumberPengadaan || '-')} · Masuk ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
           </div>
           ${pakai.length ? `<div class="border-t border-slate-200 pt-2 space-y-1.5">${pakai.map(({ p, idx }) => `<div class="flex items-start justify-between gap-2">
