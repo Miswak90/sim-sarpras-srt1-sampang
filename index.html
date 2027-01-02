@@ -579,7 +579,7 @@
               <h2 class="text-sm font-black text-navy">Laporan Kerusakan</h2>
               <p class="text-xs text-slate-500">Daftar keluhan kerusakan fasilitas dari seluruh unit.</p>
             </div>
-            <span id="badgeDamagesCount" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">0 Data</span>
+            <span class="flex items-center gap-2"><span id="badgeDamagesCount" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">0 Data</span><button type="button" id="btnFilterDmgTidakBisa" onclick="toggleFilterDmgTidakBisa()" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">Hanya tidak dapat diperbaiki</button></span>
           </div>
           <div id="desktopDamagesList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
@@ -5925,7 +5925,22 @@
           else batch.delete(doc(db, 'pinjam_aktif', l.peminjamUid));
         }
         await batch.commit();
-        showToast(rusak ? 'Barang kembali rusak. Tanggung jawab peminjam. Ubah kondisi di menu Aset, lalu tandai sudah dicek.' : 'Barang dikonfirmasi kembali dan tersedia.');
+        if (rusak) {
+          // Barang yang kembali rusak juga masuk Laporan Kerusakan, agar bisa ditutup dengan hasil perbaikan
+          const aset = (appState.assets || []).find(a => Array.isArray(a.seri) && a.seri.includes(l.seri));
+          const kondisi = l.kondisiKembali;
+          const kategori = kondisi.includes('Berat') ? 'Berat' : (kondisi.includes('Sedang') ? 'Sedang' : 'Ringan');
+          const judul = `Kondisi ${l.itemNama || '-'} (${l.seri}) saat dikembalikan: ${kondisi}`;
+          await addDoc(collection(db, 'laporan_kerusakan'), {
+            unit: aset?.unit || '', room: aset?.room || '', kategori, title: judul,
+            desc: `${l.keteranganKembali || 'Dikembalikan dalam kondisi rusak.'}\nDikembalikan oleh: ${l.peminjamNama || '-'}\nNo. seri: ${l.seri}\nKondisi yang diusulkan: ${kondisi}`,
+            photoUrl: '',
+            reporterName: currentUser.displayName || currentUser.email || '', reporterEmail: currentUser.email || '',
+            reporterUid: currentUser.uid,
+            status: 'Menunggu Cek', adminNote: '', createdAt: serverTimestamp()
+          });
+        }
+        showToast(rusak ? 'Barang kembali rusak. Tanggung jawab peminjam, dan laporan kerusakan sudah dibuat.' : 'Barang dikonfirmasi kembali dan tersedia.');
       } catch (err) {
         showToast('Gagal mengonfirmasi: ' + (err.message || err), 'info');
       }
@@ -6014,7 +6029,7 @@
       const tgl = a.createdAt?.toDate?.()?.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) || '-';
       // Kondisi per unit: pakai kondisi unit itu bila sudah pernah diselesaikan lewat laporan, jika tidak ikut kondisi kelompok
       const kondisiUnit = sn => (a.kondisiSeri || {})[sn] || a.condition || '-';
-      const kelasKondisi = k => k === 'Baik' ? 'bg-emerald-100 text-emerald-800' : (k === 'Rusak Berat' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+      const kelasKondisi = k => k === 'Baik' ? 'bg-emerald-100 text-emerald-800' : (k === 'Rusak Berat' || k === 'Tidak dapat diperbaiki' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
       const baris = (seriList.length ? seriList : Array.from({ length: Number(a.qty) || 1 }, () => '-')).map((sn, i) => `
         <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200 bg-white">
           <div class="min-w-0">
@@ -6117,6 +6132,7 @@
       };
       daftar.innerHTML = tetap.length ? tetap.map(a => {
         const w = warnaKondisi(a.condition);
+        const jumlahTidakBisa = Object.values(a.kondisiSeri || {}).filter(k => k === 'Tidak dapat diperbaiki').length;
         return `
         <article class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 pt-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
           <span class="absolute inset-x-0 top-0 h-1 ${w.bar}"></span>
@@ -6133,6 +6149,7 @@
             <p class="text-3xl font-black text-navy leading-none">${esc(a.qty)}<span class="text-xs font-bold text-slate-500"> unit</span></p>
             <span class="px-2.5 py-1 rounded-full ${w.pill} text-[10px] font-bold">${esc(a.condition || '-')}</span>
           </div>
+          ${jumlahTidakBisa ? `<p class="mt-2 text-[11px] font-bold text-rose-700">${jumlahTidakBisa} unit tidak dapat diperbaiki</p>` : ''}
           <dl class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[11px]">
             <dt class="text-slate-500">No. seri</dt><dd class="font-mono font-semibold text-slate-800 truncate">${esc(seriRentang(a))}</dd>
             ${tglCatat(a) ? `<dt class="text-slate-500">Dicatat</dt><dd class="font-semibold text-slate-800">${esc(tglCatat(a))}</dd>` : ''}
@@ -6852,20 +6869,29 @@
       document.getElementById('editAssetModal').classList.remove('hidden');
     }
 
+    let filterDmgTidakBisa = false;
+    function toggleFilterDmgTidakBisa() {
+      filterDmgTidakBisa = !filterDmgTidakBisa;
+      const tombol = document.getElementById('btnFilterDmgTidakBisa');
+      if (tombol) tombol.className = `px-2.5 py-1 rounded-full text-[10px] font-bold ${filterDmgTidakBisa ? 'bg-rose-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`;
+      renderAll();
+    }
+
     function toggleHasilDmg() {
       const selesai = document.getElementById('editDmgStatus')?.value === 'Selesai';
       document.getElementById('editDmgHasilWrap')?.classList.toggle('hidden', !selesai);
     }
 
-    // Jika "Dapat diperbaiki", hanya unit dengan nomor seri laporan yang menjadi Baik
+    // Hanya unit dengan nomor seri laporan yang berubah:
+    // "Dapat diperbaiki" -> Baik; "Tidak dapat diperbaiki" -> Tidak dapat diperbaiki
     async function terapkanHasilSelesai(lap, hasil) {
-      if (hasil !== 'Dapat diperbaiki') return '';
       const seri = (String(lap.desc || '').match(/No\. seri:\s*(\S+)/) || [])[1];
       const aset = seri ? (appState.assets || []).find(a => Array.isArray(a.seri) && a.seri.includes(seri)) : null;
       if (!aset) return '';
-      const kondisiSeri = { ...(aset.kondisiSeri || {}), [seri]: 'Baik' };
+      const kondisiBaru = hasil === 'Dapat diperbaiki' ? 'Baik' : 'Tidak dapat diperbaiki';
+      const kondisiSeri = { ...(aset.kondisiSeri || {}), [seri]: kondisiBaru };
       await updateDoc(doc(db, 'aset', aset.id), { kondisiSeri, updatedAt: serverTimestamp(), updatedBy: currentUser.email || '' });
-      return ` Unit ${seri} kembali menjadi Baik.`;
+      return ` Unit ${seri} sekarang: ${kondisiBaru}.`;
     }
 
     // Menutup laporan dari kartu: "Dapat diperbaiki" atau "Tidak dapat diperbaiki"
@@ -7431,13 +7457,17 @@
 
       const dmgList = document.getElementById('desktopDamagesList');
       const dmgBadge = document.getElementById('badgeDamagesCount');
-      if (dmgBadge) dmgBadge.textContent = `${damages.length} Data`;
+      if (dmgBadge) {
+        const tidakBisa = damages.filter(d => d.penyelesaian === 'Tidak dapat diperbaiki').length;
+        dmgBadge.textContent = `${damages.length} Data${tidakBisa ? ` · ${tidakBisa} tidak dapat diperbaiki` : ''}`;
+      }
       if (dmgList) {
-        const damagesUrut = [...damages].sort((a, b) => rankKategori(a.kategori) - rankKategori(b.kategori));
+        const damagesTampil = filterDmgTidakBisa ? damages.filter(d => d.penyelesaian === 'Tidak dapat diperbaiki') : damages;
+        const damagesUrut = [...damagesTampil].sort((a, b) => rankKategori(a.kategori) - rankKategori(b.kategori));
         dmgList.innerHTML = damages.length ? damagesUrut.map(d => `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
             <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(d.title)}</span><span class="flex gap-1 shrink-0">${badgeKategori(d.kategori)}<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${esc(d.status)}</span></span></div>
-            ${d.penyelesaian ? `<p class="text-[11px] font-bold ${d.penyelesaian === 'Dapat diperbaiki' ? 'text-emerald-700' : 'text-slate-600'}">Hasil: ${esc(d.penyelesaian)}</p>` : ''}
+            ${d.penyelesaian ? `<p class="text-[11px] font-bold ${d.penyelesaian === 'Dapat diperbaiki' ? 'text-emerald-700' : 'text-rose-700'}">Hasil: ${esc(d.penyelesaian)}</p>` : ''}
             <p class="text-[11px] text-slate-500">${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''} · ${d.time}</p>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="openDetailModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold">Detail</button>
@@ -7495,6 +7525,7 @@
               </div>
               <p class="text-[11px] text-slate-600">${esc(a.unit || '-')} · ${esc(a.room || '-')}</p>
               <span class="inline-block px-2 py-0.5 rounded-full ${kondisiCls(a.condition)} text-[10px] font-bold">${esc(a.condition || '-')}</span>
+              ${Object.values(a.kondisiSeri || {}).filter(k => k === 'Tidak dapat diperbaiki').length ? `<p class="text-[11px] font-bold text-rose-700">${Object.values(a.kondisiSeri || {}).filter(k => k === 'Tidak dapat diperbaiki').length} unit tidak dapat diperbaiki</p>` : ''}
               <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[11px] pt-1 border-t border-slate-100">
                 <dt class="text-slate-500">Kode</dt><dd class="font-semibold text-slate-800 font-mono truncate">${esc(a.kode || '-')}</dd>
                 <dt class="text-slate-500">Seri</dt><dd class="font-semibold text-slate-800 font-mono truncate">${seriTampil(a)}</dd>
@@ -8493,7 +8524,7 @@
       setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, aturRuangLainnyaPJ, renderKategoriPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
-      switchMobileTab, updateDamageStatus, selesaikanLaporan, toggleHasilDmg, openDetailModal, openApprovalModal,
+      switchMobileTab, updateDamageStatus, selesaikanLaporan, toggleHasilDmg, toggleFilterDmgTidakBisa, openDetailModal, openApprovalModal,
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg, aturRuangLainnyaReq,
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
