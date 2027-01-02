@@ -634,7 +634,8 @@
                 <div data-admin-only class="space-y-1.5">
                   <select id="incJenis" onchange="aturJenisIncoming()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                     <option value="">Jenis barang (wajib)</option>
-                    <option value="aset">Aset (barang tahan lama, diberi QR per unit)</option>
+                    <option value="aset">Aset bergerak (sering dipinjam dan dikembalikan)</option>
+                    <option value="aset_tetap">Aset tetap (menetap di unit dan ruang)</option>
                     <option value="habis_pakai">Barang habis pakai (stok, diminta lewat QR)</option>
                   </select>
                   <select id="incSatuanAdmin" class="hidden w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
@@ -1122,6 +1123,17 @@
               <div id="adminRoomsList" class="grid sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
             </div>
           </div>
+          <div class="pt-4 border-t border-slate-200 space-y-3">
+            <div>
+              <h3 class="text-sm font-black text-navy">Aset tetap dan aset unit per ruang</h3>
+              <p class="text-[11px] text-slate-500">Pilih unit dan ruang untuk melihat aset tetap dan aset unit yang ada di ruang tersebut. Daftar ini berubah otomatis.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <select id="tetapUnit" onchange="pilihTetapUnit(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+              <select id="tetapRuang" onchange="pilihTetapRuang(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+            </div>
+            <div id="tetapDaftar" class="grid sm:grid-cols-2 gap-2"></div>
+          </div>
         </div>
 
         <!-- Menu Aset -->
@@ -1129,7 +1141,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-black text-navy">Menu Aset Sekolah</h2>
-              <p class="text-xs text-slate-500">Tambahkan inventaris aset beserta ruang/kelas dan fotonya. Angka Total Aset &amp; Kondisi Aset per Unit otomatis tersinkron real-time.</p>
+              <p class="text-xs text-slate-500">Daftar aset bergerak, yaitu barang yang sering dipinjam dan dikembalikan. Aset tetap ada di menu Data Unit &amp; Ruang. Angka Total Aset &amp; Kondisi Aset per Unit otomatis tersinkron real-time.</p>
             </div>
             <span id="badgeAssetsCount" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold self-start sm:self-auto">0 Aset</span>
           </div>
@@ -3297,7 +3309,7 @@
           photoUrl = await uploadPhotoToGoogleDrive(dataUrl, `barang_masuk_${name}_${date}.jpg`, '', '', judul);
         }
         await addDoc(collection(db, 'barang_masuk'), {
-          name, kategori, ...(jenisAdmin === 'habis_pakai' ? { verifikasi: 'habis_pakai', satuan: satuanAdmin, remaining: qty, pemakaian: [] } : {}), ...(sumberPengadaan ? (bendaharaExtra ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga, totalHarga: bendaharaExtra.harga * qty } : { sumberPengadaan }) : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
+          name, kategori, jenisAset: jenisAdmin === 'aset_tetap' ? 'tetap' : 'bergerak', ...(jenisAdmin === 'habis_pakai' ? { verifikasi: 'habis_pakai', satuan: satuanAdmin, remaining: qty, pemakaian: [] } : {}), ...(sumberPengadaan ? (bendaharaExtra ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga, totalHarga: bendaharaExtra.harga * qty } : { sumberPengadaan }) : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
           supplier: sumberPengadaan ? 'Bendahara' : v('incSupplier'), suratJalan: sumberPengadaan ? (suratJalan || '-') : suratJalan, photoUrl,
           note: '', unitLokasi, lokasi, distributions: [],
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
@@ -3691,7 +3703,7 @@
       // Penanggung jawab = penerima barang pada serah terima ini
       const pj = [d.penerima || '', d.jabatan ? '(' + d.jabatan + ')' : ''].filter(Boolean).join(' ');
       const lokasi = `${d.unit}${d.room ? ' / ' + d.room : ''}`;
-      openLabelMenu(d.seri.map(sn => ({ name: d.itemName || item.name, code: sn, perolehan: d.supplier || '', pj, lokasi, url: asetUrl(sn, d.itemName || item.name, { lok: lokasi, pj }) })));
+      openLabelMenu(d.seri.map(sn => ({ name: d.itemName || item.name, code: sn, perolehan: d.supplier || '', pj, lokasi, url: asetUrl(sn, d.itemName || item.name, { lok: lokasi, pj, jn: d.jenisAset === 'tetap' ? 'tetap' : '' }) })));
     }
 
     function distributedOf(item) {
@@ -4424,7 +4436,8 @@
             <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Pengadaan: ${esc(i.pengadaan || '-')} · Tanggal ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
-            <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'aset')" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Jadikan Aset</button>
+            <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'aset')" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Jadikan Aset Bergerak</button>
+            <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'aset_tetap')" class="flex-1 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">Jadikan Aset Tetap</button>
             <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'habis_pakai')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Barang Habis Pakai</button>
           </div>
         </div>`).join('');
@@ -4432,10 +4445,11 @@
 
     async function verifikasiBarang(id, jenis) {
       if (!isAdminUser()) return showToast('Hanya Admin yang dapat memverifikasi barang.', 'info');
-      if (!['aset', 'habis_pakai'].includes(jenis)) return;
+      if (!['aset', 'aset_tetap', 'habis_pakai'].includes(jenis)) return;
+      const data = jenis === 'habis_pakai' ? { verifikasi: 'habis_pakai' } : { verifikasi: 'aset', jenisAset: jenis === 'aset_tetap' ? 'tetap' : 'bergerak' };
       try {
-        await updateDoc(doc(db, 'barang_masuk', id), { verifikasi: jenis, verifiedBy: currentUser.email || '', verifiedAt: serverTimestamp() });
-        showToast(jenis === 'aset' ? 'Diverifikasi sebagai aset. Silakan salurkan ke unit.' : 'Diverifikasi sebagai barang habis pakai.');
+        await updateDoc(doc(db, 'barang_masuk', id), { ...data, verifiedBy: currentUser.email || '', verifiedAt: serverTimestamp() });
+        showToast(jenis === 'habis_pakai' ? 'Diverifikasi sebagai barang habis pakai.' : `Diverifikasi sebagai aset ${jenis === 'aset_tetap' ? 'tetap' : 'bergerak'}. Silakan salurkan ke unit.`);
       } catch (err) {
         showToast('Verifikasi gagal: ' + (err.message || err), 'info');
       }
@@ -4785,7 +4799,7 @@
           <div class="flex items-start gap-3">
             ${photo ? `<img src="${photo}" alt="Bukti" class="w-14 h-14 rounded-xl object-cover shrink-0" />` : ''}
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-navy">${esc(i.name)} ${habis ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-black align-middle">Habis pakai</span>' : ''}${habis && stokMenipis(i) ? BADGE_MENIPIS : ''} <span class="font-semibold text-slate-500">· sisa ${esc(i.remaining)} dari ${esc(i.qty)}</span></p>
+              <p class="text-xs font-bold text-navy">${esc(i.name)} ${!habis ? (i.jenisAset === 'tetap' ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-slate-700 text-white text-[10px] font-black align-middle">Aset tetap</span>' : '<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black align-middle">Aset bergerak</span>') : ''} ${habis ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-black align-middle">Habis pakai</span>' : ''}${habis && stokMenipis(i) ? BADGE_MENIPIS : ''} <span class="font-semibold text-slate-500">· sisa ${esc(i.remaining)} dari ${esc(i.qty)}</span></p>
               <p class="text-[11px] text-slate-500">Masuk ${esc(i.date)} (${days} hari lalu)${i.supplier ? ' · ' + esc(i.supplier) : ''}${i.sumberPengadaan ? ' · Sumber: ' + esc(i.sumberPengadaan) : ''}${i.pengadaan ? ' · Pengadaan: ' + esc(i.pengadaan) : ''}${i.satuan ? ' · ' + esc(i.satuan) : ''}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
               <p class="text-[11px] text-slate-500">${i.suratJalan ? 'Surat jalan: ' + esc(i.suratJalan) : 'Tanpa nomor surat jalan'}</p>
               ${i.lokasi ? `<p class="text-[11px] text-slate-500">Lokasi: ${esc(i.unitLokasi ? i.unitLokasi + ' · ' : '')}${esc(i.lokasi)}</p>` : ''}
@@ -4958,7 +4972,7 @@
           // Foto tidak disalin ke aset agar menghapus aset tidak ikut menghapus foto bukti barang masuk
           const distId = newDistId();
           await addDoc(collection(db, 'aset'), {
-            unit, condition: 'Baik', room, name: line.item.name, qty: line.qty, photoUrl: '',
+            unit, condition: 'Baik', room, name: line.item.name, qty: line.qty, photoUrl: '', jenisAset: line.item.jenisAset === 'tetap' ? 'tetap' : 'bergerak',
             kode, seri, sumber: 'barang_masuk', sumberId: line.item.id, distId,
             createdAt: serverTimestamp(), createdBy: currentUser.email || ''
           });
@@ -4966,7 +4980,7 @@
             remaining: line.item.remaining - line.qty,
             distributions: [...(line.item.distributions || []), {
               unit, room, qty: line.qty, penerima, jabatan, nomor, nip, distId, bastId, lampiranUrl, date: today, kode, seri,
-              itemName: line.item.name, suratJalan: line.item.suratJalan || '', supplier: line.item.supplier || '', masuk: line.item.date || '', sumberPengadaan: line.item.sumberPengadaan || ''
+              itemName: line.item.name, jenisAset: line.item.jenisAset === 'tetap' ? 'tetap' : 'bergerak', suratJalan: line.item.suratJalan || '', supplier: line.item.supplier || '', masuk: line.item.date || '', sumberPengadaan: line.item.sumberPengadaan || ''
             }]
           });
         }
@@ -4981,7 +4995,7 @@
     const _paramAset = new URLSearchParams(location.search);
     let asetParam = _paramAset.get('aset');          // nomor seri dari QR, mis. ELK-KIP1226-002
     let asetNamaParam = _paramAset.get('n') || '';   // nama barang untuk tampilan sebelum ada data pinjam
-    let asetInfoParam = { lok: _paramAset.get('lok') || '', pj: _paramAset.get('pj') || '' };   // lokasi dan penanggung jawab dari stiker QR
+    let asetInfoParam = { lok: _paramAset.get('lok') || '', pj: _paramAset.get('pj') || '', jn: _paramAset.get('jn') || '' };   // lokasi dan penanggung jawab dari stiker QR
     let habisParam = _paramAset.get('habis');        // id barang habis pakai dari QR jenis barang
     let asetLive = null;
     let unsubAsetLive = null;
@@ -5113,6 +5127,22 @@
       if (!el) return;
       if (!asetParam && habisParam) return renderHabisPublik();
       if (!asetParam) return;
+      if (asetInfoParam.jn === 'tetap') {
+        const infoTetap = `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div><p class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Aset tetap</p><p class="text-lg font-black text-navy break-words">${esc(asetNamaParam || '-')}</p></div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Kode</p><p class="font-mono font-bold text-navy break-all">${esc(asetParam)}</p></div>
+              <div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Lokasi</p><p class="font-bold text-navy break-words">${esc(asetInfoParam.lok || '-')}</p></div>
+              <div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Penanggung jawab</p><p class="font-bold text-navy break-words">${esc(asetInfoParam.pj || '-')}</p></div>
+            </div>
+            <p class="text-[11px] text-slate-500 border-t border-slate-100 pt-3">Aset ini menetap di unit dan ruang tersebut. Tidak dipinjamkan, hanya sebagai keterangan.</p>
+          </div>`;
+        if (el.__sig === infoTetap) return;
+        el.__sig = infoTetap;
+        el.innerHTML = infoTetap;
+        return;
+      }
       const a = asetLive || {};
       const nama = a.nama || asetNamaParam || '-';
       const st = statusPinjamTampil(a);
@@ -5320,7 +5350,7 @@
 
     function keluarDariAsetKeLogin() {
       try { sessionStorage.setItem('asetKembali', JSON.stringify({ seri: asetParam, habis: habisParam, n: asetNamaParam, ...asetInfoParam })); } catch (e) {}
-      asetParam = null; habisParam = null; asetNamaParam = ''; asetInfoParam = { lok: '', pj: '' };
+      asetParam = null; habisParam = null; asetNamaParam = ''; asetInfoParam = { lok: '', pj: '', jn: '' };
       pantauPengajuan();
       if (unsubAsetLive) { unsubAsetLive(); unsubAsetLive = null; }
       asetLive = null;
@@ -5852,7 +5882,36 @@
       if (tombol) bukaNotifAdmin(tombol.dataset.aksi);
     });
 
+    let tetapUnitDipilih = '', tetapRuangDipilih = '';
+    function pilihTetapUnit(nama) { tetapUnitDipilih = nama; tetapRuangDipilih = ''; renderAsetTetapRuang(); }
+    function pilihTetapRuang(nama) { tetapRuangDipilih = nama; renderAsetTetapRuang(); }
+
+    // Aset tetap hanya tampil untuk unit dan ruang yang dipilih
+    function renderAsetTetapRuang() {
+      const pilihUnit = document.getElementById('tetapUnit');
+      const pilihRuang = document.getElementById('tetapRuang');
+      const daftar = document.getElementById('tetapDaftar');
+      if (!pilihUnit || !pilihRuang || !daftar) return;
+      const units = (appState.unitsData || []).filter(u => !u.hidden);
+      if (!units.some(u => u.name === tetapUnitDipilih)) tetapUnitDipilih = units[0]?.name || '';
+      pilihUnit.innerHTML = units.length ? units.map(u => `<option value="${esc(u.name)}">${esc(u.name)}</option>`).join('') : '<option value="">Belum ada unit</option>';
+      pilihUnit.value = tetapUnitDipilih;
+      const unit = units.find(u => u.name === tetapUnitDipilih);
+      const ruangs = (unit?.rooms || []).map(r => (typeof r === 'string' ? r : (r?.name || ''))).filter(Boolean);
+      if (!ruangs.includes(tetapRuangDipilih)) tetapRuangDipilih = ruangs[0] || '';
+      pilihRuang.innerHTML = ruangs.length ? ruangs.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('') : '<option value="">Belum ada ruang</option>';
+      pilihRuang.value = tetapRuangDipilih;
+      const tetap = (appState.assets || []).filter(a => (a.jenisAset === 'tetap' || a.jenisAset === 'unit') && a.unit === tetapUnitDipilih && a.room === tetapRuangDipilih);
+      daftar.innerHTML = tetap.length ? tetap.map(a => `
+        <div class="p-3 rounded-2xl border border-slate-200 bg-white text-xs space-y-1.5">
+          <p class="font-bold text-navy">${esc(a.name)} <span class="ml-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold align-middle">Aset tetap</span></p>
+          <p class="font-mono text-[11px] text-slate-600">${esc(a.kode || '-')} · ${esc(a.qty)} unit</p>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${esc(a.condition || '-')}</span>
+        </div>`).join('') : `<p class="col-span-full text-xs text-slate-400 py-4 text-center">${tetapRuangDipilih ? 'Belum ada aset tetap di ruang ini.' : 'Pilih unit dan ruang.'}</p>`;
+    }
+
     function renderAll() {
+      renderAsetTetapRuang();
       renderNotifAdmin();
       syncUnitDropdowns();
       refreshUnitOptions();
@@ -6099,7 +6158,7 @@
         const mulai = seriBerikutnya(kode, new Map());
         const seri = Array.from({ length: qty }, (_, k) => `${kode}-${pad3(mulai + k)}`);
         await addDoc(collection(db, 'aset'), {
-          unit, condition, room, name: nama, qty, photoUrl: '', kode, seri,
+          unit, condition, room, name: nama, qty, photoUrl: '', kode, seri, jenisAset: 'tetap',
           sumber: 'pj', createdAt: serverTimestamp(), createdBy: currentUser.email || ''
         });
         e.target.reset();
@@ -6267,8 +6326,8 @@
         kolom: ['Tanggal masuk', 'Nama barang', 'Kategori', 'Kode', 'Satuan', 'Jumlah masuk', 'Sisa', 'Sumber pengadaan', 'Supplier', 'No. surat jalan'],
         ambil: () => appState.incoming.map(i => [i.date || '', i.name, i.kategori, i.kode, i.satuan, i.qty, i.remaining ?? '', i.sumberPengadaan || '', i.supplier || '', i.suratJalan || '']) },
       { id: 'aset', label: 'Aset (inventaris)', sheet: 'Aset', ket: 'Daftar aset per unit dan ruang beserta kondisinya',
-        kolom: ['Tanggal dicatat', 'Nama barang', 'Kode', 'No. seri', 'Jumlah', 'Unit', 'Ruang', 'Kondisi', 'Sumber'],
-        ambil: () => appState.assets.map(a => [isoLokalDariTs(a.createdAt), a.name, a.kode, (a.seri || []).join(', '), a.qty, a.unit, a.room, a.condition, a.sumber || '']) },
+        kolom: ['Tanggal dicatat', 'Nama barang', 'Kode', 'No. seri', 'Jumlah', 'Unit', 'Ruang', 'Kondisi', 'Sumber', 'Jenis aset'],
+        ambil: () => appState.assets.map(a => [isoLokalDariTs(a.createdAt), a.name, a.kode, (a.seri || []).join(', '), a.qty, a.unit, a.room, a.condition, a.sumber || '', a.jenisAset === 'tetap' ? 'Aset tetap' : (a.jenisAset === 'unit' || a.jenisAset === 'tetap' ? 'Aset tetap' : 'Aset bergerak')]) },
       { id: 'penyaluran', label: 'Penyaluran aset & BAST', sheet: 'Penyaluran BAST', ket: 'Barang aset yang sudah diserahkan ke unit, beserta penerima dan nomor BAST',
         kolom: ['Tanggal', 'Nama barang', 'Kode', 'No. seri', 'Jumlah', 'Unit', 'Ruang', 'Penerima', 'Jabatan', 'Nomor BAST'],
         ambil: () => appState.incoming.flatMap(i => (i.distributions || []).map(d => [d.date || '', d.itemName || i.name, d.kode || '', (d.seri || []).join(', '), d.qty, d.unit, d.room, d.penerima || '', d.jabatan || '', d.nomor || ''])) },
@@ -7063,6 +7122,7 @@
       const damages = unit === 'Semua Unit' ? appState.damages : appState.damages.filter(d => d.unit === unit);
       const requests = unit === 'Semua Unit' ? appState.requests : appState.requests.filter(r => r.unit === unit);
       const assets = unit === 'Semua Unit' ? appState.assets : appState.assets.filter(a => a.unit === unit);
+      const asetBergerak = assets.filter(a => (a.jenisAset || 'bergerak') === 'bergerak');
 
       const kpis = document.getElementById('desktopKpis');
       if (kpis) {
@@ -7135,7 +7195,7 @@
 
       const assetList = document.getElementById('adminAssetsList');
       const assetBadge = document.getElementById('badgeAssetsCount');
-      if (assetBadge) assetBadge.textContent = `${assets.length} Aset`;
+      if (assetBadge) assetBadge.textContent = `${asetBergerak.length} Aset`;
       if (assetList) {
         const kondisiCls = k => k === 'Baik' ? 'bg-emerald-100 text-emerald-800' : (k === 'Rusak Berat' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
         const seriTampil = a => {
@@ -7147,7 +7207,7 @@
           const d = a.createdAt?.toDate?.();
           return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
         };
-        assetList.innerHTML = assets.length ? assets.map(a => `
+        assetList.innerHTML = asetBergerak.length ? asetBergerak.map(a => `
           <article class="flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden text-xs">
             <div class="h-28 bg-slate-100 border-b border-slate-200 flex items-center justify-center">
               ${safeUrl(a.photoUrl) ? `<img src="${safeUrl(a.photoUrl)}" alt="Foto ${esc(a.name)}" class="w-full h-full object-cover" />` : '<span class="text-[11px] text-slate-400">Tanpa foto</span>'}
@@ -7498,7 +7558,7 @@
         const k = ambilAsetKembali();
         if (k && (k.seri || k.habis)) {
           asetParam = k.seri || null; habisParam = k.habis || null; asetNamaParam = k.n || '';
-          asetInfoParam = { lok: k.lok || '', pj: k.pj || '' };
+          asetInfoParam = { lok: k.lok || '', pj: k.pj || '', jn: k.jn || '' };
           const q = k.habis ? `habis=${encodeURIComponent(k.habis)}` : `aset=${encodeURIComponent(k.seri)}`;
           const tambah = Object.entries(asetInfoParam).filter(([, nilai]) => nilai).map(([kunci, nilai]) => `&${kunci}=${encodeURIComponent(nilai)}`).join('');
           history.replaceState(null, '', `${location.pathname}?${q}&n=${encodeURIComponent(asetNamaParam)}${tambah}`);
@@ -8156,7 +8216,7 @@
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya, geserFotoEdit, tengahkanFotoEdit, geserSlide, pindahSlide, putarVideoSlide, bukaModalSlide, tutupModalSlide, unggahSlide, geserUrutanSlide, hapusSlide, slideFotoRusak,
-      handleDamagePhotoSelect, openExportModal, bukaMenuEkspor, unduhBagianEkspor,
+      handleDamagePhotoSelect, openExportModal, bukaMenuEkspor, unduhBagianEkspor, pilihTetapUnit, pilihTetapRuang,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
       openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin, ajukanPermintaanHabis, serahkanPermintaanHabis, setJenisPengajuan, cetakPosterPermintaanHabis, bukaAjukanDariQrHabis, aturJenisIncoming, tolakPermintaanHabis,
