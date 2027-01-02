@@ -646,6 +646,7 @@
                   <div class="overflow-x-auto mt-2"><table class="w-full text-[10px]"><tbody id="panduanKodeList"></tbody></table></div>
                 </details>
                 <input id="incName" required maxlength="120" placeholder="Nama barang (mis: Kursi siswa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <textarea id="incSpesifikasi" maxlength="150" rows="2" placeholder="Spesifikasi (opsional, mis: Kayu jati, 120 × 60 cm)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></textarea>
                 <div class="grid grid-cols-2 gap-2">
                   <input id="incQty" type="number" min="1" required placeholder="Jumlah" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                   <input id="incDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
@@ -3301,7 +3302,7 @@
         }
         await addDoc(collection(db, 'barang_masuk'), {
           name, kategori, ...(jenisAdmin === 'habis_pakai' ? { verifikasi: 'habis_pakai', satuan: satuanAdmin, remaining: qty, pemakaian: [] } : {}), ...(sumberPengadaan ? (bendaharaExtra ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga, totalHarga: bendaharaExtra.harga * qty } : { sumberPengadaan }) : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
-          supplier: sumberPengadaan ? 'Bendahara' : v('incSupplier'), suratJalan: sumberPengadaan ? (suratJalan || '-') : suratJalan, photoUrl,
+          spesifikasi: v('incSpesifikasi'), supplier: sumberPengadaan ? 'Bendahara' : v('incSupplier'), suratJalan: sumberPengadaan ? (suratJalan || '-') : suratJalan, photoUrl,
           note: '', unitLokasi, lokasi, distributions: [],
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
         });
@@ -3643,7 +3644,7 @@
       // Penanggung jawab = penerima barang pada serah terima ini
       const pj = [d.penerima || '', d.jabatan ? '(' + d.jabatan + ')' : ''].filter(Boolean).join(' ');
       const lokasi = `${d.unit}${d.room ? ' / ' + d.room : ''}`;
-      openLabelMenu(d.seri.map(sn => ({ name: d.itemName || item.name, code: sn, perolehan: d.supplier || '', pj, lokasi, url: asetUrl(sn, d.itemName || item.name) })));
+      openLabelMenu(d.seri.map(sn => ({ name: d.itemName || item.name, code: sn, perolehan: d.supplier || '', pj, lokasi, url: asetUrl(sn, d.itemName || item.name, { lok: lokasi, pj, spek: d.spesifikasi || item.spesifikasi || '' }) })));
     }
 
     function distributedOf(item) {
@@ -4918,7 +4919,7 @@
             remaining: line.item.remaining - line.qty,
             distributions: [...(line.item.distributions || []), {
               unit, room, qty: line.qty, penerima, jabatan, nomor, nip, distId, bastId, lampiranUrl, date: today, kode, seri,
-              itemName: line.item.name, suratJalan: line.item.suratJalan || '', supplier: line.item.supplier || '', masuk: line.item.date || '', sumberPengadaan: line.item.sumberPengadaan || ''
+              itemName: line.item.name, spesifikasi: line.item.spesifikasi || '', suratJalan: line.item.suratJalan || '', supplier: line.item.supplier || '', masuk: line.item.date || '', sumberPengadaan: line.item.sumberPengadaan || ''
             }]
           });
         }
@@ -4933,6 +4934,7 @@
     const _paramAset = new URLSearchParams(location.search);
     let asetParam = _paramAset.get('aset');          // nomor seri dari QR, mis. ELK-KIP1226-002
     let asetNamaParam = _paramAset.get('n') || '';   // nama barang untuk tampilan sebelum ada data pinjam
+    let asetInfoParam = { lok: _paramAset.get('lok') || '', pj: _paramAset.get('pj') || '', spek: _paramAset.get('spek') || '' };   // lokasi, penanggung jawab, spesifikasi dari stiker QR
     let habisParam = _paramAset.get('habis');        // id barang habis pakai dari QR jenis barang
     let asetLive = null;
     let unsubAsetLive = null;
@@ -4950,8 +4952,9 @@
       const [y, m, d] = iso.split('-').map(Number);
       return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     }
-    function asetUrl(seri, nama) {
-      return `${location.origin}${location.pathname}?aset=${encodeURIComponent(seri)}&n=${encodeURIComponent(nama || '')}`;
+    function asetUrl(seri, nama, info = {}) {
+      const tambah = Object.entries(info).filter(([, nilai]) => nilai).map(([kunci, nilai]) => `&${kunci}=${encodeURIComponent(String(nilai).slice(0, 200))}`).join('');
+      return `${location.origin}${location.pathname}?aset=${encodeURIComponent(seri)}&n=${encodeURIComponent(nama || '')}${tambah}`;
     }
     function statusPinjamTampil(a) {
       const st = (a && a.status) || 'tersedia';
@@ -5079,6 +5082,9 @@
           </div>
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Kode</p><p class="font-mono font-bold text-navy break-all">${esc(asetParam)}</p></div>
+            <div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Spesifikasi</p><p class="font-bold text-navy break-words">${esc(asetInfoParam.spek || '-')}</p></div>
+            <div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Lokasi</p><p class="font-bold text-navy break-words">${esc(asetInfoParam.lok || '-')}</p></div>
+            <div class="col-span-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Penanggung jawab</p><p class="font-bold text-navy break-words">${esc(asetInfoParam.pj || '-')}</p></div>
             <div><p class="text-[10px] font-bold text-slate-500 uppercase">Status</p>${badge}</div>
             <div><p class="text-[10px] font-bold text-slate-500 uppercase">Masa pinjam</p><p class="font-bold text-navy">1 hari</p></div>
             ${st !== 'tersedia' && a.tglJatuhTempo ? `<div><p class="text-[10px] font-bold text-slate-500 uppercase">Kembali paling lambat</p><p class="font-bold text-navy">${esc(tglTampil(a.tglJatuhTempo))}</p></div>` : ''}
@@ -5089,7 +5095,7 @@
       let aksi = '';
       if (!currentUser) {
         aksi = `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-3">
-          <p class="text-sm text-slate-700">Masuk terlebih dahulu untuk meminjam atau mengembalikan barang ini.</p>
+          <p class="text-sm text-slate-700">Masuk terlebih dahulu untuk meminjam atau mengembalikan barang ini. Setelah masuk, Anda kembali ke halaman barang ini.</p>
           <button type="button" onclick="keluarDariAsetKeLogin()" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Masuk</button>
         </div>`;
       } else if (!boleh) {
@@ -5267,8 +5273,8 @@
     }
 
     function keluarDariAsetKeLogin() {
-      try { sessionStorage.setItem('asetKembali', JSON.stringify({ seri: asetParam, habis: habisParam, n: asetNamaParam })); } catch (e) {}
-      asetParam = null; habisParam = null; asetNamaParam = '';
+      try { sessionStorage.setItem('asetKembali', JSON.stringify({ seri: asetParam, habis: habisParam, n: asetNamaParam, ...asetInfoParam })); } catch (e) {}
+      asetParam = null; habisParam = null; asetNamaParam = ''; asetInfoParam = { lok: '', pj: '', spek: '' };
       pantauPengajuan();
       if (unsubAsetLive) { unsubAsetLive(); unsubAsetLive = null; }
       asetLive = null;
@@ -7286,8 +7292,10 @@
         const k = ambilAsetKembali();
         if (k && (k.seri || k.habis)) {
           asetParam = k.seri || null; habisParam = k.habis || null; asetNamaParam = k.n || '';
+          asetInfoParam = { lok: k.lok || '', pj: k.pj || '', spek: k.spek || '' };
           const q = k.habis ? `habis=${encodeURIComponent(k.habis)}` : `aset=${encodeURIComponent(k.seri)}`;
-          history.replaceState(null, '', `${location.pathname}?${q}&n=${encodeURIComponent(asetNamaParam)}`);
+          const tambah = Object.entries(asetInfoParam).filter(([, nilai]) => nilai).map(([kunci, nilai]) => `&${kunci}=${encodeURIComponent(nilai)}`).join('');
+          history.replaceState(null, '', `${location.pathname}?${q}&n=${encodeURIComponent(asetNamaParam)}${tambah}`);
         }
       }
       if (asetParam || habisParam) { showAsetView(true); pantauAsetPublik(); renderAsetPublik(); return; }
