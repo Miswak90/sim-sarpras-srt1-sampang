@@ -1317,16 +1317,11 @@
   <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-navy">Ekspor Rekap Excel</h3>
+        <h3 id="exportJudul" class="text-base font-black text-navy">Ekspor Rekap Excel</h3>
         <button onclick="closeModal('exportModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
       </div>
-      <p class="text-xs text-slate-500">Pilih bagian data yang ingin dimasukkan. Setiap bagian menjadi satu lembar (sheet) di dalam file Excel (.xlsx).</p>
-      <div class="flex items-center justify-between text-[11px]">
-        <button type="button" onclick="pilihSemuaBagianEkspor(true)" class="font-bold text-navy hover:underline">Pilih semua</button>
-        <button type="button" onclick="pilihSemuaBagianEkspor(false)" class="font-bold text-slate-500 hover:underline">Kosongkan</button>
-      </div>
-      <div id="exportBagianList" class="space-y-2"></div>
-      <button type="button" onclick="unduhEksporExcel()" class="w-full py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Unduh Excel (.xlsx)</button>
+      <div id="exportMenu" class="space-y-2"></div>
+      <div id="exportDetail" class="hidden space-y-3"></div>
     </div>
   </div>
 
@@ -6202,7 +6197,7 @@
       lastSidebarBeforeExport = { secOverview: 'sideBtnOverview', secDamages: 'sideBtnDamages', secSuratPengaduan: 'sideBtnSuratPengaduan', secRequests: 'sideBtnRequests', secManageAssets: 'sideBtnManageAssets', secManageUnits: 'sideBtnUnits', secPanduan: 'sideBtnPanduan', secPengaturanDok: 'sideBtnPengaturanDok', secUsers: 'sideBtnUsers' }[activePanel];
       setHeaderActiveTab('export');
       setActiveSidebar('sideBtnExport');
-      renderExportBagian();
+      bukaMenuEkspor();
       document.getElementById('exportModal').classList.remove('hidden');
     }
 
@@ -6263,34 +6258,45 @@
       return ws;
     }
 
-    function renderExportBagian() {
-      const wadah = document.getElementById('exportBagianList');
-      if (!wadah) return;
-      wadah.innerHTML = BAGIAN_EKSPOR.map(b => `
-        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-          <input type="checkbox" value="${esc(b.id)}" checked class="mt-0.5 h-4 w-4 accent-navy" />
-          <span class="min-w-0">
-            <span class="block text-xs font-bold text-navy">${esc(b.label)}</span>
-            <span class="block text-[11px] text-slate-500">${b.ambil().length} baris · ${esc(b.ket)}</span>
-          </span>
-        </label>`).join('');
+    // Menu ekspor: daftar bagian. Klik satu bagian untuk membuka halamannya lalu unduh Excel untuk bagian itu.
+    function bukaMenuEkspor() {
+      document.getElementById('exportJudul').textContent = 'Ekspor Rekap Excel';
+      document.getElementById('exportDetail').classList.add('hidden');
+      const menu = document.getElementById('exportMenu');
+      menu.classList.remove('hidden');
+      menu.innerHTML = BAGIAN_EKSPOR.map(b => `
+        <button type="button" onclick="bukaBagianEkspor('${b.id}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all">
+          <span class="block text-xs font-bold text-navy">${esc(b.label)}</span>
+          <span class="block text-[11px] text-slate-500">${b.ambil().length} baris · ${esc(b.ket)}</span>
+        </button>`).join('');
     }
 
-    function pilihSemuaBagianEkspor(on) {
-      document.querySelectorAll('#exportBagianList input[type=checkbox]').forEach(c => { c.checked = on; });
+    function bukaBagianEkspor(id) {
+      const b = BAGIAN_EKSPOR.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('exportJudul').textContent = b.label;
+      document.getElementById('exportMenu').classList.add('hidden');
+      const detail = document.getElementById('exportDetail');
+      detail.classList.remove('hidden');
+      detail.innerHTML = `
+        <button type="button" onclick="bukaMenuEkspor()" class="text-[11px] font-bold text-navy hover:underline">← Kembali ke menu</button>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <p class="text-xs text-slate-600">${esc(b.ket)}</p>
+          <p class="text-[11px] text-slate-500">${b.ambil().length} baris data · lembar "${esc(b.sheet)}"</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">${b.kolom.map(k => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${esc(k)}</span>`).join('')}</div>
+        </div>
+        <button type="button" onclick="unduhBagianEkspor('${b.id}')" class="w-full py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Unduh Excel (.xlsx)</button>`;
     }
 
-    function unduhEksporExcel() {
+    function unduhBagianEkspor(id) {
       if (typeof XLSX === 'undefined') return showToast('Library Excel belum siap. Muat ulang halaman.', 'info');
-      const pilihan = [...document.querySelectorAll('#exportBagianList input[type=checkbox]:checked')].map(c => c.value);
-      if (!pilihan.length) return showToast('Pilih minimal satu bagian data.', 'info');
+      const b = BAGIAN_EKSPOR.find(x => x.id === id);
+      if (!b) return;
       const wb = XLSX.utils.book_new();
-      BAGIAN_EKSPOR.filter(b => pilihan.includes(b.id)).forEach(b => {
-        XLSX.utils.book_append_sheet(wb, sheetDariBagian(b), b.sheet);
-      });
-      XLSX.writeFile(wb, `rekap_sim_sarpras_${todayLocal()}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, sheetDariBagian(b), b.sheet);
+      XLSX.writeFile(wb, `rekap_${b.id}_${todayLocal()}.xlsx`);
       closeModal('exportModal');
-      showToast(`File Excel dengan ${pilihan.length} bagian berhasil diunduh!`);
+      showToast(`File Excel "${b.label}" berhasil diunduh!`);
     }
 
     // Perkecil foto (sisi terpanjang 1600 px, JPEG 80%) sebelum diunggah
@@ -8019,7 +8025,7 @@
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya, geserFotoEdit, tengahkanFotoEdit, geserSlide, pindahSlide, putarVideoSlide, bukaModalSlide, tutupModalSlide, unggahSlide, geserUrutanSlide, hapusSlide, slideFotoRusak,
-      handleDamagePhotoSelect, openExportModal, unduhEksporExcel, pilihSemuaBagianEkspor,
+      handleDamagePhotoSelect, openExportModal, bukaMenuEkspor, bukaBagianEkspor, unduhBagianEkspor,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
       openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin, ajukanPermintaanHabis, serahkanPermintaanHabis, setJenisPengajuan, cetakPosterPermintaanHabis, bukaAjukanDariQrHabis, aturJenisIncoming, tolakPermintaanHabis,
