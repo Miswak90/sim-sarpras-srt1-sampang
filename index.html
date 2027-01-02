@@ -2115,6 +2115,9 @@
       }, (err) => console.warn('Slide:', err.message));
     }
 
+    const SLIDE_FOTO_DETIK = 5000;          // lama tampil satu foto
+    const SLIDE_VIDEO_CADANGAN_MS = 60000;  // dipakai hanya bila video gagal diputar langsung
+
     function renderSlidePortal() {
       const wrap = document.getElementById('slidePortalWrap');
       const track = document.getElementById('slideTrack');
@@ -2130,15 +2133,18 @@
       slideIndex = Math.min(slideIndex, slideTampil.length - 1);
       track.innerHTML = slideTampil.map((s, i) => {
         const judul = esc(s.judul || (s.kind === 'video' ? 'Video kegiatan' : 'Foto kegiatan'));
-        // Foto yang filenya sudah hilang di Drive disembunyikan; video tidak, karena thumbnail-nya bisa kosong
-        const saatRusak = s.kind === 'video' ? '' : ` onerror="slideFotoRusak('${esc(s.fileId)}')"`;
-        const sumber = s.kind === 'video' ? thumbSlide(s.fileId, 1280) : `https://lh3.googleusercontent.com/d/${encodeURIComponent(s.fileId)}=w2400`;
-        const gambar = `<img src="${sumber}" alt="${judul}" loading="lazy" decoding="async"${saatRusak} class="w-full h-full object-cover">`;
-        const tombolPutar = s.kind === 'video'
-          ? `<button type="button" onclick="putarVideoSlide(${i})" aria-label="Putar video" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-white/90 hover:bg-white text-navy-dark text-2xl flex items-center justify-center shadow-lg">&#9654;</button>`
+        let isi;
+        if (s.kind === 'video') {
+          // Video diputar tanpa suara (agar browser mengizinkan). Ikon suara di kontrol untuk menyalakan suara.
+          isi = `<video src="${videoSlideUrl(s.fileId)}" muted playsinline controls preload="auto" data-video-slide="${i}" onended="slideVideoSelesai(this)" onerror="slideVideoGagal(this, '${esc(s.fileId)}')" class="w-full h-full object-contain bg-black"></video>`;
+        } else {
+          // Foto yang filenya sudah hilang di Drive disembunyikan; video tidak, karena thumbnail-nya bisa kosong
+          isi = `<img src="https://lh3.googleusercontent.com/d/${encodeURIComponent(s.fileId)}=w2400" alt="${judul}" loading="lazy" decoding="async" onerror="slideFotoRusak('${esc(s.fileId)}')" class="w-full h-full object-cover">`;
+        }
+        const keterangan = s.judul
+          ? `<p class="absolute left-0 right-0 ${s.kind === 'video' ? 'top-0 bg-gradient-to-b' : 'bottom-0 bg-gradient-to-t'} from-black/70 to-transparent px-5 py-3 text-white text-sm font-bold pointer-events-none">${esc(s.judul)}</p>`
           : '';
-        const keterangan = s.judul ? `<p class="absolute left-0 right-0 bottom-0 px-5 py-3 bg-gradient-to-t from-black/70 to-transparent text-white text-sm font-bold">${esc(s.judul)}</p>` : '';
-        return `<div class="relative shrink-0 w-full h-full" data-slide="${i}">${gambar}${tombolPutar}${keterangan}</div>`;
+        return `<div class="relative shrink-0 w-full h-full" data-slide="${i}">${isi}${keterangan}</div>`;
       }).join('');
       document.getElementById('slideDots').innerHTML = slideTampil.length > 1
         ? slideTampil.map((s, i) => `<button type="button" onclick="pindahSlide(${i})" aria-label="Slide ${i + 1}" class="h-2 rounded-full transition-all ${i === slideIndex ? 'w-6 bg-gold' : 'w-2 bg-slate-400'}"></button>`).join('')
@@ -2152,17 +2158,13 @@
       renderSlidePortal();
     }
 
-    function kembalikanSlideVideo() {
-      document.querySelectorAll('#slideTrack [data-asli]').forEach(el => {
-        el.innerHTML = el.dataset.asli;
-        delete el.dataset.asli;
-      });
+    function videoSlideUrl(fileId) {
+      return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download`;
     }
 
     function pindahSlide(i, tanpaAnimasi) {
       if (!slideTampil.length) return;
       const n = slideTampil.length;
-      kembalikanSlideVideo();
       slideIndex = ((i % n) + n) % n;
       const track = document.getElementById('slideTrack');
       if (track) {
@@ -2170,33 +2172,68 @@
         track.style.transform = `translateX(-${slideIndex * 100}%)`;
         if (tanpaAnimasi) { void track.offsetHeight; track.style.transition = ''; }
       }
-      slideVideoAktif = false;
       document.querySelectorAll('#slideDots button').forEach((b, k) => {
         b.className = `h-2 rounded-full transition-all ${k === slideIndex ? 'w-6 bg-gold' : 'w-2 bg-slate-400'}`;
       });
+      mainkanVideoSlide();
       aturTimerSlide();
+    }
+
+    // Hanya video di slide yang aktif yang diputar; video lain dijeda dan diulang dari awal
+    function mainkanVideoSlide() {
+      document.querySelectorAll('#slideTrack video[data-video-slide]').forEach(v => {
+        if (Number(v.dataset.videoSlide) === slideIndex) {
+          v.currentTime = 0;
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+          v.currentTime = 0;
+        }
+      });
     }
 
     function geserSlide(arah) {
       pindahSlide(slideIndex + arah);
     }
 
-    // Foto berganti sendiri setiap 5 detik. Video tidak berpindah sendiri: diputar dengan tombol Putar.
+    // Foto berganti sendiri. Video berganti sendiri saat selesai diputar (lihat slideVideoSelesai).
     function aturTimerSlide() {
       clearInterval(slideTimer);
-      if (slideTampil.length < 2 || slideVideoAktif) return;
-      if (slideTampil[slideIndex]?.kind === 'video') return;
-      slideTimer = setInterval(() => pindahSlide(slideIndex + 1), 5000);
+      if (slideTampil.length < 2) return;
+      const aktif = slideTampil[slideIndex];
+      if (aktif?.kind === 'video') {
+        // Bila video ini tampil sebagai pemutar cadangan (tanpa penanda selesai), pindah setelah beberapa detik
+        if (!document.querySelector(`#slideTrack video[data-video-slide="${slideIndex}"]`)) {
+          slideTimer = setTimeout(() => geserSlide(1), SLIDE_VIDEO_CADANGAN_MS);
+        }
+        return;
+      }
+      slideTimer = setInterval(() => pindahSlide(slideIndex + 1), SLIDE_FOTO_DETIK);
     }
 
+    function slideVideoSelesai(el) {
+      if (slideTampil.length < 2) {
+        el.currentTime = 0;
+        el.play().catch(() => {});
+        return;
+      }
+      geserSlide(1);
+    }
+
+    // Bila browser tidak bisa memutar file langsung, pakai pemutar Drive sebagai cadangan
+    function slideVideoGagal(el, fileId) {
+      if (!el.isConnected) return;
+      el.outerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview" title="Video kegiatan" allow="autoplay; fullscreen" allowfullscreen class="w-full h-full border-0"></iframe>`;
+      const aktif = slideTampil[slideIndex];
+      if (aktif && aktif.fileId === fileId) {
+        clearInterval(slideTimer);
+        slideTimer = setTimeout(() => geserSlide(1), SLIDE_VIDEO_CADANGAN_MS);
+      }
+    }
+
+    // Dipertahankan untuk kompatibilitas: memutar slide tertentu
     function putarVideoSlide(i) {
-      const s = slideTampil[i];
-      const el = document.querySelector(`#slideTrack [data-slide="${i}"]`);
-      if (!s || !el) return;
-      el.dataset.asli = el.innerHTML;
-      el.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(s.fileId)}/preview" title="${esc(s.judul || 'Video kegiatan')}" allow="autoplay; fullscreen" allowfullscreen class="w-full h-full border-0"></iframe>`;
-      slideVideoAktif = true;
-      clearInterval(slideTimer);
+      pindahSlide(i);
     }
 
     (function pasangSwipeSlide() {
