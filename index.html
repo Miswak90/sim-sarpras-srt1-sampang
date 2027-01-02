@@ -2136,7 +2136,7 @@
         let isi;
         if (s.kind === 'video') {
           // Video diputar tanpa suara (agar browser mengizinkan). Ikon suara di kontrol untuk menyalakan suara.
-          isi = `<video src="${videoSlideUrl(s.fileId)}" muted playsinline controls preload="auto" data-video-slide="${i}" onended="slideVideoSelesai(this)" onerror="slideVideoGagal(this, '${esc(s.fileId)}')" class="w-full h-full object-contain bg-black"></video>`;
+          isi = `<video src="${videoSlideUrl(s.fileId)}" poster="${esc(thumbSlide(s.fileId, 1280))}" data-file-id="${esc(s.fileId)}" muted playsinline controls preload="metadata" data-video-slide="${i}" onended="slideVideoSelesai(this)" onerror="slideVideoGagal(this, '${esc(s.fileId)}')" class="w-full h-full object-contain bg-black"></video>`;
         } else {
           // Foto yang filenya sudah hilang di Drive disembunyikan; video tidak, karena thumbnail-nya bisa kosong
           isi = `<img src="https://lh3.googleusercontent.com/d/${encodeURIComponent(s.fileId)}=w2400" alt="${judul}" loading="lazy" decoding="async" onerror="slideFotoRusak('${esc(s.fileId)}')" class="w-full h-full object-cover">`;
@@ -2185,6 +2185,10 @@
         if (Number(v.dataset.videoSlide) === slideIndex) {
           v.currentTime = 0;
           v.play().catch(() => {});
+          clearTimeout(v._cekMuat);
+          v._cekMuat = setTimeout(() => {
+            if (v.isConnected && v.readyState === 0) slideVideoGagal(v, v.dataset.fileId);
+          }, 15000);
         } else {
           v.pause();
           v.currentTime = 0;
