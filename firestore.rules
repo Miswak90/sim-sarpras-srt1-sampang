@@ -117,8 +117,9 @@ service cloud.firestore {
     match /aset/{docId} {
       allow read: if true;
       allow create: if isAdmin() || (isPJUnit(request.resource.data.unit)
-        && request.resource.data.keys().hasOnly(['unit','condition','room','name','qty','photoUrl','kode','seri','sumber','createdAt','createdBy'])
+        && request.resource.data.keys().hasOnly(['unit','condition','room','name','qty','photoUrl','kode','seri','sumber','status','createdAt','createdBy'])
         && request.resource.data.sumber == 'pj'
+        && request.resource.data.status == 'menunggu'
         && request.resource.data.createdBy == request.auth.token.email
         && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.room is string && request.resource.data.room.size() <= 100

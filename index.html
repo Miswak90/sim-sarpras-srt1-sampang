@@ -1096,6 +1096,7 @@
             </div>
             <span id="badgeUnitsCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold self-start sm:self-auto">0 Unit</span>
           </div>
+          <div id="asetMenungguPanel" class="hidden"></div>
           <div class="grid lg:grid-cols-12 gap-5">
             <!-- Panel Kiri: Daftar Unit -->
             <div class="lg:col-span-5 space-y-3">
@@ -1849,6 +1850,11 @@
     let bendaharaChecked = false;
     let unsubBendahara = null;
     let unsubBendaharaUid = null;
+
+    // Aset tetap: dicatat penanggung jawab unit (sumber 'pj') atau data lama yang bertanda tetap/unit
+    function jenisAsetDari(a) {
+      return (a.jenisAset === 'tetap' || a.jenisAset === 'unit' || a.sumber === 'pj') ? 'tetap' : 'bergerak';
+    }
 
     function isAdminUser() {
       return isPrimaryAdmin() || extraAdmin;
@@ -3433,6 +3439,7 @@
       let maks = seriSesi.get(kode) || 0;
       const ambil = list => (list || []).forEach(s => { maks = Math.max(maks, Number(String(s).split('-').pop()) || 0); });
       (appState.assets || []).forEach(a => { if (a.kode === kode) ambil(a.seri); });
+      (appState.asetMenunggu || []).forEach(a => { if (a.kode === kode) ambil(a.seri); });
       (appState.incoming || []).forEach(i => (i.distributions || []).forEach(d => { if (d.kode === kode) ambil(d.seri); }));
       return maks + 1;
     }
@@ -5961,6 +5968,7 @@
         { key: 'akun', label: 'Pendaftaran akun', n: (appState.users || []).filter(u => u.status === 'pending').length, sec: 'secUsers' },
         { key: 'kerusakan', label: 'Laporan kerusakan', n: (appState.damages || []).filter(d => d.status === 'Menunggu Cek').length, sec: 'secDamages' },
         { key: 'kebutuhan', label: 'Pengajuan kebutuhan', n: (appState.requests || []).filter(r => r.status === 'Menunggu ACC').length, sec: 'secRequests' },
+        { key: 'asetunit', label: 'Penambahan aset unit', n: (appState.asetMenunggu || []).length, sec: 'secManageUnits' },
         { key: 'pinjam', label: 'Peminjaman barang', n: (pinjamList || []).filter(l => l.status === 'menunggu').length, sec: 'secPinjam' },
         { key: 'habis', label: 'Permintaan barang habis pakai', n: (permintaanHabisList || []).filter(p => p.status === 'menunggu').length, sec: 'secConsumables' }
       ];
@@ -6005,7 +6013,8 @@
       const peta = {
         akun: ['sideBtnUsers', 'secUsers'],
         kerusakan: ['sideBtnDamages', 'secDamages'],
-        kebutuhan: ['sideBtnRequests', 'secRequests']
+        kebutuhan: ['sideBtnRequests', 'secRequests'],
+        asetunit: ['sideBtnUnits', 'secManageUnits']
       };
       const [tombol, bagian] = peta[kunci] || [];
       if (tombol) setActiveSidebar(tombol);
@@ -6092,7 +6101,7 @@
       if (!ruangs.includes(tetapRuangDipilih)) tetapRuangDipilih = ruangs[0] || '';
       pilihRuang.innerHTML = ruangs.length ? ruangs.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('') : '<option value="">Belum ada ruang</option>';
       pilihRuang.value = tetapRuangDipilih;
-      const tetap = (appState.assets || []).filter(a => (a.jenisAset === 'tetap' || a.jenisAset === 'unit') && a.unit === tetapUnitDipilih && a.room === tetapRuangDipilih);
+      const tetap = (appState.assets || []).filter(a => jenisAsetDari(a) === 'tetap' && a.unit === tetapUnitDipilih && a.room === tetapRuangDipilih);
       const ringkas = document.getElementById('tetapRingkas');
       const totalUnit = tetap.reduce((t, a) => t + (Number(a.qty) || 0), 0);
       const qtyKondisi = k => tetap.filter(a => a.condition === k).reduce((t, a) => t + (Number(a.qty) || 0), 0);
@@ -6166,8 +6175,54 @@
         </div>`;
     }
 
+    function renderAsetMenunggu() {
+      const wadah = document.getElementById('asetMenungguPanel');
+      if (!wadah) return;
+      const daftar = appState.asetMenunggu || [];
+      if (!isAdminUser() || !daftar.length) { wadah.classList.add('hidden'); wadah.innerHTML = ''; return; }
+      wadah.classList.remove('hidden');
+      wadah.innerHTML = `<div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 space-y-3">
+          <p class="text-xs font-black text-amber-900">Menunggu persetujuan: penambahan aset unit (${daftar.length})</p>
+          ${daftar.map(a => `<div class="p-3 rounded-xl bg-white border border-amber-200 space-y-2 text-xs">
+            <div class="flex justify-between gap-2"><p class="font-bold text-navy">${esc(a.name)} · ${esc(a.qty)} unit</p><span class="text-[10px] text-slate-500">${esc(a.unit || '-')}</span></div>
+            <p class="text-[11px] text-slate-600">Ruang: ${esc(a.room || '-')} · Kondisi: ${esc(a.condition || '-')} · Dicatat oleh: ${esc(a.createdBy || '-')}</p>
+            <p class="font-mono text-[10px] text-slate-500 break-all">${esc((a.seri || []).join(', '))}</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="terimaAsetMenunggu(${jsArg(a.id)})" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Terima</button>
+              <button type="button" onclick="openEditAssetModal(${jsArg(a.id)})" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit dulu</button>
+              <button type="button" onclick="tolakAsetMenunggu(${jsArg(a.id)})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold">Tolak</button>
+            </div>
+          </div>`).join('')}
+        </div>`;
+    }
+
+    async function terimaAsetMenunggu(id) {
+      if (!isAdminUser()) return;
+      const a = (appState.asetMenunggu || []).find(x => x.id === id);
+      if (!a) return;
+      try {
+        await updateDoc(doc(db, 'aset', id), { status: 'diterima', updatedAt: serverTimestamp(), updatedBy: currentUser.email || '' });
+        showToast(`${a.name} diterima dan masuk ke Data Unit & Ruang.`);
+      } catch (err) {
+        showToast('Gagal menerima aset: ' + (err.message || err), 'info');
+      }
+    }
+
+    async function tolakAsetMenunggu(id) {
+      if (!isAdminUser()) return;
+      const a = (appState.asetMenunggu || []).find(x => x.id === id);
+      if (!a || !confirm(`Tolak penambahan "${a.name}"? Data ini akan dihapus.`)) return;
+      try {
+        await deleteDoc(doc(db, 'aset', id));
+        showToast('Penambahan aset ditolak dan dihapus.');
+      } catch (err) {
+        showToast('Gagal menolak aset: ' + (err.message || err), 'info');
+      }
+    }
+
     function renderAll() {
       renderAsetTetapRuang();
+      renderAsetMenunggu();
       renderNotifAdmin();
       syncUnitDropdowns();
       refreshUnitOptions();
@@ -6414,13 +6469,13 @@
         const mulai = seriBerikutnya(kode, new Map());
         const seri = Array.from({ length: qty }, (_, k) => `${kode}-${pad3(mulai + k)}`);
         await addDoc(collection(db, 'aset'), {
-          unit, condition, room, name: nama, qty, photoUrl: '', kode, seri, jenisAset: 'tetap',
-          sumber: 'pj', createdAt: serverTimestamp(), createdBy: currentUser.email || ''
+          unit, condition, room, name: nama, qty, photoUrl: '', kode, seri,
+          sumber: 'pj', status: 'menunggu', createdAt: serverTimestamp(), createdBy: currentUser.email || ''
         });
         e.target.reset();
         aturRuangLainnyaPJ();
         renderKategoriPJ();
-        showToast(`${qty} unit ${nama} tercatat di ${unit}.`);
+        showToast(`${qty} unit ${nama} dikirim ke Admin/Waka untuk persetujuan.`);
       } catch (err) {
         showToast('Gagal menyimpan aset: ' + (err.message || err), 'info');
       } finally {
@@ -6583,7 +6638,7 @@
         ambil: () => appState.incoming.map(i => [i.date || '', i.name, i.kategori, i.kode, i.satuan, i.qty, i.remaining ?? '', i.sumberPengadaan || '', i.supplier || '', i.suratJalan || '']) },
       { id: 'aset', label: 'Aset (inventaris)', sheet: 'Aset', ket: 'Daftar aset per unit dan ruang beserta kondisinya',
         kolom: ['Tanggal dicatat', 'Nama barang', 'Kode', 'No. seri', 'Jumlah', 'Unit', 'Ruang', 'Kondisi', 'Sumber', 'Jenis aset'],
-        ambil: () => appState.assets.map(a => [isoLokalDariTs(a.createdAt), a.name, a.kode, (a.seri || []).join(', '), a.qty, a.unit, a.room, a.condition, a.sumber || '', a.jenisAset === 'tetap' ? 'Aset tetap' : (a.jenisAset === 'unit' || a.jenisAset === 'tetap' ? 'Aset tetap' : 'Aset bergerak')]) },
+        ambil: () => appState.assets.map(a => [isoLokalDariTs(a.createdAt), a.name, a.kode, (a.seri || []).join(', '), a.qty, a.unit, a.room, a.condition, a.sumber || '', jenisAsetDari(a) === 'tetap' ? 'Aset tetap' : 'Aset bergerak']) },
       { id: 'penyaluran', label: 'Penyaluran aset & BAST', sheet: 'Penyaluran BAST', ket: 'Barang aset yang sudah diserahkan ke unit, beserta penerima dan nomor BAST',
         kolom: ['Tanggal', 'Nama barang', 'Kode', 'No. seri', 'Jumlah', 'Unit', 'Ruang', 'Penerima', 'Jabatan', 'Nomor BAST'],
         ambil: () => appState.incoming.flatMap(i => (i.distributions || []).map(d => [d.date || '', d.itemName || i.name, d.kode || '', (d.seri || []).join(', '), d.qty, d.unit, d.room, d.penerima || '', d.jabatan || '', d.nomor || ''])) },
@@ -6858,7 +6913,7 @@
     }
 
     function openEditAssetModal(id) {
-      const item = appState.assets.find(a => a.id === id);
+      const item = [...appState.assets, ...(appState.asetMenunggu || [])].find(a => a.id === id);
       if (!item) return;
       pendingEditAssetId = id;
       document.getElementById('editAssetUnit').value = item.unit || 'SRD';
@@ -7420,7 +7475,7 @@
       const damages = unit === 'Semua Unit' ? appState.damages : appState.damages.filter(d => d.unit === unit);
       const requests = unit === 'Semua Unit' ? appState.requests : appState.requests.filter(r => r.unit === unit);
       const assets = unit === 'Semua Unit' ? appState.assets : appState.assets.filter(a => a.unit === unit);
-      const asetBergerak = assets.filter(a => (a.jenisAset || 'bergerak') === 'bergerak');
+      const asetBergerak = assets.filter(a => jenisAsetDari(a) === 'bergerak');
 
       const kpis = document.getElementById('desktopKpis');
       if (kpis) {
@@ -7665,7 +7720,7 @@
       let room = document.getElementById('editAssetRoom').value.trim();
       const name = document.getElementById('editAssetName').value.trim();
       const qty = parseInt(document.getElementById('editAssetQty').value, 10) || 1;
-      const existing = appState.assets.find(a => a.id === pendingEditAssetId);
+      const existing = [...appState.assets, ...(appState.asetMenunggu || [])].find(a => a.id === pendingEditAssetId);
       if (room !== existing?.room || unit !== existing?.unit) {
         room = pickRoom(unit, room);
         if (room === null) return;
@@ -7840,7 +7895,9 @@
           }));
           items.sort((a, b) => b.sortTime - a.sortTime);
           bersihkanDataLama();
-          appState.assets = items;
+          // Aset tambahan dari penanggung jawab menunggu persetujuan Admin/Waka; belum masuk daftar resmi
+          appState.asetMenunggu = items.filter(a => a.status === 'menunggu');
+          appState.assets = items.filter(a => a.status !== 'menunggu');
           renderAll();
         }, err => console.warn('Firestore aset error:', err.message));
       } catch (e) {
@@ -8539,7 +8596,7 @@
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
       submitIncoming, handleIncomingPhotoSelect, openDistribute, fillIncomingRooms, confirmDistribute, deleteAssetItem,
-      openEditAssetModal, confirmEditAsset,
+      openEditAssetModal, confirmEditAsset, terimaAsetMenunggu, tolakAsetMenunggu,
       selectManageUnit, submitNewUnit, editUnitItem, deleteUnitItem,
       submitNewRoom, editRoomItem, deleteRoomItem,
       syncRoomSuggestions
