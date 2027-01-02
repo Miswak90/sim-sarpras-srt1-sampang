@@ -3686,6 +3686,7 @@
           <button type="button" data-act="tutup" class="w-full py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tutup</button>
         </div>`;
       wrap.addEventListener('click', async e => {
+        if (e.target === wrap) return wrap.remove();
         const btn = e.target.closest('button[data-act]');
         if (!btn) return;
         const act = btn.dataset.act;
@@ -4879,6 +4880,7 @@
           <button type="button" data-j="batal" class="w-full py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
         </div>`;
         wrap.addEventListener('click', e => {
+          if (e.target === wrap) { wrap.remove(); return resolve(null); }
           const tombol = e.target.closest('button[data-j]');
           if (!tombol) return;
           wrap.remove();
@@ -6078,6 +6080,7 @@
           </div>
         </div>`;
       wrap.addEventListener('click', e => {
+        if (e.target === wrap) return wrap.remove();
         const tombol = e.target.closest('button[data-act]');
         if (!tombol) return;
         wrap.remove();
@@ -8633,6 +8636,13 @@
         if (btn) btn.disabled = false;
       }
     }
+
+    // Saat kembali dari tab cetak (BAST/label), singkirkan lapisan cetak yang tertinggal agar halaman bisa diklik lagi
+    function bersihkanLapisanTertinggal() {
+      ['labelMenu', 'detailAsetModal'].forEach(id => document.getElementById(id)?.remove());
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) bersihkanLapisanTertinggal(); });
+    window.addEventListener('pageshow', bersihkanLapisanTertinggal);
 
     Object.assign(window, {
       cetakBukuPanduan,
