@@ -1315,10 +1315,13 @@
 
   <!-- MODAL: EKSPOR CSV -->
   <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+    <div class="bg-navy text-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="exportJudul" class="text-base font-black text-navy">Ekspor Rekap Excel</h3>
-        <button onclick="closeModal('exportModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <div>
+          <h3 id="exportJudul" class="text-base font-black text-white">Ekspor Rekap Excel</h3>
+          <p class="text-[11px] text-white/60">Klik bagian untuk melihat ringkasan, lalu unduh Excel.</p>
+        </div>
+        <button onclick="closeModal('exportModal')" class="text-white/60 hover:text-white font-bold text-lg px-2">×</button>
       </div>
       <div id="exportMenu" class="space-y-2"></div>
     </div>
@@ -6197,6 +6200,7 @@
       setHeaderActiveTab('export');
       setActiveSidebar('sideBtnExport');
       bukaMenuEkspor();
+      mulaiSegarMenuEkspor();
       document.getElementById('exportModal').classList.remove('hidden');
     }
 
@@ -6257,25 +6261,111 @@
       return ws;
     }
 
-    // Menu ekspor: daftar bagian berbentuk sub menu. Klik bagian untuk membuka detailnya di bawah bagian itu (bukan pop up).
-    function bukaMenuEkspor() {
-      document.getElementById('exportJudul').textContent = 'Ekspor Rekap Excel';
-      document.getElementById('exportMenu').innerHTML = BAGIAN_EKSPOR.map(b => `
-        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <summary class="flex items-center justify-between gap-3 p-3 cursor-pointer hover:bg-slate-50 list-none [&::-webkit-details-marker]:hidden">
-            <span class="min-w-0">
-              <span class="block text-xs font-bold text-navy">${esc(b.label)}</span>
-              <span class="block text-[11px] text-slate-500">${b.ambil().length} baris data</span>
+    // Profil tampilan tiap bagian: kolom pengelompokan (untuk batang), label kelompok, dan kolom pratinjau
+    const PROFIL_EKSPOR = {
+      kerusakan: { grup: 7, grupLabel: 'Status', pratinjau: [0, 1, 3, 7] },
+      pengajuan: { grup: 8, grupLabel: 'Status', pratinjau: [0, 1, 3, 8] },
+      barang_masuk: { grup: 7, grupLabel: 'Sumber pengadaan', pratinjau: [0, 1, 5, 7] },
+      aset: { grup: 7, grupLabel: 'Kondisi', pratinjau: [1, 5, 6, 7] },
+      penyaluran: { grup: 5, grupLabel: 'Unit', pratinjau: [0, 1, 5, 7] },
+      habis_stok: { grup: 2, grupLabel: 'Kategori', pratinjau: [1, 4, 5, 6] },
+      habis_keluar: { grup: 1, grupLabel: 'Nama barang', pratinjau: [0, 1, 2, 4] },
+      permintaan_habis: { grup: 6, grupLabel: 'Status', pratinjau: [0, 1, 2, 6] },
+      peminjaman: { grup: 5, grupLabel: 'Status ajuan', pratinjau: [1, 3, 5, 7] },
+      unit_pj: { grup: 2, grupLabel: 'Penanggung jawab', pratinjau: [0, 1, 2] }
+    };
+    // Warna teks dan warna titik, selang-seling seperti menu sidebar
+    const WARNA_MENU_EKSPOR = [
+      { t: 'text-amber-300', d: 'bg-amber-300' }, { t: 'text-emerald-300', d: 'bg-emerald-300' },
+      { t: 'text-sky-300', d: 'bg-sky-300' }, { t: 'text-rose-300', d: 'bg-rose-300' },
+      { t: 'text-violet-300', d: 'bg-violet-300' }, { t: 'text-lime-300', d: 'bg-lime-300' },
+      { t: 'text-orange-300', d: 'bg-orange-300' }, { t: 'text-cyan-300', d: 'bg-cyan-300' },
+      { t: 'text-pink-300', d: 'bg-pink-300' }, { t: 'text-teal-300', d: 'bg-teal-300' }
+    ];
+    const bagianMenuTerbuka = new Set();
+    let timerSegarMenuEkspor = null;
+
+    // Hitung jumlah baris per nilai kolom, urut dari yang terbanyak
+    function hitungGrupEkspor(baris, idx) {
+      const peta = {};
+      baris.forEach(r => { const k = String(r[idx] ?? '').trim() || 'Kosong'; peta[k] = (peta[k] || 0) + 1; });
+      return Object.entries(peta).sort((a, b) => b[1] - a[1]);
+    }
+
+    function badanMenuEkspor(b, i) {
+      const baris = b.ambil();
+      const profil = PROFIL_EKSPOR[b.id] || { grup: -1, grupLabel: '', pratinjau: [0, 1, 2, 3] };
+      const warna = WARNA_MENU_EKSPOR[i % WARNA_MENU_EKSPOR.length];
+      const grup = profil.grup >= 0 ? hitungGrupEkspor(baris, profil.grup) : [];
+      const maks = grup.length ? grup[0][1] : 1;
+      const bar = grup.length ? `
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-white/50">Per ${esc(profil.grupLabel)}</p>
+          ${grup.slice(0, 6).map(([k, n]) => `
+            <div>
+              <div class="flex justify-between gap-2 text-[11px] text-white/80"><span class="truncate">${esc(k)}</span><span class="font-bold shrink-0">${n}</span></div>
+              <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full ${warna.d} transition-all duration-700" style="width:${Math.max(4, Math.round(n / maks * 100))}%"></div></div>
+            </div>`).join('')}
+        </div>` : '';
+      const tabel = baris.length ? `
+        <div class="overflow-x-auto rounded-xl border border-white/10">
+          <table class="w-full text-[11px] text-white/85">
+            <thead><tr class="bg-white/10 text-left text-white/60">${profil.pratinjau.map(k => `<th class="px-2 py-1.5 font-bold whitespace-nowrap">${esc(b.kolom[k])}</th>`).join('')}</tr></thead>
+            <tbody>${baris.slice(0, 5).map(r => `<tr class="border-t border-white/10">${profil.pratinjau.map(k => `<td class="px-2 py-1.5 whitespace-nowrap">${esc(String(r[k] ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table>
+        </div>
+        <p class="text-[10px] text-white/50">Menampilkan ${Math.min(5, baris.length)} dari ${baris.length} baris. File Excel berisi semua baris.</p>` : `<p class="text-[11px] text-white/60">Belum ada data.</p>`;
+      return `
+        <details data-id="${esc(b.id)}" ${bagianMenuTerbuka.has(b.id) ? 'open' : ''} class="group rounded-xl border border-white/10 bg-white/5 overflow-hidden">
+          <summary class="flex items-center gap-3 px-3.5 py-3 cursor-pointer hover:bg-white/10 list-none [&::-webkit-details-marker]:hidden">
+            <span class="h-2.5 w-2.5 rounded-full ${warna.d} shrink-0"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-xs font-bold ${warna.t}">${esc(b.label)}</span>
+              <span class="block text-[11px] text-white/55">${baris.length} baris data</span>
             </span>
-            <span class="text-slate-400 text-xs transition-transform group-open:rotate-180">▼</span>
+            <span class="text-white/50 text-xs transition-transform group-open:rotate-180">▼</span>
           </summary>
-          <div class="px-3 pb-3 pt-2 space-y-2 border-t border-slate-100">
-            <p class="text-xs text-slate-600">${esc(b.ket)}</p>
-            <p class="text-[11px] text-slate-500">Lembar Excel: "${esc(b.sheet)}"</p>
-            <div class="flex flex-wrap gap-1.5">${b.kolom.map(k => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-600">${esc(k)}</span>`).join('')}</div>
-            <button type="button" onclick="unduhBagianEkspor('${b.id}')" class="w-full py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Unduh Excel (.xlsx)</button>
+          <div class="px-3.5 pb-3.5 pt-2 space-y-3 border-t border-white/10">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-[11px] text-white/70">${esc(b.ket)}</p>
+              <span class="shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Data terbaru</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-xl bg-white/10 p-3"><p class="text-[10px] uppercase tracking-wider text-white/60">Total data</p><p class="text-xl font-black ${warna.t}">${baris.length}</p></div>
+              <div class="rounded-xl bg-white/10 p-3"><p class="text-[10px] uppercase tracking-wider text-white/60">${esc(profil.grupLabel || 'Kelompok')}</p><p class="text-xl font-black ${warna.t}">${grup.length}</p></div>
+            </div>
+            ${bar}
+            <p class="text-[10px] font-bold uppercase tracking-wider text-white/50">Pratinjau</p>
+            ${tabel}
+            <button type="button" onclick="unduhBagianEkspor('${esc(b.id)}')" class="w-full py-2.5 px-4 rounded-xl bg-white text-navy hover:bg-slate-100 text-xs font-extrabold">Unduh Excel (.xlsx)</button>
           </div>
-        </details>`).join('');
+        </details>`;
+    }
+
+    function bukaMenuEkspor() {
+      const menu = document.getElementById('exportMenu');
+      if (!menu) return;
+      if (!menu.__siap) {
+        menu.__siap = true;
+        menu.addEventListener('toggle', (e) => {
+          const id = e.target?.dataset?.id;
+          if (!id) return;
+          if (e.target.open) bagianMenuTerbuka.add(id); else bagianMenuTerbuka.delete(id);
+        }, true);
+      }
+      const wadah = menu.parentElement;
+      const posGulir = wadah.scrollTop;
+      menu.innerHTML = BAGIAN_EKSPOR.map((b, i) => badanMenuEkspor(b, i)).join('');
+      wadah.scrollTop = posGulir;
+    }
+
+    // Selagi menu terbuka, angkanya disegarkan tiap 5 detik; berhenti saat menu ditutup
+    function mulaiSegarMenuEkspor() {
+      clearInterval(timerSegarMenuEkspor);
+      timerSegarMenuEkspor = setInterval(() => {
+        if (document.getElementById('exportModal')?.classList.contains('hidden')) return clearInterval(timerSegarMenuEkspor);
+        bukaMenuEkspor();
+      }, 5000);
     }
 
     function unduhBagianEkspor(id) {
