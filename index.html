@@ -3561,27 +3561,78 @@
       }
     }
 
-    // Lembar A4 sebagai gambar: label diletakkan di posisi yang sama dengan cetak A4
-    async function unduhLembarA4Png(labels) {
-      showToast('Menyiapkan lembar A4...', 'info');
-      const dpi = 300;
-      const pxA4W = Math.round(210 / 25.4 * dpi), pxA4H = Math.round(297 / 25.4 * dpi);
-      const pxLabelW = Math.round(80 / 25.4 * dpi), pxLabelH = Math.round(50 / 25.4 * dpi), pxMargin = Math.round(3 / 25.4 * dpi), pxGap = Math.round(2 / 25.4 * dpi);
-      const perHalaman = 10;
-      const halaman = [];
-      for (let i = 0; i < labels.length; i += perHalaman) halaman.push(labels.slice(i, i + perHalaman));
-      for (let h = 0; h < halaman.length; h++) {
-        const canvas = document.createElement('canvas');
-        canvas.width = pxA4W; canvas.height = pxA4H;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pxA4W, pxA4H);
-        for (let k = 0; k < halaman[h].length; k++) {
-          const img = await labelKeGambar(halaman[h][k], dpi);
-          const kolom = k % 2, baris = Math.floor(k / 2);
-          ctx.drawImage(img, pxMargin + kolom * (pxLabelW + pxGap), pxMargin + baris * (pxLabelH + pxGap), pxLabelW, pxLabelH);
-        }
-        unduhGambar(canvas, `label-a4-${h + 1}.png`);
+    // Tabel CRC-32 untuk ZIP
+    const TABEL_CRC32 = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+        t[n] = c >>> 0;
       }
+      return t;
+    })();
+
+    function crc32Bytes(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) crc = TABEL_CRC32[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    // ZIP tanpa kompresi (metode store). PNG sudah terkompresi, jadi tidak perlu dikompres lagi.
+    function buatZipTanpaKompresi(berkas) {
+      const enc = new TextEncoder();
+      const bagian = [], pusat = [];
+      let offset = 0;
+      const sekarang = new Date();
+      const waktuDos = (sekarang.getHours() << 11) | (sekarang.getMinutes() << 5) | Math.floor(sekarang.getSeconds() / 2);
+      const tglDos = ((sekarang.getFullYear() - 1980) << 9) | ((sekarang.getMonth() + 1) << 5) | sekarang.getDate();
+      for (const f of berkas) {
+        const nama = enc.encode(f.nama);
+        const crc = crc32Bytes(f.data);
+        const ukuran = f.data.length;
+        const lokal = new DataView(new ArrayBuffer(30));
+        lokal.setUint32(0, 0x04034b50, true); lokal.setUint16(4, 20, true); lokal.setUint16(6, 0x0800, true);
+        lokal.setUint16(8, 0, true); lokal.setUint16(10, waktuDos, true); lokal.setUint16(12, tglDos, true);
+        lokal.setUint32(14, crc, true); lokal.setUint32(18, ukuran, true); lokal.setUint32(22, ukuran, true);
+        lokal.setUint16(26, nama.length, true); lokal.setUint16(28, 0, true);
+        bagian.push(new Uint8Array(lokal.buffer), nama, f.data);
+        const hdrPusat = new DataView(new ArrayBuffer(46));
+        hdrPusat.setUint32(0, 0x02014b50, true); hdrPusat.setUint16(4, 20, true); hdrPusat.setUint16(6, 20, true);
+        hdrPusat.setUint16(8, 0x0800, true); hdrPusat.setUint16(10, 0, true); hdrPusat.setUint16(12, waktuDos, true); hdrPusat.setUint16(14, tglDos, true);
+        hdrPusat.setUint32(16, crc, true); hdrPusat.setUint32(20, ukuran, true); hdrPusat.setUint32(24, ukuran, true);
+        hdrPusat.setUint16(28, nama.length, true); hdrPusat.setUint16(30, 0, true); hdrPusat.setUint16(32, 0, true);
+        hdrPusat.setUint16(34, 0, true); hdrPusat.setUint16(36, 0, true); hdrPusat.setUint32(38, 0, true); hdrPusat.setUint32(42, offset, true);
+        pusat.push(new Uint8Array(hdrPusat.buffer), nama);
+        offset += 30 + nama.length + ukuran;
+      }
+      const ukuranPusat = pusat.reduce((t, x) => t + x.length, 0);
+      const akhir = new DataView(new ArrayBuffer(22));
+      akhir.setUint32(0, 0x06054b50, true); akhir.setUint16(4, 0, true); akhir.setUint16(6, 0, true);
+      akhir.setUint16(8, berkas.length, true); akhir.setUint16(10, berkas.length, true);
+      akhir.setUint32(12, ukuranPusat, true); akhir.setUint32(16, offset, true); akhir.setUint16(20, 0, true);
+      return new Blob([...bagian, ...pusat, new Uint8Array(akhir.buffer)], { type: 'application/zip' });
+    }
+
+    // Semua label dijadikan PNG, lalu dikumpulkan dalam satu file ZIP
+    async function unduhZipLabelPng(labels) {
+      showToast(`Menyiapkan ${labels.length} label...`, 'info');
+      const berkas = [];
+      const pakai = new Map();
+      for (const l of labels) {
+        const canvas = await labelKeGambar(l);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const dasar = `label-${String(l.code).replace(/[^A-Za-z0-9-]/g, '')}`;
+        const n = (pakai.get(dasar) || 0) + 1;
+        pakai.set(dasar, n);
+        berkas.push({ nama: `${n > 1 ? dasar + '-' + n : dasar}.png`, data: new Uint8Array(await blob.arrayBuffer()) });
+      }
+      const zip = buatZipTanpaKompresi(berkas);
+      const url = URL.createObjectURL(zip);
+      const a = document.createElement('a');
+      a.href = url; a.download = `label-${todayLocal()}.zip`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`ZIP berisi ${berkas.length} label PNG berhasil diunduh!`);
     }
 
     // Menu cetak dan unduh untuk satu jenis barang atau sekumpulan barang fisik
@@ -3596,7 +3647,7 @@
           <button type="button" data-act="a4" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Cetak di kertas A4 (tersusun)</button>
           <button type="button" data-act="stiker" class="w-full py-2.5 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Cetak stiker (satu label per halaman)</button>
           <button type="button" data-act="png" class="w-full py-2.5 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Unduh gambar PNG (per label)</button>
-          <button type="button" data-act="png-a4" class="w-full py-2.5 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Unduh gambar PNG (lembar A4)</button>
+          <button type="button" data-act="zip" class="w-full py-2.5 rounded-xl bg-white border border-slate-200 text-navy text-xs font-bold">Unduh ZIP berisi PNG seluruh label</button>
           <button type="button" data-act="tutup" class="w-full py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tutup</button>
         </div>`;
       wrap.addEventListener('click', async e => {
@@ -3609,7 +3660,7 @@
           if (act === 'a4') cetakA4(labels);
           if (act === 'stiker') cetakStiker(labels);
           if (act === 'png') await unduhLabelPng(labels);
-          if (act === 'png-a4') await unduhLembarA4Png(labels);
+          if (act === 'zip') await unduhZipLabelPng(labels);
         } catch (err) {
           showToast('Gagal menyiapkan label: ' + (err.message || err), 'info');
         }
