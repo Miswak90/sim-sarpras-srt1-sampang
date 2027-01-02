@@ -1639,10 +1639,11 @@
         <div class="space-y-2.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
           <p class="text-xs font-extrabold text-navy">Tambah slide baru</p>
           <input id="slideLink" type="url" placeholder="Link YouTube, Instagram, atau TikTok (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-          <p class="text-[10px] text-slate-500 text-center">atau pilih foto dari perangkat:</p>
-          <input id="slideFile" type="file" accept="image/*" class="block w-full text-[11px] text-slate-500" />
+          <p class="text-[10px] text-slate-500 text-center">atau pilih foto/video dari perangkat:</p>
+          <input id="slideFile" type="file" accept="image/*,video/*" class="block w-full text-[11px] text-slate-500" />
           <input id="slideJudul" type="text" maxlength="100" placeholder="Judul singkat (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-          <p class="text-[10px] text-slate-500 leading-snug">Foto disimpan di Google Drive. Video pakai link YouTube (sebaiknya tidak terdaftar/unlisted). Link Instagram atau TikTok tampil sebagai kartu tonton.</p>
+          <label class="flex items-center gap-2 text-[11px] text-slate-600">Lama tampil video (detik): <input id="slideDurasi" type="number" min="5" max="600" value="60" class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-xs" /></label>
+          <p class="text-[10px] text-slate-500 leading-snug">Foto dan video dari perangkat disimpan di Google Drive (video maks. 36 MB). Video YouTube cukup tempel link. Isi lama tampil video sesuai durasinya.</p>
           <button type="button" id="slideUnggah" onclick="unggahSlide()" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Tambah slide</button>
           <p id="slideStatus" class="text-[11px] font-bold text-slate-600 min-h-[1rem]"></p>
         </div>
@@ -2169,16 +2170,18 @@
           isi = `<img src="https://lh3.googleusercontent.com/d/${encodeURIComponent(s.fileId)}=w2400" alt="${esc(s.judul || 'Foto kegiatan')}" loading="lazy" decoding="async" onerror="slideFotoRusak('${esc(s.fileId)}')" class="w-full h-full object-cover">`;
         } else if (s.kind === 'youtube') {
           isi = `<div id="yt-slot-${i}" class="w-full h-full bg-black"></div>`;
+        } else if (s.kind === 'video') {
+          isi = `<div data-drive-box class="w-full h-full relative bg-black"><img src="${thumbSlide(s.fileId, 1280)}" alt="${judul || 'Video kegiatan'}" loading="lazy" onerror="this.style.display='none'" class="w-full h-full object-contain"><button type="button" onclick="putarVideoSlide(${i})" aria-label="Putar video" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-white/90 hover:bg-white text-navy-dark text-2xl flex items-center justify-center shadow-lg">&#9654;</button></div>`;
         } else {
-          const tujuan = s.kind === 'video' ? `https://drive.google.com/file/d/${encodeURIComponent(s.fileId)}/view` : s.url;
+          const tujuan = s.url;
           isi = `<div class="w-full h-full flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#061835] via-navy to-[#0F3878] text-white p-6 text-center">
                    <p class="text-sm font-bold text-slate-200">${esc(hostSlide(tujuan))}</p>
                    <p class="text-base sm:text-lg font-black max-w-xl">${judul || 'Tonton video kegiatan'}</p>
                    <a href="${esc(tujuan)}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-navy-dark text-xs font-extrabold shadow-lg">Buka tautan</a>
                  </div>`;
         }
-        const keterangan = (s.judul && (s.kind === 'foto' || s.kind === 'youtube'))
-          ? `<p class="absolute left-0 right-0 ${s.kind === 'youtube' ? 'top-0 bg-gradient-to-b' : 'bottom-0 bg-gradient-to-t'} from-black/70 to-transparent px-5 py-3 text-white text-sm font-bold pointer-events-none">${judul}</p>`
+        const keterangan = (s.judul && (s.kind === 'foto' || s.kind === 'youtube' || s.kind === 'video'))
+          ? `<p class="absolute left-0 right-0 ${(s.kind === 'youtube' || s.kind === 'video') ? 'top-0 bg-gradient-to-b' : 'bottom-0 bg-gradient-to-t'} from-black/70 to-transparent px-5 py-3 text-white text-sm font-bold pointer-events-none">${judul}</p>`
           : '';
         return `<div class="relative shrink-0 w-full h-full" data-slide="${i}">${isi}${keterangan}</div>`;
       }).join('');
@@ -2221,8 +2224,16 @@
       renderSlidePortal();
     }
 
+    function kembalikanVideoDrive() {
+      document.querySelectorAll('#slideTrack [data-asli]').forEach(el => {
+        el.innerHTML = el.dataset.asli;
+        delete el.dataset.asli;
+      });
+    }
+
     function pindahSlide(i, tanpaAnimasi) {
       if (!slideTampil.length) return;
+      kembalikanVideoDrive();
       const n = slideTampil.length;
       slideIndex = ((i % n) + n) % n;
       const track = document.getElementById('slideTrack');
@@ -2259,6 +2270,10 @@
       if (slideTampil.length < 2) return;
       const aktif = slideTampil[slideIndex];
       if (!aktif) return;
+      if (aktif.kind === 'video') {
+        slideTimer = setTimeout(() => geserSlide(1), (Number(aktif.durasi) || 60) * 1000);
+        return;
+      }
       if (aktif.kind === 'youtube') {
         // Video YouTube pindah sendiri saat selesai. Bila pemutarnya tidak muncul, tetap pindah setelah jeda.
         if (!ytPlayers[slideIndex]) slideTimer = setTimeout(() => geserSlide(1), SLIDE_TAUTAN_DETIK);
@@ -2268,8 +2283,15 @@
       slideTimer = setTimeout(() => geserSlide(1), durasi);
     }
 
+    // Video dari Drive diputar di pemutar Drive. Pergantian otomatis dihentikan agar video bisa ditonton.
     function putarVideoSlide(i) {
-      pindahSlide(i);
+      const s = slideTampil[i];
+      const box = document.querySelector(`#slideTrack [data-slide="${i}"] [data-drive-box]`);
+      if (!s || !box || i !== slideIndex) return;
+      box.dataset.asli = box.innerHTML;
+      box.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(s.fileId)}/preview" title="${esc(s.judul || 'Video kegiatan')}" allow="autoplay; fullscreen" allowfullscreen class="w-full h-full border-0"></iframe>`;
+      clearTimeout(slideTimer);
+      clearInterval(slideTimer);
     }
 
     (function pasangSwipeSlide() {
@@ -2318,13 +2340,13 @@
     }
 
     function thumbAdminSlide(s) {
-      if (s.kind === 'foto') return thumbSlide(s.fileId, 200);
+      if (s.kind === 'foto' || s.kind === 'video') return thumbSlide(s.fileId, 200);
       if (s.kind === 'youtube') return `https://img.youtube.com/vi/${encodeURIComponent(s.youtubeId)}/mqdefault.jpg`;
       return '';
     }
 
     function labelJenisSlide(s) {
-      return { foto: 'Foto', youtube: 'YouTube', tautan: 'Tautan', video: 'Video Drive (lama)' }[s.kind] || s.kind;
+      return { foto: 'Foto', youtube: 'YouTube', tautan: 'Tautan', video: 'Video' }[s.kind] || s.kind;
     }
 
     function renderDaftarSlideAdmin() {
@@ -2451,13 +2473,15 @@
           return;
         }
         const file = fileInput.files?.[0];
-        if (!file) throw new Error('Isi link atau pilih foto dulu.');
-        if (!file.type.startsWith('image/')) throw new Error('Untuk video, tempel link YouTube.');
-        if (file.size > SLIDE_MAKS_FOTO) throw new Error('Foto terlalu besar. Maksimal 10 MB.');
-        status.textContent = 'Menyiapkan foto...';
-        const base64 = await kecilkanFotoSlide(file);
+        if (!file) throw new Error('Isi link atau pilih foto/video dulu.');
+        const isVideo = file.type.startsWith('video/');
+        if (!isVideo && !file.type.startsWith('image/')) throw new Error('File harus foto atau video.');
+        if (isVideo && file.size > SLIDE_MAKS_VIDEO) throw new Error('Video terlalu besar. Maksimal 36 MB.');
+        if (!isVideo && file.size > SLIDE_MAKS_FOTO) throw new Error('Foto terlalu besar. Maksimal 10 MB.');
+        status.textContent = isVideo ? 'Menyiapkan video...' : 'Menyiapkan foto...';
+        const base64 = isVideo ? await bacaSebagaiDataUrl(file) : await kecilkanFotoSlide(file);
         status.textContent = 'Mengunggah ke Google Drive...';
-        const nama = (file.name.replace(/\.[^.]+$/, '') || 'slide') + '.jpg';
+        const nama = isVideo ? file.name : (file.name.replace(/\.[^.]+$/, '') || 'slide') + '.jpg';
         const res = await fetch(SLIDE_UPLOAD_URL, {
           method: 'POST',
           body: JSON.stringify({ action: 'slide-upload', idToken: await currentUser.getIdToken(), base64, fileName: nama })
@@ -2466,7 +2490,12 @@
         if (hasil.status !== 'ok') throw new Error(hasil.message || 'Unggahan gagal.');
         status.textContent = 'Menyimpan ke daftar slide...';
         const urutan = slideList.reduce((m, s) => Math.max(m, Number(s.urutan) || 0), 0) + 1;
-        await addDoc(collection(db, 'slides'), { fileId: hasil.fileId, kind: 'foto', judul, urutan, createdAt: serverTimestamp() });
+        if (isVideo) {
+          const durasi = Math.min(600, Math.max(5, Number(document.getElementById('slideDurasi').value) || 60));
+          await addDoc(collection(db, 'slides'), { fileId: hasil.fileId, kind: 'video', durasi, judul, urutan, createdAt: serverTimestamp() });
+        } else {
+          await addDoc(collection(db, 'slides'), { fileId: hasil.fileId, kind: 'foto', judul, urutan, createdAt: serverTimestamp() });
+        }
         fileInput.value = '';
         document.getElementById('slideJudul').value = '';
         showToast('Slide berhasil ditambahkan.');
