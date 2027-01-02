@@ -1638,10 +1638,12 @@
       <div class="p-5 overflow-y-auto space-y-5">
         <div class="space-y-2.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
           <p class="text-xs font-extrabold text-navy">Tambah slide baru</p>
-          <input id="slideFile" type="file" accept="image/*,video/*" class="block w-full text-[11px] text-slate-500" />
+          <input id="slideLink" type="url" placeholder="Link YouTube, Instagram, atau TikTok (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          <p class="text-[10px] text-slate-500 text-center">atau pilih foto dari perangkat:</p>
+          <input id="slideFile" type="file" accept="image/*" class="block w-full text-[11px] text-slate-500" />
           <input id="slideJudul" type="text" maxlength="100" placeholder="Judul singkat (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-          <p class="text-[10px] text-slate-500 leading-snug">Foto otomatis diperkecil. Video maksimal 36 MB. File disimpan di Google Drive folder Slide Portal.</p>
-          <button type="button" id="slideUnggah" onclick="unggahSlide()" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Unggah slide</button>
+          <p class="text-[10px] text-slate-500 leading-snug">Foto disimpan di Google Drive. Video pakai link YouTube (sebaiknya tidak terdaftar/unlisted). Link Instagram atau TikTok tampil sebagai kartu tonton.</p>
+          <button type="button" id="slideUnggah" onclick="unggahSlide()" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Tambah slide</button>
           <p id="slideStatus" class="text-[11px] font-bold text-slate-600 min-h-[1rem]"></p>
         </div>
         <div>
@@ -2115,51 +2117,108 @@
       }, (err) => console.warn('Slide:', err.message));
     }
 
-    const SLIDE_FOTO_DETIK = 5000;          // lama tampil satu foto
-    const SLIDE_VIDEO_CADANGAN_MS = 60000;  // dipakai hanya bila video gagal diputar langsung
+    const SLIDE_FOTO_DETIK = 5000;     // lama tampil satu foto
+    const SLIDE_TAUTAN_DETIK = 15000;  // lama tampil kartu tautan (Instagram, TikTok, web lain)
+    let ytPlayers = [];
+    let ytSiap = false;
+
+    window.onYouTubeIframeAPIReady = () => { ytSiap = true; buatSemuaPlayerYt(); };
+
+    function muatYoutubeApi() {
+      if (document.getElementById('ytApiScript')) return;
+      const sc = document.createElement('script');
+      sc.id = 'ytApiScript';
+      sc.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(sc);
+    }
+
+    // Mengenali link YouTube; link lain (Instagram, TikTok, web lain) menjadi kartu tautan
+    function parseLinkSlide(raw) {
+      const t = String(raw || '').trim();
+      if (!t) return null;
+      const yt = t.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+      if (yt) return { kind: 'youtube', youtubeId: yt[1] };
+      let url;
+      try { url = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t); } catch (e) { return null; }
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+      return { kind: 'tautan', url: url.href };
+    }
+
+    function hostSlide(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return 'tautan'; }
+    }
 
     function renderSlidePortal() {
       const wrap = document.getElementById('slidePortalWrap');
       const track = document.getElementById('slideTrack');
       if (!wrap || !track) return;
-      slideTampil = slideList.filter(s => !slideRusakSet.has(s.fileId));
+      slideTampil = slideList.filter(s => !slideRusakSet.has(s.fileId) || s.kind !== 'foto');
       if (!slideTampil.length) {
         wrap.classList.add('hidden');
         clearInterval(slideTimer);
+        clearTimeout(slideTimer);
         track.innerHTML = '';
         return;
       }
       wrap.classList.remove('hidden');
       slideIndex = Math.min(slideIndex, slideTampil.length - 1);
       track.innerHTML = slideTampil.map((s, i) => {
-        const judul = esc(s.judul || (s.kind === 'video' ? 'Video kegiatan' : 'Foto kegiatan'));
+        const judul = esc(s.judul || '');
         let isi;
-        if (s.kind === 'video') {
-          // Video diputar tanpa suara (agar browser mengizinkan). Ikon suara di kontrol untuk menyalakan suara.
-          isi = `<video src="${videoSlideUrl(s.fileId)}" poster="${esc(thumbSlide(s.fileId, 1280))}" data-file-id="${esc(s.fileId)}" muted playsinline controls preload="metadata" data-video-slide="${i}" onended="slideVideoSelesai(this)" onerror="slideVideoGagal(this, '${esc(s.fileId)}')" class="w-full h-full object-contain bg-black"></video>`;
+        if (s.kind === 'foto') {
+          isi = `<img src="https://lh3.googleusercontent.com/d/${encodeURIComponent(s.fileId)}=w2400" alt="${esc(s.judul || 'Foto kegiatan')}" loading="lazy" decoding="async" onerror="slideFotoRusak('${esc(s.fileId)}')" class="w-full h-full object-cover">`;
+        } else if (s.kind === 'youtube') {
+          isi = `<div id="yt-slot-${i}" class="w-full h-full bg-black"></div>`;
         } else {
-          // Foto yang filenya sudah hilang di Drive disembunyikan; video tidak, karena thumbnail-nya bisa kosong
-          isi = `<img src="https://lh3.googleusercontent.com/d/${encodeURIComponent(s.fileId)}=w2400" alt="${judul}" loading="lazy" decoding="async" onerror="slideFotoRusak('${esc(s.fileId)}')" class="w-full h-full object-cover">`;
+          const tujuan = s.kind === 'video' ? `https://drive.google.com/file/d/${encodeURIComponent(s.fileId)}/view` : s.url;
+          isi = `<div class="w-full h-full flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#061835] via-navy to-[#0F3878] text-white p-6 text-center">
+                   <p class="text-sm font-bold text-slate-200">${esc(hostSlide(tujuan))}</p>
+                   <p class="text-base sm:text-lg font-black max-w-xl">${judul || 'Tonton video kegiatan'}</p>
+                   <a href="${esc(tujuan)}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-navy-dark text-xs font-extrabold shadow-lg">Buka tautan</a>
+                 </div>`;
         }
-        const keterangan = s.judul
-          ? `<p class="absolute left-0 right-0 ${s.kind === 'video' ? 'top-0 bg-gradient-to-b' : 'bottom-0 bg-gradient-to-t'} from-black/70 to-transparent px-5 py-3 text-white text-sm font-bold pointer-events-none">${esc(s.judul)}</p>`
+        const keterangan = (s.judul && (s.kind === 'foto' || s.kind === 'youtube'))
+          ? `<p class="absolute left-0 right-0 ${s.kind === 'youtube' ? 'top-0 bg-gradient-to-b' : 'bottom-0 bg-gradient-to-t'} from-black/70 to-transparent px-5 py-3 text-white text-sm font-bold pointer-events-none">${judul}</p>`
           : '';
         return `<div class="relative shrink-0 w-full h-full" data-slide="${i}">${isi}${keterangan}</div>`;
       }).join('');
       document.getElementById('slideDots').innerHTML = slideTampil.length > 1
         ? slideTampil.map((s, i) => `<button type="button" onclick="pindahSlide(${i})" aria-label="Slide ${i + 1}" class="h-2 rounded-full transition-all ${i === slideIndex ? 'w-6 bg-gold' : 'w-2 bg-slate-400'}"></button>`).join('')
         : '';
+      if (slideTampil.some(s => s.kind === 'youtube')) {
+        if (ytSiap) buatSemuaPlayerYt(); else muatYoutubeApi();
+      }
       pindahSlide(slideIndex, true);
+    }
+
+    function buatSemuaPlayerYt() {
+      if (!ytSiap || typeof YT === 'undefined' || !YT.Player) return;
+      ytPlayers.forEach(p => { try { p.destroy(); } catch (e) {} });
+      ytPlayers = [];
+      slideTampil.forEach((s, i) => {
+        if (s.kind !== 'youtube' || !document.getElementById(`yt-slot-${i}`)) return;
+        ytPlayers[i] = new YT.Player(`yt-slot-${i}`, {
+          width: '100%',
+          height: '100%',
+          videoId: s.youtubeId,
+          playerVars: { mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+          events: {
+            onReady: (e) => { if (i === slideIndex) { e.target.mute(); e.target.playVideo(); } },
+            onStateChange: (e) => {
+              if (e.data !== YT.PlayerState.ENDED || i !== slideIndex) return;
+              if (slideTampil.length < 2) { e.target.seekTo(0, true); e.target.playVideo(); }
+              else geserSlide(1);
+            },
+            onError: () => { if (i === slideIndex && slideTampil.length > 1) geserSlide(1); }
+          }
+        });
+      });
     }
 
     function slideFotoRusak(fileId) {
       if (slideRusakSet.has(fileId)) return;
       slideRusakSet.add(fileId);
       renderSlidePortal();
-    }
-
-    function videoSlideUrl(fileId) {
-      return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download`;
     }
 
     function pindahSlide(i, tanpaAnimasi) {
@@ -2179,20 +2238,14 @@
       aturTimerSlide();
     }
 
-    // Hanya video di slide yang aktif yang diputar; video lain dijeda dan diulang dari awal
+    // Hanya video YouTube di slide aktif yang diputar; yang lain dijeda
     function mainkanVideoSlide() {
-      document.querySelectorAll('#slideTrack video[data-video-slide]').forEach(v => {
-        if (Number(v.dataset.videoSlide) === slideIndex) {
-          v.currentTime = 0;
-          v.play().catch(() => {});
-          clearTimeout(v._cekMuat);
-          v._cekMuat = setTimeout(() => {
-            if (v.isConnected && v.readyState === 0) slideVideoGagal(v, v.dataset.fileId);
-          }, 15000);
-        } else {
-          v.pause();
-          v.currentTime = 0;
-        }
+      ytPlayers.forEach((p, i) => {
+        if (!p || typeof p.playVideo !== 'function') return;
+        try {
+          if (i === slideIndex) { p.mute(); p.playVideo(); }
+          else { p.pauseVideo(); }
+        } catch (e) {}
       });
     }
 
@@ -2200,42 +2253,21 @@
       pindahSlide(slideIndex + arah);
     }
 
-    // Foto berganti sendiri. Video berganti sendiri saat selesai diputar (lihat slideVideoSelesai).
     function aturTimerSlide() {
+      clearTimeout(slideTimer);
       clearInterval(slideTimer);
       if (slideTampil.length < 2) return;
       const aktif = slideTampil[slideIndex];
-      if (aktif?.kind === 'video') {
-        // Bila video ini tampil sebagai pemutar cadangan (tanpa penanda selesai), pindah setelah beberapa detik
-        if (!document.querySelector(`#slideTrack video[data-video-slide="${slideIndex}"]`)) {
-          slideTimer = setTimeout(() => geserSlide(1), SLIDE_VIDEO_CADANGAN_MS);
-        }
+      if (!aktif) return;
+      if (aktif.kind === 'youtube') {
+        // Video YouTube pindah sendiri saat selesai. Bila pemutarnya tidak muncul, tetap pindah setelah jeda.
+        if (!ytPlayers[slideIndex]) slideTimer = setTimeout(() => geserSlide(1), SLIDE_TAUTAN_DETIK);
         return;
       }
-      slideTimer = setInterval(() => pindahSlide(slideIndex + 1), SLIDE_FOTO_DETIK);
+      const durasi = aktif.kind === 'foto' ? SLIDE_FOTO_DETIK : SLIDE_TAUTAN_DETIK;
+      slideTimer = setTimeout(() => geserSlide(1), durasi);
     }
 
-    function slideVideoSelesai(el) {
-      if (slideTampil.length < 2) {
-        el.currentTime = 0;
-        el.play().catch(() => {});
-        return;
-      }
-      geserSlide(1);
-    }
-
-    // Bila browser tidak bisa memutar file langsung, pakai pemutar Drive sebagai cadangan
-    function slideVideoGagal(el, fileId) {
-      if (!el.isConnected) return;
-      el.outerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview" title="Video kegiatan" allow="autoplay; fullscreen" allowfullscreen class="w-full h-full border-0"></iframe>`;
-      const aktif = slideTampil[slideIndex];
-      if (aktif && aktif.fileId === fileId) {
-        clearInterval(slideTimer);
-        slideTimer = setTimeout(() => geserSlide(1), SLIDE_VIDEO_CADANGAN_MS);
-      }
-    }
-
-    // Dipertahankan untuk kompatibilitas: memutar slide tertentu
     function putarVideoSlide(i) {
       pindahSlide(i);
     }
@@ -2263,7 +2295,7 @@
         const hasil = await res.json();
         if (hasil.status !== 'ok' || !Array.isArray(hasil.fileIds)) return;
         const ada = new Set(hasil.fileIds);
-        const yatim = slideList.filter(s => !ada.has(s.fileId));
+        const yatim = slideList.filter(s => (s.kind === 'foto' || s.kind === 'video') && s.fileId && !ada.has(s.fileId));
         if (!yatim.length) return;
         const batch = writeBatch(db);
         yatim.forEach(s => batch.delete(doc(db, 'slides', s.id)));
@@ -2285,26 +2317,42 @@
       document.getElementById('modalSlide')?.classList.add('hidden');
     }
 
+    function thumbAdminSlide(s) {
+      if (s.kind === 'foto') return thumbSlide(s.fileId, 200);
+      if (s.kind === 'youtube') return `https://img.youtube.com/vi/${encodeURIComponent(s.youtubeId)}/mqdefault.jpg`;
+      return '';
+    }
+
+    function labelJenisSlide(s) {
+      return { foto: 'Foto', youtube: 'YouTube', tautan: 'Tautan', video: 'Video Drive (lama)' }[s.kind] || s.kind;
+    }
+
     function renderDaftarSlideAdmin() {
       const el = document.getElementById('slideDaftar');
       if (!el) return;
       if (!slideList.length) {
-        el.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Belum ada slide. Unggah foto atau video di atas.</p>';
+        el.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Belum ada slide. Tambahkan di atas.</p>';
         return;
       }
-      el.innerHTML = slideList.map((s, i) => `
+      el.innerHTML = slideList.map((s, i) => {
+        const thumb = thumbAdminSlide(s);
+        const gambar = thumb
+          ? `<img src="${esc(thumb)}" alt="" onerror="this.style.display='none'" class="w-16 h-12 rounded-lg object-cover bg-slate-100 shrink-0">`
+          : `<div class="w-16 h-12 rounded-lg bg-navy shrink-0"></div>`;
+        return `
         <div class="flex items-center gap-3 p-2.5 rounded-2xl border border-slate-200">
-          <img src="${thumbSlide(s.fileId, 200)}" alt="" onerror="this.style.display='none'" class="w-16 h-12 rounded-lg object-cover bg-slate-100 shrink-0">
+          ${gambar}
           <div class="min-w-0 flex-1">
             <input data-judul-id="${esc(s.id)}" value="${esc(s.judul || '')}" maxlength="100" placeholder="Judul singkat" class="w-full text-xs font-bold px-2 py-1 rounded-lg border border-slate-200">
-            <p class="text-[10px] text-slate-500 mt-0.5">${s.kind === 'video' ? 'Video' : 'Foto'} · urutan ${i + 1}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">${labelJenisSlide(s)} · urutan ${i + 1}</p>
           </div>
           <div class="flex flex-col gap-1 shrink-0">
             <button type="button" onclick="geserUrutanSlide(${i}, -1)" aria-label="Naikkan urutan" class="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg">&#9650;</button>
             <button type="button" onclick="geserUrutanSlide(${i}, 1)" aria-label="Turunkan urutan" class="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg">&#9660;</button>
           </div>
           <button type="button" onclick="hapusSlide(${i})" class="px-2.5 py-1.5 text-[11px] font-bold bg-rose-500 hover:bg-rose-600 text-white rounded-lg shrink-0">Hapus</button>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
 
     document.getElementById('slideDaftar')?.addEventListener('change', async (e) => {
@@ -2334,16 +2382,18 @@
 
     async function hapusSlide(i) {
       const s = slideList[i];
-      if (!s || !confirm('Hapus slide ini dari portal dan dari Google Drive?')) return;
+      if (!s || !confirm('Hapus slide ini dari portal' + (s.fileId ? ' dan dari Google Drive?' : '?'))) return;
       const status = document.getElementById('slideStatus');
       try {
         if (status) status.textContent = 'Menghapus...';
-        const res = await fetch(SLIDE_UPLOAD_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'delete', idToken: await currentUser.getIdToken(), fileId: s.fileId })
-        });
-        const hasil = await res.json();
-        if (hasil.status !== 'ok') throw new Error(hasil.message || 'Gagal menghapus file.');
+        if (s.fileId) {
+          const res = await fetch(SLIDE_UPLOAD_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete', idToken: await currentUser.getIdToken(), fileId: s.fileId })
+          });
+          const hasil = await res.json();
+          if (hasil.status !== 'ok') throw new Error(hasil.message || 'Gagal menghapus file.');
+        }
         await deleteDoc(doc(db, 'slides', s.id));
         showToast('Slide dihapus.');
       } catch (err) {
@@ -2382,21 +2432,32 @@
 
     async function unggahSlide() {
       if (!currentUser) return;
-      const file = document.getElementById('slideFile').files?.[0];
       const judul = document.getElementById('slideJudul').value.trim().slice(0, 100);
+      const linkInput = document.getElementById('slideLink');
+      const fileInput = document.getElementById('slideFile');
       const tombol = document.getElementById('slideUnggah');
       const status = document.getElementById('slideStatus');
-      if (!file) { showToast('Pilih foto atau video dulu.', 'info'); return; }
-      const isVideo = file.type.startsWith('video/');
-      if (!isVideo && !file.type.startsWith('image/')) { showToast('File harus foto atau video.', 'info'); return; }
-      if (isVideo && file.size > SLIDE_MAKS_VIDEO) { showToast('Video terlalu besar. Maksimal 36 MB.', 'info'); return; }
-      if (!isVideo && file.size > SLIDE_MAKS_FOTO) { showToast('Foto terlalu besar. Maksimal 10 MB.', 'info'); return; }
       tombol.disabled = true;
       try {
-        status.textContent = 'Menyiapkan file...';
-        const base64 = isVideo ? await bacaSebagaiDataUrl(file) : await kecilkanFotoSlide(file);
+        const link = linkInput.value.trim();
+        if (link) {
+          const tautan = parseLinkSlide(link);
+          if (!tautan) throw new Error('Link tidak dikenali. Tempel link YouTube atau alamat web lengkap.');
+          const urutan = slideList.reduce((m, s) => Math.max(m, Number(s.urutan) || 0), 0) + 1;
+          await addDoc(collection(db, 'slides'), { ...tautan, judul, urutan, createdAt: serverTimestamp() });
+          linkInput.value = '';
+          document.getElementById('slideJudul').value = '';
+          showToast('Slide berhasil ditambahkan.');
+          return;
+        }
+        const file = fileInput.files?.[0];
+        if (!file) throw new Error('Isi link atau pilih foto dulu.');
+        if (!file.type.startsWith('image/')) throw new Error('Untuk video, tempel link YouTube.');
+        if (file.size > SLIDE_MAKS_FOTO) throw new Error('Foto terlalu besar. Maksimal 10 MB.');
+        status.textContent = 'Menyiapkan foto...';
+        const base64 = await kecilkanFotoSlide(file);
         status.textContent = 'Mengunggah ke Google Drive...';
-        const nama = (file.name.replace(/\.[^.]+$/, '') || 'slide') + (isVideo ? '' : '.jpg');
+        const nama = (file.name.replace(/\.[^.]+$/, '') || 'slide') + '.jpg';
         const res = await fetch(SLIDE_UPLOAD_URL, {
           method: 'POST',
           body: JSON.stringify({ action: 'slide-upload', idToken: await currentUser.getIdToken(), base64, fileName: nama })
@@ -2405,14 +2466,12 @@
         if (hasil.status !== 'ok') throw new Error(hasil.message || 'Unggahan gagal.');
         status.textContent = 'Menyimpan ke daftar slide...';
         const urutan = slideList.reduce((m, s) => Math.max(m, Number(s.urutan) || 0), 0) + 1;
-        await addDoc(collection(db, 'slides'), {
-          fileId: hasil.fileId, kind: isVideo ? 'video' : 'foto', judul, urutan, createdAt: serverTimestamp()
-        });
-        document.getElementById('slideFile').value = '';
+        await addDoc(collection(db, 'slides'), { fileId: hasil.fileId, kind: 'foto', judul, urutan, createdAt: serverTimestamp() });
+        fileInput.value = '';
         document.getElementById('slideJudul').value = '';
         showToast('Slide berhasil ditambahkan.');
       } catch (err) {
-        showToast('Gagal mengunggah: ' + err.message, 'info');
+        showToast('Gagal menambahkan: ' + err.message, 'info');
       } finally {
         tombol.disabled = false;
         status.textContent = '';
