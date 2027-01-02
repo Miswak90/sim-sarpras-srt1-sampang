@@ -6354,6 +6354,24 @@
             </select>
             <button type="button" onclick="simpanKondisiPJ(${jsArg(a.id)})" class="px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold">Simpan</button>
           </div>
+          ${(Number(a.qty) || 1) > 1 && (a.seri || []).length ? `
+          <details class="group rounded-xl bg-white border border-slate-200">
+            <summary class="cursor-pointer list-none flex items-center justify-between px-3 py-2 text-xs font-bold text-navy [&::-webkit-details-marker]:hidden">
+              <span>Atur kondisi per unit (${esc(a.seri.length)} unit)</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+            </summary>
+            <div class="p-2 pt-0 space-y-2">
+              <p class="text-[10px] text-slate-500 px-1">Pilih kondisi untuk satu unit saja, lalu tekan Simpan di baris unit itu.</p>
+              ${a.seri.map((sn, idx) => `
+              <div class="flex items-center gap-2">
+                <span class="flex-1 min-w-0 font-mono text-[11px] font-bold text-navy truncate">${esc(sn)}</span>
+                <select id="unitPJKondSeri-${esc(a.id)}-${idx}" class="w-32 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px]">
+                  ${kondisiList.map(k => `<option ${((a.kondisiSeri || {})[sn] || a.condition) === k ? 'selected' : ''}>${k}</option>`).join('')}
+                </select>
+                <button type="button" onclick="simpanKondisiSeriPJ(${jsArg(a.id)}, ${idx})" class="px-2.5 py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold">Simpan</button>
+              </div>`).join('')}
+            </div>
+          </details>` : ''}
         </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">Belum ada aset di unit ini. Tambahkan lewat form di bawah.</p>');
 
       isiRuangKoordinator();
@@ -6385,6 +6403,22 @@
         showToast(`Kondisi ${aset.name} disimpan: ${kondisi}.`);
       } catch (err) {
         showToast('Gagal menyimpan kondisi: ' + (err.message || err), 'info');
+      }
+    }
+
+    // Kondisi satu unit dalam kelompok barang (nomor seri tertentu)
+    async function simpanKondisiSeriPJ(id, idx) {
+      const unit = unitPJSaya();
+      const aset = (appState.assets || []).find(a => a.id === id && a.unit === unit);
+      const sn = aset?.seri?.[idx];
+      const kondisi = document.getElementById(`unitPJKondSeri-${id}-${idx}`)?.value;
+      if (!aset || !sn || !kondisi) return showToast('Aset ini bukan milik unit Anda.', 'info');
+      try {
+        const kondisiSeri = { ...(aset.kondisiSeri || {}), [sn]: kondisi };
+        await updateDoc(doc(db, 'aset', id), { kondisiSeri, updatedAt: serverTimestamp(), updatedBy: currentUser.email || '' });
+        showToast(`Kondisi unit ${sn} disimpan: ${kondisi}.`);
+      } catch (err) {
+        showToast('Gagal menyimpan kondisi unit: ' + (err.message || err), 'info');
       }
     }
 
@@ -8596,7 +8630,7 @@
       openEditRequestModal, confirmEditRequest,
       openDeleteItemModal, confirmDeleteItem,
       submitIncoming, handleIncomingPhotoSelect, openDistribute, fillIncomingRooms, confirmDistribute, deleteAssetItem,
-      openEditAssetModal, confirmEditAsset, terimaAsetMenunggu, tolakAsetMenunggu,
+      openEditAssetModal, confirmEditAsset, terimaAsetMenunggu, tolakAsetMenunggu, simpanKondisiSeriPJ,
       selectManageUnit, submitNewUnit, editUnitItem, deleteUnitItem,
       submitNewRoom, editRoomItem, deleteRoomItem,
       syncRoomSuggestions

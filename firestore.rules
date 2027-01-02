@@ -127,8 +127,9 @@ service cloud.firestore {
         && kondisiValid(request.resource.data.condition)
         && request.resource.data.photoUrl == '');
       allow update: if isAdmin() || (isPJUnit(resource.data.unit)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['condition','updatedAt','updatedBy'])
-        && kondisiValid(request.resource.data.condition));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['condition','kondisiSeri','updatedAt','updatedBy'])
+        && kondisiValid(request.resource.data.condition)
+        && request.resource.data.get('kondisiSeri', {}) is map);
       allow delete: if isAdmin();
     }
 
