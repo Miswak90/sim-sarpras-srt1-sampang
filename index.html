@@ -1419,11 +1419,19 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
-            <select id="editDmgStatus" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+            <select id="editDmgStatus" required onchange="toggleHasilDmg()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
               <option value="Menunggu Cek">Menunggu Cek</option>
               <option value="Sedang Diperbaiki">Sedang Diperbaiki</option>
               <option value="Selesai">Selesai</option>
             </select>
+            <div id="editDmgHasilWrap" class="hidden mt-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Hasil penyelesaian</label>
+              <select id="editDmgHasil" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                <option value="">— Pilih hasil —</option>
+                <option value="Dapat diperbaiki">Dapat diperbaiki (unit kembali Baik)</option>
+                <option value="Tidak dapat diperbaiki">Tidak dapat diperbaiki</option>
+              </select>
+            </div>
           </div>
         </div>
         <div>
@@ -6844,7 +6852,23 @@
       document.getElementById('editAssetModal').classList.remove('hidden');
     }
 
-    // Menutup laporan: "Dapat diperbaiki" (barang kembali baik) atau "Tidak dapat diperbaiki" (selesai tanpa perbaikan)
+    function toggleHasilDmg() {
+      const selesai = document.getElementById('editDmgStatus')?.value === 'Selesai';
+      document.getElementById('editDmgHasilWrap')?.classList.toggle('hidden', !selesai);
+    }
+
+    // Jika "Dapat diperbaiki", hanya unit dengan nomor seri laporan yang menjadi Baik
+    async function terapkanHasilSelesai(lap, hasil) {
+      if (hasil !== 'Dapat diperbaiki') return '';
+      const seri = (String(lap.desc || '').match(/No\. seri:\s*(\S+)/) || [])[1];
+      const aset = seri ? (appState.assets || []).find(a => Array.isArray(a.seri) && a.seri.includes(seri)) : null;
+      if (!aset) return '';
+      const kondisiSeri = { ...(aset.kondisiSeri || {}), [seri]: 'Baik' };
+      await updateDoc(doc(db, 'aset', aset.id), { kondisiSeri, updatedAt: serverTimestamp(), updatedBy: currentUser.email || '' });
+      return ` Unit ${seri} kembali menjadi Baik.`;
+    }
+
+    // Menutup laporan dari kartu: "Dapat diperbaiki" atau "Tidak dapat diperbaiki"
     async function selesaikanLaporan(id, hasil) {
       if (!isAdminUser()) return showToast('Hanya Admin yang dapat menyelesaikan laporan.', 'info');
       const lap = appState.damages.find(d => d.id === id);
@@ -6852,18 +6876,8 @@
       if (!confirm(`Tandai laporan "${lap.title}" sebagai selesai (${hasil})?`)) return;
       try {
         await updateDoc(doc(db, 'laporan_kerusakan', id), { status: 'Selesai', penyelesaian: hasil, updatedAt: serverTimestamp() });
-        if (hasil === 'Dapat diperbaiki') {
-          const seri = (String(lap.desc || '').match(/No\. seri:\s*(\S+)/) || [])[1];
-          const aset = seri ? (appState.assets || []).find(a => Array.isArray(a.seri) && a.seri.includes(seri)) : null;
-          if (aset) {
-            // Hanya unit dengan nomor seri ini yang menjadi Baik; unit lain dalam kelompok tidak berubah
-            const kondisiSeri = { ...(aset.kondisiSeri || {}), [seri]: 'Baik' };
-            await updateDoc(doc(db, 'aset', aset.id), { kondisiSeri, updatedAt: serverTimestamp(), updatedBy: currentUser.email || '' });
-            showToast(`Laporan selesai. Unit ${seri} kembali menjadi Baik.`);
-            return;
-          }
-        }
-        showToast(`Laporan ditandai selesai: ${hasil}.`);
+        const info = await terapkanHasilSelesai(lap, hasil);
+        showToast(`Laporan selesai: ${hasil}.${info}`);
       } catch (err) {
         showToast('Gagal menyelesaikan laporan: ' + (err.message || err), 'info');
       }
@@ -6889,6 +6903,8 @@
       document.getElementById('editDmgTitle').value = item.title || '';
       document.getElementById('editDmgDesc').value = item.desc || '';
       document.getElementById('editDmgNote').value = item.adminNote || '';
+      document.getElementById('editDmgHasil').value = item.penyelesaian || '';
+      toggleHasilDmg();
       document.getElementById('editDamageModal').classList.remove('hidden');
     }
 
@@ -7426,7 +7442,7 @@
             <div class="flex flex-wrap gap-1.5">
               <button onclick="openDetailModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold">Detail</button>
               <button onclick="openEditDamageModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
-              ${d.status !== 'Selesai' && isAdminUser() ? `
+              ${(d.status !== 'Selesai' || !d.penyelesaian) && isAdminUser() ? `
               <button onclick="selesaikanLaporan(${jsArg(d.id)}, 'Dapat diperbaiki')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">Selesai: dapat diperbaiki</button>
               <button onclick="selesaikanLaporan(${jsArg(d.id)}, 'Tidak dapat diperbaiki')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">Selesai: tidak dapat diperbaiki</button>` : ''}
               <button onclick="openDeleteItemModal('laporan_kerusakan',${jsArg(d.id)},${jsArg(d.title)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
@@ -7585,21 +7601,26 @@
         room = pickRoom(unit, room);
         if (room === null) return;
       }
+      const statusBaru = document.getElementById('editDmgStatus').value;
+      const hasilBaru = document.getElementById('editDmgHasil').value;
+      if (statusBaru === 'Selesai' && !hasilBaru) return showToast('Pilih hasil penyelesaian: dapat diperbaiki atau tidak dapat diperbaiki.', 'info');
       try {
         await updateDoc(doc(db, 'laporan_kerusakan', pendingEditDamageId), {
           unit,
           room,
-          status: document.getElementById('editDmgStatus').value,
+          status: statusBaru,
+          penyelesaian: statusBaru === 'Selesai' ? hasilBaru : '',
           title,
           desc: document.getElementById('editDmgDesc').value.trim(),
           adminNote: document.getElementById('editDmgNote').value.trim(),
           updatedAt: serverTimestamp()
         });
+        const info = statusBaru === 'Selesai' && existing ? await terapkanHasilSelesai(existing, hasilBaru) : '';
         if (existing?.photoUrl) {
           await renamePhotoInGoogleDrive(existing.photoUrl, `kerusakan_${unit}_${title}.jpg`, unit, room);
         }
         closeModal('editDamageModal');
-        showToast('Laporan & nama file di Google Drive berhasil diperbarui.');
+        showToast('Laporan & nama file di Google Drive berhasil diperbarui.' + info);
       } catch (err) {
         showToast('Gagal mengedit laporan: ' + err.message, 'info');
       }
@@ -8472,7 +8493,7 @@
       setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, aturRuangLainnyaPJ, renderKategoriPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
-      switchMobileTab, updateDamageStatus, selesaikanLaporan, openDetailModal, openApprovalModal,
+      switchMobileTab, updateDamageStatus, selesaikanLaporan, toggleHasilDmg, openDetailModal, openApprovalModal,
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg, aturRuangLainnyaReq,
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
