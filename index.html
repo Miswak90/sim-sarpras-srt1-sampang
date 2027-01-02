@@ -6004,7 +6004,9 @@
       const pjUid = (appState.unitPJ || {})[a.unit];
       const pj = pjUid ? namaUntuk(pjUid) : '';
       const tgl = a.createdAt?.toDate?.()?.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) || '-';
-      const kondisiCls = a.condition === 'Baik' ? 'bg-emerald-100 text-emerald-800' : (a.condition === 'Rusak Berat' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+      // Kondisi per unit: pakai kondisi unit itu bila sudah pernah diselesaikan lewat laporan, jika tidak ikut kondisi kelompok
+      const kondisiUnit = sn => (a.kondisiSeri || {})[sn] || a.condition || '-';
+      const kelasKondisi = k => k === 'Baik' ? 'bg-emerald-100 text-emerald-800' : (k === 'Rusak Berat' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
       const baris = (seriList.length ? seriList : Array.from({ length: Number(a.qty) || 1 }, () => '-')).map((sn, i) => `
         <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200 bg-white">
           <div class="min-w-0">
@@ -6012,7 +6014,7 @@
             <p class="font-mono text-xs font-bold text-navy break-all">${esc(sn)}</p>
             <p class="text-[11px] text-slate-500 mt-0.5">${esc(lokasi)} · dicatat ${esc(tgl)}</p>
           </div>
-          <span class="shrink-0 px-2.5 py-1 rounded-full ${kondisiCls} text-[10px] font-bold">${esc(a.condition || '-')}</span>
+          <span class="shrink-0 px-2.5 py-1 rounded-full ${kelasKondisi(kondisiUnit(sn))} text-[10px] font-bold">${esc(kondisiUnit(sn))}</span>
         </div>`).join('');
       const labels = seriList.map(sn => ({ name: a.name, code: sn, perolehan: '', pj, lokasi, url: asetUrl(sn, a.name, { lok: lokasi, pj, jn: 'tetap' }) }));
       const wrap = document.createElement('div');
@@ -6842,6 +6844,31 @@
       document.getElementById('editAssetModal').classList.remove('hidden');
     }
 
+    // Menutup laporan: "Dapat diperbaiki" (barang kembali baik) atau "Tidak dapat diperbaiki" (selesai tanpa perbaikan)
+    async function selesaikanLaporan(id, hasil) {
+      if (!isAdminUser()) return showToast('Hanya Admin yang dapat menyelesaikan laporan.', 'info');
+      const lap = appState.damages.find(d => d.id === id);
+      if (!lap) return;
+      if (!confirm(`Tandai laporan "${lap.title}" sebagai selesai (${hasil})?`)) return;
+      try {
+        await updateDoc(doc(db, 'laporan_kerusakan', id), { status: 'Selesai', penyelesaian: hasil, updatedAt: serverTimestamp() });
+        if (hasil === 'Dapat diperbaiki') {
+          const seri = (String(lap.desc || '').match(/No\. seri:\s*(\S+)/) || [])[1];
+          const aset = seri ? (appState.assets || []).find(a => Array.isArray(a.seri) && a.seri.includes(seri)) : null;
+          if (aset) {
+            // Hanya unit dengan nomor seri ini yang menjadi Baik; unit lain dalam kelompok tidak berubah
+            const kondisiSeri = { ...(aset.kondisiSeri || {}), [seri]: 'Baik' };
+            await updateDoc(doc(db, 'aset', aset.id), { kondisiSeri, updatedAt: serverTimestamp(), updatedBy: currentUser.email || '' });
+            showToast(`Laporan selesai. Unit ${seri} kembali menjadi Baik.`);
+            return;
+          }
+        }
+        showToast(`Laporan ditandai selesai: ${hasil}.`);
+      } catch (err) {
+        showToast('Gagal menyelesaikan laporan: ' + (err.message || err), 'info');
+      }
+    }
+
     async function updateDamageStatus(id, status) {
       if (!isAdminUser()) return showToast('Hanya Admin yang dapat mengubah status.', 'info');
       try {
@@ -7394,10 +7421,14 @@
         dmgList.innerHTML = damages.length ? damagesUrut.map(d => `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
             <div class="flex justify-between gap-2"><span class="font-bold text-navy">${esc(d.title)}</span><span class="flex gap-1 shrink-0">${badgeKategori(d.kategori)}<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${esc(d.status)}</span></span></div>
+            ${d.penyelesaian ? `<p class="text-[11px] font-bold ${d.penyelesaian === 'Dapat diperbaiki' ? 'text-emerald-700' : 'text-slate-600'}">Hasil: ${esc(d.penyelesaian)}</p>` : ''}
             <p class="text-[11px] text-slate-500">${esc(d.unit)}${d.room ? ' · ' + esc(d.room) : ''} · ${d.time}</p>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="openDetailModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold">Detail</button>
               <button onclick="openEditDamageModal(${jsArg(d.id)})" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Edit</button>
+              ${d.status !== 'Selesai' && isAdminUser() ? `
+              <button onclick="selesaikanLaporan(${jsArg(d.id)}, 'Dapat diperbaiki')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">Selesai: dapat diperbaiki</button>
+              <button onclick="selesaikanLaporan(${jsArg(d.id)}, 'Tidak dapat diperbaiki')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">Selesai: tidak dapat diperbaiki</button>` : ''}
               <button onclick="openDeleteItemModal('laporan_kerusakan',${jsArg(d.id)},${jsArg(d.title)})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
             </div>
           </div>
@@ -7693,6 +7724,7 @@
               kategori: data.kategori || '',
               status: data.status || 'Menunggu Cek',
               adminNote: data.adminNote || '',
+              penyelesaian: data.penyelesaian || '',
               sortTime: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0
             };
           });
@@ -8440,7 +8472,7 @@
       setUnitPJ, aturUnitPJForm, simpanKondisiPJ, simpanStatusPJ, tambahAsetPJ, aturRuangLainnyaPJ, renderKategoriPJ, printBAST, hapusPemakaian, isiDataPakai, tambahRuanganDariForm, refreshLokasiOptions, pickPenerimaUser, openEditDistribution, saveDistributionEdit, deleteDistribution, submitIncoming, handleIncomingPhotoSelect, openEditIncoming, saveIncomingEdit, deleteIncoming, openDistribute, fillIncomingRooms, confirmDistribute,
       switchAppMode, setHeaderActiveTab, openUsersMenu, openPortalAction, filterPortalUnit, setPortalTab,
       handleUnitFilter, setActiveSidebar, scrollToSection, showToast,
-      switchMobileTab, updateDamageStatus, openDetailModal, openApprovalModal,
+      switchMobileTab, updateDamageStatus, selesaikanLaporan, openDetailModal, openApprovalModal,
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg, aturRuangLainnyaReq,
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
