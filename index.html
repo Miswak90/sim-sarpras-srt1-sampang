@@ -2245,6 +2245,7 @@
         b.className = `h-2 rounded-full transition-all ${k === slideIndex ? 'w-6 bg-gold' : 'w-2 bg-slate-400'}`;
       });
       mainkanVideoSlide();
+      if (slideTampil[slideIndex]?.kind === 'video') tampilkanPemutarDrive(slideIndex);
       aturTimerSlide();
     }
 
@@ -2283,17 +2284,19 @@
       slideTimer = setTimeout(() => geserSlide(1), durasi);
     }
 
-    // Video dari Drive diputar di pemutar Drive. Pergantian otomatis dihentikan agar video bisa ditonton.
-    function putarVideoSlide(i) {
+    // Pemutar Drive langsung dibuka untuk slide video yang sedang tampil (cukup klik tombol putar di pemutar Drive)
+    function tampilkanPemutarDrive(i) {
       const s = slideTampil[i];
       const box = document.querySelector(`#slideTrack [data-slide="${i}"] [data-drive-box]`);
-      if (!s || !box || i !== slideIndex) return;
+      if (!s || !box || box.dataset.asli) return;
       box.dataset.asli = box.innerHTML;
       box.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(s.fileId)}/preview" title="${esc(s.judul || 'Video kegiatan')}" allow="autoplay; fullscreen" allowfullscreen class="w-full h-full border-0"></iframe>`;
-      clearTimeout(slideTimer);
-      clearInterval(slideTimer);
-      // Slide pindah setelah video selesai (durasi dari file + 1 detik)
-      slideTimer = setTimeout(() => geserSlide(1), (Number(s.durasi) || 60) * 1000);
+    }
+
+    // Tombol putar di gambar awal (untuk slide yang belum aktif) membuka slide itu
+    function putarVideoSlide(i) {
+      if (i !== slideIndex) { pindahSlide(i); return; }
+      tampilkanPemutarDrive(i);
     }
 
     (function pasangSwipeSlide() {
