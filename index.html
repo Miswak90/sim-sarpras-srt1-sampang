@@ -627,6 +627,10 @@
                   <p class="text-[11px] text-slate-500">Isi nomor surat jalan atau unggah foto bukti, minimal salah satu.</p>
                 </div>
                 <select id="incKategori" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
+                <details class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                  <summary class="text-[11px] font-bold text-navy cursor-pointer">Panduan Kode Barang (lihat kategori)</summary>
+                  <div class="overflow-x-auto mt-2"><table class="w-full text-[10px]"><tbody id="panduanKodeList"></tbody></table></div>
+                </details>
                 <div data-admin-only class="space-y-1.5">
                   <select id="incJenis" onchange="aturJenisIncoming()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                     <option value="">Jenis barang (wajib)</option>
@@ -641,10 +645,6 @@
                   <option value="PPK">PPK</option>
                   <option value="Bendahara">Bendahara</option>
                 </select>
-                <details class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
-                  <summary class="text-[11px] font-bold text-navy cursor-pointer">Panduan Kode Barang (lihat kategori)</summary>
-                  <div class="overflow-x-auto mt-2"><table class="w-full text-[10px]"><tbody id="panduanKodeList"></tbody></table></div>
-                </details>
                 <input id="incName" required maxlength="120" placeholder="Nama barang (mis: Kursi siswa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />                <div class="grid grid-cols-2 gap-2">
                   <input id="incQty" type="number" min="1" required placeholder="Jumlah" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
                   <input id="incDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
