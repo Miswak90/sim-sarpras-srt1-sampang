@@ -5994,6 +5994,60 @@
       if (tombol) bukaNotifAdmin(tombol.dataset.aksi);
     });
 
+    // Detail satu barang: setiap unit (nomor seri), lokasi, penanggung jawab, dan cetak label
+    function bukaDetailAset(id) {
+      const a = (appState.assets || []).find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('detailAsetModal')?.remove();
+      const seriList = Array.isArray(a.seri) && a.seri.length ? a.seri : [];
+      const lokasi = `${a.unit || '-'}${a.room ? ' / ' + a.room : ''}`;
+      const pjUid = (appState.unitPJ || {})[a.unit];
+      const pj = pjUid ? namaUntuk(pjUid) : '';
+      const tgl = a.createdAt?.toDate?.()?.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) || '-';
+      const kondisiCls = a.condition === 'Baik' ? 'bg-emerald-100 text-emerald-800' : (a.condition === 'Rusak Berat' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+      const baris = (seriList.length ? seriList : Array.from({ length: Number(a.qty) || 1 }, () => '-')).map((sn, i) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200 bg-white">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Unit ${i + 1}</p>
+            <p class="font-mono text-xs font-bold text-navy break-all">${esc(sn)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${esc(lokasi)} · dicatat ${esc(tgl)}</p>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-full ${kondisiCls} text-[10px] font-bold">${esc(a.condition || '-')}</span>
+        </div>`).join('');
+      const labels = seriList.map(sn => ({ name: a.name, code: sn, perolehan: '', pj, lokasi, url: asetUrl(sn, a.name, { lok: lokasi, pj, jn: 'tetap' }) }));
+      const wrap = document.createElement('div');
+      wrap.id = 'detailAsetModal';
+      wrap.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+      wrap.innerHTML = `<div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Detail aset tetap</p>
+              <h3 class="text-base font-black text-navy break-words">${esc(a.name)}</h3>
+              <p class="font-mono text-[11px] text-slate-500">${esc(a.kode || '-')}</p>
+            </div>
+            <button type="button" data-act="tutup" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-2">×</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-xl bg-navy text-white p-3"><p class="text-[10px] uppercase tracking-wider text-white/60">Jumlah</p><p class="text-xl font-black">${esc(a.qty)}</p></div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 col-span-2"><p class="text-[10px] uppercase tracking-wider text-slate-500">Lokasi</p><p class="text-xs font-bold text-navy break-words">${esc(lokasi)}</p></div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 col-span-3"><p class="text-[10px] uppercase tracking-wider text-slate-500">Penanggung jawab</p><p class="text-xs font-bold text-navy">${esc(pj || 'Belum ditunjuk')}</p></div>
+          </div>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Daftar unit</p>
+          <div class="space-y-2">${baris}</div>
+          <div class="flex gap-2 pt-1">
+            ${labels.length ? '<button type="button" data-act="label" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold">Cetak label semua unit</button>' : ''}
+            <button type="button" data-act="tutup" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tutup</button>
+          </div>
+        </div>`;
+      wrap.addEventListener('click', e => {
+        const tombol = e.target.closest('button[data-act]');
+        if (!tombol) return;
+        wrap.remove();
+        if (tombol.dataset.act === 'label') openLabelMenu(labels);
+      });
+      document.body.appendChild(wrap);
+    }
+
     let tetapUnitDipilih = '', tetapRuangDipilih = '';
     function pilihTetapUnit(nama) { tetapUnitDipilih = nama; tetapRuangDipilih = ''; renderAsetTetapRuang(); }
     function pilihTetapRuang(nama) { tetapRuangDipilih = nama; renderAsetTetapRuang(); }
@@ -6073,6 +6127,7 @@
             <dt class="text-slate-500">No. seri</dt><dd class="font-mono font-semibold text-slate-800 truncate">${esc(seriRentang(a))}</dd>
             ${tglCatat(a) ? `<dt class="text-slate-500">Dicatat</dt><dd class="font-semibold text-slate-800">${esc(tglCatat(a))}</dd>` : ''}
           </dl>
+          <button type="button" onclick="bukaDetailAset('${esc(a.id)}')" class="mt-3 w-full py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy text-xs font-bold">Lihat detail ${esc(a.qty)} unit</button>
         </article>`;
       }).join('') : `
         <div class="sm:col-span-2 xl:col-span-3 rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center">
@@ -8390,7 +8445,7 @@
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya, geserFotoEdit, tengahkanFotoEdit, geserSlide, pindahSlide, putarVideoSlide, bukaModalSlide, tutupModalSlide, unggahSlide, geserUrutanSlide, hapusSlide, slideFotoRusak,
-      handleDamagePhotoSelect, openExportModal, bukaMenuEkspor, unduhBagianEkspor, pilihTetapUnit, pilihTetapRuang, laporKondisiTetap,
+      handleDamagePhotoSelect, openExportModal, bukaMenuEkspor, unduhBagianEkspor, pilihTetapUnit, pilihTetapRuang, laporKondisiTetap, bukaDetailAset,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
       openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin, ajukanPermintaanHabis, serahkanPermintaanHabis, setJenisPengajuan, cetakPosterPermintaanHabis, bukaAjukanDariQrHabis, aturJenisIncoming, tolakPermintaanHabis,
