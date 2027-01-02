@@ -2097,6 +2097,9 @@
     let slideTimer = null;
     let slideVideoAktif = false;
     let slideSwipeX = null;
+    let slideTampil = [];
+    let slideRusakSet = new Set();
+    let slideBersihSudah = false;
 
     function thumbSlide(fileId, lebar) {
       return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${lebar}`;
@@ -2108,6 +2111,7 @@
         slideList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderSlidePortal();
         renderDaftarSlideAdmin();
+        if (!slideBersihSudah && isAdminUser()) { slideBersihSudah = true; bersihkanSlideYatim(); }
       }, (err) => console.warn('Slide:', err.message));
     }
 
@@ -2115,27 +2119,36 @@
       const wrap = document.getElementById('slidePortalWrap');
       const track = document.getElementById('slideTrack');
       if (!wrap || !track) return;
-      if (!slideList.length) {
+      slideTampil = slideList.filter(s => !slideRusakSet.has(s.fileId));
+      if (!slideTampil.length) {
         wrap.classList.add('hidden');
         clearInterval(slideTimer);
         track.innerHTML = '';
         return;
       }
       wrap.classList.remove('hidden');
-      slideIndex = Math.min(slideIndex, slideList.length - 1);
-      track.innerHTML = slideList.map((s, i) => {
+      slideIndex = Math.min(slideIndex, slideTampil.length - 1);
+      track.innerHTML = slideTampil.map((s, i) => {
         const judul = esc(s.judul || (s.kind === 'video' ? 'Video kegiatan' : 'Foto kegiatan'));
-        const gambar = `<img src="${thumbSlide(s.fileId, 1280)}" alt="${judul}" loading="lazy" onerror="this.style.display='none'" class="w-full h-full object-cover">`;
+        // Foto yang filenya sudah hilang di Drive disembunyikan; video tidak, karena thumbnail-nya bisa kosong
+        const saatRusak = s.kind === 'video' ? '' : ` onerror="slideFotoRusak('${esc(s.fileId)}')"`;
+        const gambar = `<img src="${thumbSlide(s.fileId, 1280)}" alt="${judul}" loading="lazy"${saatRusak} class="w-full h-full object-cover">`;
         const tombolPutar = s.kind === 'video'
           ? `<button type="button" onclick="putarVideoSlide(${i})" aria-label="Putar video" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-white/90 hover:bg-white text-navy-dark text-2xl flex items-center justify-center shadow-lg">&#9654;</button>`
           : '';
         const keterangan = s.judul ? `<p class="absolute left-0 right-0 bottom-0 px-5 py-3 bg-gradient-to-t from-black/70 to-transparent text-white text-sm font-bold">${esc(s.judul)}</p>` : '';
         return `<div class="relative shrink-0 w-full h-full" data-slide="${i}">${gambar}${tombolPutar}${keterangan}</div>`;
       }).join('');
-      document.getElementById('slideDots').innerHTML = slideList.length > 1
-        ? slideList.map((s, i) => `<button type="button" onclick="pindahSlide(${i})" aria-label="Slide ${i + 1}" class="h-2 rounded-full transition-all ${i === slideIndex ? 'w-6 bg-gold' : 'w-2 bg-slate-400'}"></button>`).join('')
+      document.getElementById('slideDots').innerHTML = slideTampil.length > 1
+        ? slideTampil.map((s, i) => `<button type="button" onclick="pindahSlide(${i})" aria-label="Slide ${i + 1}" class="h-2 rounded-full transition-all ${i === slideIndex ? 'w-6 bg-gold' : 'w-2 bg-slate-400'}"></button>`).join('')
         : '';
       pindahSlide(slideIndex, true);
+    }
+
+    function slideFotoRusak(fileId) {
+      if (slideRusakSet.has(fileId)) return;
+      slideRusakSet.add(fileId);
+      renderSlidePortal();
     }
 
     function kembalikanSlideVideo() {
@@ -2146,8 +2159,8 @@
     }
 
     function pindahSlide(i, tanpaAnimasi) {
-      if (!slideList.length) return;
-      const n = slideList.length;
+      if (!slideTampil.length) return;
+      const n = slideTampil.length;
       kembalikanSlideVideo();
       slideIndex = ((i % n) + n) % n;
       const track = document.getElementById('slideTrack');
@@ -2170,13 +2183,13 @@
     // Foto berganti sendiri setiap 5 detik. Video tidak berpindah sendiri: diputar dengan tombol Putar.
     function aturTimerSlide() {
       clearInterval(slideTimer);
-      if (slideList.length < 2 || slideVideoAktif) return;
-      if (slideList[slideIndex]?.kind === 'video') return;
+      if (slideTampil.length < 2 || slideVideoAktif) return;
+      if (slideTampil[slideIndex]?.kind === 'video') return;
       slideTimer = setInterval(() => pindahSlide(slideIndex + 1), 5000);
     }
 
     function putarVideoSlide(i) {
-      const s = slideList[i];
+      const s = slideTampil[i];
       const el = document.querySelector(`#slideTrack [data-slide="${i}"]`);
       if (!s || !el) return;
       el.dataset.asli = el.innerHTML;
@@ -2197,10 +2210,33 @@
       });
     })();
 
+    // Membuang slide yang filenya sudah tidak ada di folder Slide Portal (misalnya dihapus langsung di Drive)
+    async function bersihkanSlideYatim() {
+      if (!currentUser || !isAdminUser() || !slideList.length) return;
+      try {
+        const res = await fetch(SLIDE_UPLOAD_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'slide-list', idToken: await currentUser.getIdToken() })
+        });
+        const hasil = await res.json();
+        if (hasil.status !== 'ok' || !Array.isArray(hasil.fileIds)) return;
+        const ada = new Set(hasil.fileIds);
+        const yatim = slideList.filter(s => !ada.has(s.fileId));
+        if (!yatim.length) return;
+        const batch = writeBatch(db);
+        yatim.forEach(s => batch.delete(doc(db, 'slides', s.id)));
+        await batch.commit();
+        showToast(yatim.length + ' slide dibuang karena filenya sudah tidak ada di Drive.');
+      } catch (err) {
+        console.warn('Bersih slide:', err.message);
+      }
+    }
+
     // ----- Kelola slide (admin) -----
     function bukaModalSlide() {
       document.getElementById('modalSlide')?.classList.remove('hidden');
       renderDaftarSlideAdmin();
+      bersihkanSlideYatim();
     }
 
     function tutupModalSlide() {
@@ -7734,7 +7770,7 @@
       confirmApprovalAction, closeModal, submitMobileDamage, submitMobileRequest, pindahUrutanUnit, pindahUrutanRuang, aturRuangLainnyaDmg, aturRuangLainnyaReq,
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
-      openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya, geserFotoEdit, tengahkanFotoEdit, geserSlide, pindahSlide, putarVideoSlide, bukaModalSlide, tutupModalSlide, unggahSlide, geserUrutanSlide, hapusSlide,
+      openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya, geserFotoEdit, tengahkanFotoEdit, geserSlide, pindahSlide, putarVideoSlide, bukaModalSlide, tutupModalSlide, unggahSlide, geserUrutanSlide, hapusSlide, slideFotoRusak,
       handleDamagePhotoSelect, openExportModal, exportDataToCSV,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
