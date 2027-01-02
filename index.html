@@ -2132,7 +2132,8 @@
         const judul = esc(s.judul || (s.kind === 'video' ? 'Video kegiatan' : 'Foto kegiatan'));
         // Foto yang filenya sudah hilang di Drive disembunyikan; video tidak, karena thumbnail-nya bisa kosong
         const saatRusak = s.kind === 'video' ? '' : ` onerror="slideFotoRusak('${esc(s.fileId)}')"`;
-        const gambar = `<img src="${thumbSlide(s.fileId, 1280)}" alt="${judul}" loading="lazy"${saatRusak} class="w-full h-full object-cover">`;
+        const sumber = s.kind === 'video' ? thumbSlide(s.fileId, 1280) : `https://lh3.googleusercontent.com/d/${encodeURIComponent(s.fileId)}=w2400`;
+        const gambar = `<img src="${sumber}" alt="${judul}" loading="lazy" decoding="async"${saatRusak} class="w-full h-full object-cover">`;
         const tombolPutar = s.kind === 'video'
           ? `<button type="button" onclick="putarVideoSlide(${i})" aria-label="Putar video" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-white/90 hover:bg-white text-navy-dark text-2xl flex items-center justify-center shadow-lg">&#9654;</button>`
           : '';
@@ -2325,13 +2326,13 @@
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
-          const skala = Math.min(1, 1600 / Math.max(img.width, img.height));
+          const skala = Math.min(1, 2400 / Math.max(img.width, img.height));
           const kanvas = document.createElement('canvas');
           kanvas.width = Math.round(img.width * skala);
           kanvas.height = Math.round(img.height * skala);
           kanvas.getContext('2d').drawImage(img, 0, 0, kanvas.width, kanvas.height);
           URL.revokeObjectURL(url);
-          resolve(kanvas.toDataURL('image/jpeg', 0.85));
+          resolve(kanvas.toDataURL('image/jpeg', 0.9));
         };
         img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Foto tidak bisa dibuka. Coba format JPG atau PNG.')); };
         img.src = url;
