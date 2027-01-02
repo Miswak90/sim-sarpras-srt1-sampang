@@ -634,8 +634,7 @@
                 <div data-admin-only class="space-y-1.5">
                   <select id="incJenis" onchange="aturJenisIncoming()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                     <option value="">Jenis barang (wajib)</option>
-                    <option value="aset">Aset bergerak (sering dipinjam dan dikembalikan)</option>
-                    <option value="aset_tetap">Aset tetap (menetap di unit dan ruang)</option>
+                    <option value="aset">Aset (barang tahan lama, diberi QR per unit)</option>
                     <option value="habis_pakai">Barang habis pakai (stok, diminta lewat QR)</option>
                   </select>
                   <select id="incSatuanAdmin" class="hidden w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"></select>
@@ -3309,7 +3308,7 @@
           photoUrl = await uploadPhotoToGoogleDrive(dataUrl, `barang_masuk_${name}_${date}.jpg`, '', '', judul);
         }
         await addDoc(collection(db, 'barang_masuk'), {
-          name, kategori, jenisAset: jenisAdmin === 'aset_tetap' ? 'tetap' : 'bergerak', ...(jenisAdmin === 'habis_pakai' ? { verifikasi: 'habis_pakai', satuan: satuanAdmin, remaining: qty, pemakaian: [] } : {}), ...(sumberPengadaan ? (bendaharaExtra ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga, totalHarga: bendaharaExtra.harga * qty } : { sumberPengadaan }) : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
+          name, kategori, ...(jenisAdmin === 'habis_pakai' ? { verifikasi: 'habis_pakai', satuan: satuanAdmin, remaining: qty, pemakaian: [] } : {}), ...(sumberPengadaan ? (bendaharaExtra ? { sumberPengadaan, verifikasi: 'menunggu', pengadaan: bendaharaExtra.pengadaan, satuan: bendaharaExtra.satuan, harga: bendaharaExtra.harga, totalHarga: bendaharaExtra.harga * qty } : { sumberPengadaan }) : {}), kode: '', serialNext: 1, qty, remaining: qty, date,
           supplier: sumberPengadaan ? 'Bendahara' : v('incSupplier'), suratJalan: sumberPengadaan ? (suratJalan || '-') : suratJalan, photoUrl,
           note: '', unitLokasi, lokasi, distributions: [],
           createdAt: serverTimestamp(), createdBy: currentUser.email || ''
@@ -4202,6 +4201,12 @@
       row.querySelector('.inc-sisa').textContent = item ? `sisa ${item.remaining}` : '';
       const q = row.querySelector('.inc-qty');
       if (item) { q.max = item.remaining; if (!q.value) q.value = item.remaining; }
+      if (item && !jenisSerahTerimaPilih.has(item.id)) {
+        pilihJenisAsetSerahTerima(item).then(jenis => {
+          if (jenis) jenisSerahTerimaPilih.set(item.id, jenis);
+          else { sel.value = ''; row.querySelector('.inc-sisa').textContent = ''; }
+        });
+      }
     }
 
     function handleIncRowPhoto(input) {
@@ -4436,8 +4441,7 @@
             <p class="text-[11px] text-slate-500">Kategori ${esc(i.kategori)} · Pengadaan: ${esc(i.pengadaan || '-')} · Tanggal ${esc(i.date)}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
-            <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'aset')" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Jadikan Aset Bergerak</button>
-            <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'aset_tetap')" class="flex-1 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">Jadikan Aset Tetap</button>
+            <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'aset')" class="flex-1 py-2 rounded-xl bg-navy text-white text-xs font-bold">Jadikan Aset</button>
             <button type="button" onclick="verifikasiBarang(${jsArg(i.id)}, 'habis_pakai')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Barang Habis Pakai</button>
           </div>
         </div>`).join('');
@@ -4445,11 +4449,10 @@
 
     async function verifikasiBarang(id, jenis) {
       if (!isAdminUser()) return showToast('Hanya Admin yang dapat memverifikasi barang.', 'info');
-      if (!['aset', 'aset_tetap', 'habis_pakai'].includes(jenis)) return;
-      const data = jenis === 'habis_pakai' ? { verifikasi: 'habis_pakai' } : { verifikasi: 'aset', jenisAset: jenis === 'aset_tetap' ? 'tetap' : 'bergerak' };
+      if (!['aset', 'habis_pakai'].includes(jenis)) return;
       try {
-        await updateDoc(doc(db, 'barang_masuk', id), { ...data, verifiedBy: currentUser.email || '', verifiedAt: serverTimestamp() });
-        showToast(jenis === 'habis_pakai' ? 'Diverifikasi sebagai barang habis pakai.' : `Diverifikasi sebagai aset ${jenis === 'aset_tetap' ? 'tetap' : 'bergerak'}. Silakan salurkan ke unit.`);
+        await updateDoc(doc(db, 'barang_masuk', id), { verifikasi: jenis, verifiedBy: currentUser.email || '', verifiedAt: serverTimestamp() });
+        showToast(jenis === 'aset' ? 'Diverifikasi sebagai aset. Silakan salurkan ke unit.' : 'Diverifikasi sebagai barang habis pakai.');
       } catch (err) {
         showToast('Verifikasi gagal: ' + (err.message || err), 'info');
       }
@@ -4799,7 +4802,7 @@
           <div class="flex items-start gap-3">
             ${photo ? `<img src="${photo}" alt="Bukti" class="w-14 h-14 rounded-xl object-cover shrink-0" />` : ''}
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-navy">${esc(i.name)} ${!habis ? (i.jenisAset === 'tetap' ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-slate-700 text-white text-[10px] font-black align-middle">Aset tetap</span>' : '<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black align-middle">Aset bergerak</span>') : ''} ${habis ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-black align-middle">Habis pakai</span>' : ''}${habis && stokMenipis(i) ? BADGE_MENIPIS : ''} <span class="font-semibold text-slate-500">· sisa ${esc(i.remaining)} dari ${esc(i.qty)}</span></p>
+              <p class="text-xs font-bold text-navy">${esc(i.name)} ${!habis && i.jenisAset ? (i.jenisAset === 'tetap' ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-slate-700 text-white text-[10px] font-black align-middle">Aset tetap</span>' : '<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black align-middle">Aset bergerak</span>') : ''} ${habis ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-black align-middle">Habis pakai</span>' : ''}${habis && stokMenipis(i) ? BADGE_MENIPIS : ''} <span class="font-semibold text-slate-500">· sisa ${esc(i.remaining)} dari ${esc(i.qty)}</span></p>
               <p class="text-[11px] text-slate-500">Masuk ${esc(i.date)} (${days} hari lalu)${i.supplier ? ' · ' + esc(i.supplier) : ''}${i.sumberPengadaan ? ' · Sumber: ' + esc(i.sumberPengadaan) : ''}${i.pengadaan ? ' · Pengadaan: ' + esc(i.pengadaan) : ''}${i.satuan ? ' · ' + esc(i.satuan) : ''}${i.harga != null ? ' · Rp ' + Number(i.harga).toLocaleString('id-ID') : ''}</p>
               <p class="text-[11px] text-slate-500">${i.suratJalan ? 'Surat jalan: ' + esc(i.suratJalan) : 'Tanpa nomor surat jalan'}</p>
               ${i.lokasi ? `<p class="text-[11px] text-slate-500">Lokasi: ${esc(i.unitLokasi ? i.unitLokasi + ' · ' : '')}${esc(i.lokasi)}</p>` : ''}
@@ -4828,10 +4831,47 @@
       }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Tidak ada barang yang menunggu disalurkan.</p>';
     }
 
-    function openDistribute(id) {
+    // Jenis aset dipilih saat serah terima, sebelum form diisi. Tidak ada pilihan jenis di form barang masuk.
+    const jenisSerahTerimaPilih = new Map();
+
+    function pilihJenisAsetSerahTerima(item) {
+      return new Promise(resolve => {
+        document.getElementById('jenisAsetModal')?.remove();
+        const sekarang = item.jenisAset === 'tetap' ? 'tetap' : (item.jenisAset === 'bergerak' ? 'bergerak' : '');
+        const wrap = document.createElement('div');
+        wrap.id = 'jenisAsetModal';
+        wrap.className = 'fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+        wrap.innerHTML = `<div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3">
+          <h3 class="text-sm font-black text-navy">Jenis aset</h3>
+          <p class="text-[11px] text-slate-500">${esc(item.name)}. Pilih jenisnya sebelum mengisi serah terima.</p>
+          <button type="button" data-j="bergerak" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 ${sekarang === 'bergerak' ? 'ring-2 ring-navy' : ''}">
+            <span class="block text-xs font-bold text-navy">Aset bergerak</span>
+            <span class="block text-[11px] text-slate-500">Sering dipinjam dan dikembalikan. Label memiliki tombol pinjam.</span>
+          </button>
+          <button type="button" data-j="tetap" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 ${sekarang === 'tetap' ? 'ring-2 ring-navy' : ''}">
+            <span class="block text-xs font-bold text-navy">Aset tetap</span>
+            <span class="block text-[11px] text-slate-500">Menetap di unit dan ruang. Tidak dipinjamkan, label hanya keterangan.</span>
+          </button>
+          <button type="button" data-j="batal" class="w-full py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+        </div>`;
+        wrap.addEventListener('click', e => {
+          const tombol = e.target.closest('button[data-j]');
+          if (!tombol) return;
+          wrap.remove();
+          resolve(tombol.dataset.j === 'batal' ? null : tombol.dataset.j);
+        });
+        document.body.appendChild(wrap);
+      });
+    }
+
+    async function openDistribute(id) {
       const item = (appState.incoming || []).find(x => x.id === id);
       if (!item) return;
       if (jenisVerif(item) !== 'aset') return showToast('Barang ini belum diverifikasi sebagai aset.', 'info');
+      jenisSerahTerimaPilih.clear();
+      const jenisDipilih = await pilihJenisAsetSerahTerima(item);
+      if (!jenisDipilih) return;
+      jenisSerahTerimaPilih.set(item.id, jenisDipilih);
       document.getElementById('incUnit').innerHTML = getActiveUnitsData().map(u => `<option value="${esc(u.name)}">${esc(u.name)}</option>`).join('');
       fillIncomingRooms();
       document.getElementById('incRows').innerHTML = '';
@@ -4941,7 +4981,7 @@
         if (seen.has(itemId)) return showToast(`"${item.name}" dipilih dua kali. Gabungkan jumlahnya dalam satu baris.`, 'info');
         seen.add(itemId);
         if (!(qty > 0) || qty > item.remaining) return showToast(`Jumlah "${item.name}" harus antara 1 dan ${item.remaining}.`, 'info');
-        lines.push({ item, qty, photo: rowEl.__photo || '' });
+        lines.push({ item, qty, photo: rowEl.__photo || '', jenis: jenisSerahTerimaPilih.get(itemId) || item.jenisAset || 'bergerak' });
       }
 
       const bastId = newDistId();
@@ -4972,18 +5012,19 @@
           // Foto tidak disalin ke aset agar menghapus aset tidak ikut menghapus foto bukti barang masuk
           const distId = newDistId();
           await addDoc(collection(db, 'aset'), {
-            unit, condition: 'Baik', room, name: line.item.name, qty: line.qty, photoUrl: '', jenisAset: line.item.jenisAset === 'tetap' ? 'tetap' : 'bergerak',
+            unit, condition: 'Baik', room, name: line.item.name, qty: line.qty, photoUrl: '', jenisAset: line.jenis === 'tetap' ? 'tetap' : 'bergerak',
             kode, seri, sumber: 'barang_masuk', sumberId: line.item.id, distId,
             createdAt: serverTimestamp(), createdBy: currentUser.email || ''
           });
           await updateDoc(doc(db, 'barang_masuk', line.item.id), {
-            remaining: line.item.remaining - line.qty,
+            remaining: line.item.remaining - line.qty, jenisAset: line.jenis === 'tetap' ? 'tetap' : 'bergerak',
             distributions: [...(line.item.distributions || []), {
               unit, room, qty: line.qty, penerima, jabatan, nomor, nip, distId, bastId, lampiranUrl, date: today, kode, seri,
-              itemName: line.item.name, jenisAset: line.item.jenisAset === 'tetap' ? 'tetap' : 'bergerak', suratJalan: line.item.suratJalan || '', supplier: line.item.supplier || '', masuk: line.item.date || '', sumberPengadaan: line.item.sumberPengadaan || ''
+              itemName: line.item.name, jenisAset: line.jenis === 'tetap' ? 'tetap' : 'bergerak', suratJalan: line.item.suratJalan || '', supplier: line.item.supplier || '', masuk: line.item.date || '', sumberPengadaan: line.item.sumberPengadaan || ''
             }]
           });
         }
+        jenisSerahTerimaPilih.clear();
         closeModal('incomingModal');
         showToast(`Serah terima ${lines.length} jenis barang ke ${penerima} tersimpan.`);
       } catch (err) {
