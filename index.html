@@ -504,7 +504,7 @@
             </button>
             <button id="sideBtnExport" data-admin-only onclick="openExportModal()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              Ekspor Rekap CSV
+              Ekspor Rekap Excel
             </button>
             <button id="sideBtnSlide" data-admin-only onclick="bukaModalSlide()" class="w-full flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-amber-300 transition-all">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H4zM8 20h8M12 16v4"/></svg>
@@ -1315,17 +1315,18 @@
 
   <!-- MODAL: EKSPOR CSV -->
   <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-3">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-navy">Ekspor Rekap CSV / Excel</h3>
+        <h3 class="text-base font-black text-navy">Ekspor Rekap Excel</h3>
         <button onclick="closeModal('exportModal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
       </div>
-      <p class="text-xs text-slate-500">Pilih jenis data yang ingin diunduh dalam format CSV (siap dibuka di Excel / Google Sheets):</p>
-      <div class="space-y-2">
-        <button onclick="exportDataToCSV('damages')" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold text-left">Laporan Kerusakan Saja (.csv)</button>
-        <button onclick="exportDataToCSV('requests')" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold text-left">Pengajuan Kebutuhan Saja (.csv)</button>
-        <button onclick="exportDataToCSV('all')" class="w-full py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold text-left">Gabungan Lengkap Semua Data (.csv)</button>
+      <p class="text-xs text-slate-500">Pilih bagian data yang ingin dimasukkan. Setiap bagian menjadi satu lembar (sheet) di dalam file Excel (.xlsx).</p>
+      <div class="flex items-center justify-between text-[11px]">
+        <button type="button" onclick="pilihSemuaBagianEkspor(true)" class="font-bold text-navy hover:underline">Pilih semua</button>
+        <button type="button" onclick="pilihSemuaBagianEkspor(false)" class="font-bold text-slate-500 hover:underline">Kosongkan</button>
       </div>
+      <div id="exportBagianList" class="space-y-2"></div>
+      <button type="button" onclick="unduhEksporExcel()" class="w-full py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-extrabold">Unduh Excel (.xlsx)</button>
     </div>
   </div>
 
@@ -6201,25 +6202,95 @@
       lastSidebarBeforeExport = { secOverview: 'sideBtnOverview', secDamages: 'sideBtnDamages', secSuratPengaduan: 'sideBtnSuratPengaduan', secRequests: 'sideBtnRequests', secManageAssets: 'sideBtnManageAssets', secManageUnits: 'sideBtnUnits', secPanduan: 'sideBtnPanduan', secPengaturanDok: 'sideBtnPengaturanDok', secUsers: 'sideBtnUsers' }[activePanel];
       setHeaderActiveTab('export');
       setActiveSidebar('sideBtnExport');
+      renderExportBagian();
       document.getElementById('exportModal').classList.remove('hidden');
     }
 
-    function exportDataToCSV(type) {
-      const rows = [['Tipe', 'Unit', 'Judul', 'Detail/Jumlah', 'Pelapor', 'Status', 'Catatan Admin']];
-      if (type === 'damages' || type === 'all') {
-        appState.damages.forEach(d => rows.push(['Kerusakan', d.unit, d.title, d.desc, d.reporter, d.status, d.adminNote || '']));
-      }
-      if (type === 'requests' || type === 'all') {
-        appState.requests.forEach(r => rows.push(['Pengajuan', r.unit, r.title, `${r.qty} (${r.priority})`, r.reporter, r.status, r.adminNote || '']));
-      }
-      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `rekap_sim_sarpras_${type}.csv`;
-      a.click();
+    // Bagian-bagian yang bisa dipilih untuk ekspor Excel. Setiap bagian = satu lembar (sheet).
+    const BAGIAN_EKSPOR = [
+      { id: 'kerusakan', label: 'Laporan kerusakan', sheet: 'Kerusakan', ket: 'Kerusakan fasilitas, status, dan catatan admin',
+        kolom: ['Tanggal', 'Unit', 'Ruang', 'Judul', 'Kategori', 'Deskripsi', 'Pelapor', 'Status', 'Catatan admin'],
+        ambil: () => appState.damages.map(d => [d.tglIso || '', d.unit, d.room, d.title, d.kategori, d.desc, d.reporter, d.status, d.adminNote]) },
+      { id: 'pengajuan', label: 'Pengajuan kebutuhan', sheet: 'Pengajuan', ket: 'Pengajuan kebutuhan unit, jumlah, dan status',
+        kolom: ['Tanggal', 'Unit', 'Ruang', 'Judul', 'Jumlah', 'Prioritas', 'Alasan', 'Pelapor', 'Status', 'Catatan admin'],
+        ambil: () => appState.requests.map(r => [r.tglIso || '', r.unit, r.room, r.title, r.qty, r.priority, r.reason, r.reporter, r.status, r.adminNote]) },
+      { id: 'barang_masuk', label: 'Barang masuk', sheet: 'Barang masuk', ket: 'Semua barang yang tercatat masuk dari pengadaan',
+        kolom: ['Tanggal masuk', 'Nama barang', 'Kategori', 'Kode', 'Satuan', 'Jumlah masuk', 'Sisa', 'Sumber pengadaan', 'Supplier', 'No. surat jalan'],
+        ambil: () => appState.incoming.map(i => [i.date || '', i.name, i.kategori, i.kode, i.satuan, i.qty, i.remaining ?? '', i.sumberPengadaan || '', i.supplier || '', i.suratJalan || '']) },
+      { id: 'aset', label: 'Aset (inventaris)', sheet: 'Aset', ket: 'Daftar aset per unit dan ruang beserta kondisinya',
+        kolom: ['Tanggal dicatat', 'Nama barang', 'Kode', 'No. seri', 'Jumlah', 'Unit', 'Ruang', 'Kondisi', 'Sumber'],
+        ambil: () => appState.assets.map(a => [isoLokalDariTs(a.createdAt), a.name, a.kode, (a.seri || []).join(', '), a.qty, a.unit, a.room, a.condition, a.sumber || '']) },
+      { id: 'penyaluran', label: 'Penyaluran aset & BAST', sheet: 'Penyaluran BAST', ket: 'Barang aset yang sudah diserahkan ke unit, beserta penerima dan nomor BAST',
+        kolom: ['Tanggal', 'Nama barang', 'Kode', 'No. seri', 'Jumlah', 'Unit', 'Ruang', 'Penerima', 'Jabatan', 'Nomor BAST'],
+        ambil: () => appState.incoming.flatMap(i => (i.distributions || []).map(d => [d.date || '', d.itemName || i.name, d.kode || '', (d.seri || []).join(', '), d.qty, d.unit, d.room, d.penerima || '', d.jabatan || '', d.nomor || ''])) },
+      { id: 'habis_stok', label: 'Barang habis pakai (stok)', sheet: 'Habis pakai stok', ket: 'Stok barang habis pakai: masuk, sisa, dan total keluar',
+        kolom: ['Tanggal masuk', 'Nama barang', 'Kategori', 'Satuan', 'Jumlah masuk', 'Sisa stok', 'Total keluar'],
+        ambil: () => appState.incoming.filter(isHabisPakai).map(i => [i.date || '', i.name, i.kategori, i.satuan, i.qty, i.remaining ?? '', (i.pemakaian || []).reduce((t, p) => t + (Number(p.qty) || 0), 0)]) },
+      { id: 'habis_keluar', label: 'Pemakaian barang habis pakai', sheet: 'Pemakaian habis pakai', ket: 'Riwayat setiap barang habis pakai yang dikeluarkan',
+        kolom: ['Tanggal', 'Nama barang', 'Jumlah', 'Satuan', 'Penerima', 'Jabatan', 'Keperluan'],
+        ambil: () => appState.incoming.filter(isHabisPakai).flatMap(i => (i.pemakaian || []).map(p => [p.date || '', i.name, p.qty, i.satuan || '', p.penerima || '', p.jabatan || '', p.keperluan || p.keterangan || '']))},
+      { id: 'permintaan_habis', label: 'Permintaan barang habis pakai', sheet: 'Permintaan habis pakai', ket: 'Permintaan dari guru dan wali beserta jumlah yang disetujui',
+        kolom: ['Tanggal', 'Nama barang', 'Jumlah diminta', 'Jumlah disetujui', 'Keperluan', 'Pemohon', 'Status'],
+        ambil: () => permintaanHabisList.map(p => [isoLokalDariTs(p.createdAt), p.itemNama, p.jumlahDiminta, p.jumlahDisetujui ?? '', p.keperluan, p.pemohonNama, p.status]) },
+      { id: 'peminjaman', label: 'Peminjaman aset', sheet: 'Peminjaman', ket: 'Pengajuan pinjam barang aset, status, dan batas kembali',
+        kolom: ['Tanggal ajuan', 'Nama barang', 'No. seri', 'Peminjam', 'Keperluan', 'Status ajuan', 'Status aset sekarang', 'Batas kembali'],
+        ambil: () => pinjamList.map(p => [isoLokalDariTs(p.createdAt), p.itemNama, p.seri, p.peminjamNama, p.keperluan, p.status, (asetPinjamAdmin[p.seri] || {}).status || '', (asetPinjamAdmin[p.seri] || {}).tglJatuhTempo || '']) },
+      { id: 'unit_pj', label: 'Unit & penanggung jawab', sheet: 'Unit & PJ', ket: 'Daftar unit, ruangannya, dan penanggung jawab',
+        kolom: ['Unit', 'Ruang', 'Penanggung jawab'],
+        ambil: () => appState.unitsData.filter(u => !u.hidden).map(u => {
+          const uid = (appState.unitPJ || {})[u.name];
+          return [u.name, (u.rooms || []).map(r => (typeof r === 'string' ? r : (r?.name || ''))).filter(Boolean).join(', '), uid ? namaUntuk(uid) : '-'];
+        }) }
+    ];
+
+    function isHabisPakai(i) {
+      return i.verifikasi === 'habis_pakai' || Array.isArray(i.pemakaian);
+    }
+
+    // Cegah rumus Excel dari isian pengguna (mis. =HYPERLINK)
+    function amanSel(v) {
+      if (v === null || v === undefined) return '';
+      if (typeof v === 'number') return v;
+      const t = String(v);
+      return /^[=+\-@\t\r]/.test(t) ? "'" + t : t;
+    }
+
+    function sheetDariBagian(b) {
+      const data = b.ambil();
+      const baris = [b.kolom, ...(data.length ? data : [['Belum ada data']])].map(r => r.map(amanSel));
+      const ws = XLSX.utils.aoa_to_sheet(baris);
+      ws['!cols'] = b.kolom.map((_, k) => ({ wch: Math.min(40, Math.max(10, ...baris.map(r => String(r[k] ?? '').length))) }));
+      return ws;
+    }
+
+    function renderExportBagian() {
+      const wadah = document.getElementById('exportBagianList');
+      if (!wadah) return;
+      wadah.innerHTML = BAGIAN_EKSPOR.map(b => `
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <input type="checkbox" value="${esc(b.id)}" checked class="mt-0.5 h-4 w-4 accent-navy" />
+          <span class="min-w-0">
+            <span class="block text-xs font-bold text-navy">${esc(b.label)}</span>
+            <span class="block text-[11px] text-slate-500">${b.ambil().length} baris · ${esc(b.ket)}</span>
+          </span>
+        </label>`).join('');
+    }
+
+    function pilihSemuaBagianEkspor(on) {
+      document.querySelectorAll('#exportBagianList input[type=checkbox]').forEach(c => { c.checked = on; });
+    }
+
+    function unduhEksporExcel() {
+      if (typeof XLSX === 'undefined') return showToast('Library Excel belum siap. Muat ulang halaman.', 'info');
+      const pilihan = [...document.querySelectorAll('#exportBagianList input[type=checkbox]:checked')].map(c => c.value);
+      if (!pilihan.length) return showToast('Pilih minimal satu bagian data.', 'info');
+      const wb = XLSX.utils.book_new();
+      BAGIAN_EKSPOR.filter(b => pilihan.includes(b.id)).forEach(b => {
+        XLSX.utils.book_append_sheet(wb, sheetDariBagian(b), b.sheet);
+      });
+      XLSX.writeFile(wb, `rekap_sim_sarpras_${todayLocal()}.xlsx`);
       closeModal('exportModal');
-      showToast('File CSV berhasil diunduh!');
+      showToast(`File Excel dengan ${pilihan.length} bagian berhasil diunduh!`);
     }
 
     // Perkecil foto (sisi terpanjang 1600 px, JPEG 80%) sebelum diunggah
@@ -7212,6 +7283,7 @@
               unit: data.unit || 'SRMP',
               room: data.room || '',
               title: data.title || 'Pengajuan Kebutuhan',
+              tglIso: isoLokalDariTs(data.createdAt),
               qty: data.qty || '1 unit',
               priority: data.priority || 'Normal',
               reporter: data.reporterName || data.reporterEmail || 'Pengguna',
@@ -7947,7 +8019,7 @@
       tandaPengaturanDokBerubah, pilihWakaDok, handleLogoDokSelect, simpanPengaturanDok, batalPengaturanDok, printLaporanKerusakan,
       spToggle, spPilihSemua, cetakSuratPengaduan, tampilkanInfoKategori,
       openAuthModal, setAuthTab, handleEmailAuth, handleGoogleSignIn, handleSignOut, tutupModalFoto, simpanProfilSaya, geserFotoEdit, tengahkanFotoEdit, geserSlide, pindahSlide, putarVideoSlide, bukaModalSlide, tutupModalSlide, unggahSlide, geserUrutanSlide, hapusSlide, slideFotoRusak,
-      handleDamagePhotoSelect, openExportModal, exportDataToCSV,
+      handleDamagePhotoSelect, openExportModal, unduhEksporExcel, pilihSemuaBagianEkspor,
       adminRegisterUser, downloadUserTemplate, handleBulkUserUpload, copyInviteTemplate,
       openEditUserModal, confirmEditUser, updateEditUserFields,
       openPinjamMenu, ajukanPinjamQr, ajukanKembaliQr, keluarDariAsetKeLogin, ajukanPermintaanHabis, serahkanPermintaanHabis, setJenisPengajuan, cetakPosterPermintaanHabis, bukaAjukanDariQrHabis, aturJenisIncoming, tolakPermintaanHabis,
