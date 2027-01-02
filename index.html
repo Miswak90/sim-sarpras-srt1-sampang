@@ -2382,11 +2382,27 @@
     document.getElementById('slideDaftar')?.addEventListener('change', async (e) => {
       const id = e.target.dataset.judulId;
       if (!id) return;
+      const s = slideList.find(x => x.id === id);
+      const judulBaru = e.target.value.trim().slice(0, 100);
       try {
-        await updateDoc(doc(db, 'slides', id), { judul: e.target.value.trim().slice(0, 100) });
+        await updateDoc(doc(db, 'slides', id), { judul: judulBaru });
         showToast('Judul slide disimpan.');
       } catch (err) {
         showToast('Gagal menyimpan judul: ' + err.message, 'info');
+        return;
+      }
+      if (s && s.fileId) {
+        try {
+          const ext = s.kind === 'video' ? (s.ext || '.mp4') : '.jpg';
+          const res = await fetch(SLIDE_UPLOAD_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'rename', idToken: await currentUser.getIdToken(), fileId: s.fileId, newFileName: (judulBaru || 'slide') + ext })
+          });
+          const hasil = await res.json();
+          if (hasil.status !== 'ok') throw new Error(hasil.message || 'Nama file tidak bisa diubah.');
+        } catch (err) {
+          showToast('Judul diubah, tetapi nama file di Drive belum: ' + err.message, 'info');
+        }
       }
     });
 
@@ -2499,7 +2515,9 @@
         status.textContent = isVideo ? 'Menyiapkan video...' : 'Menyiapkan foto...';
         const base64 = isVideo ? await bacaSebagaiDataUrl(file) : await kecilkanFotoSlide(file);
         status.textContent = 'Mengunggah ke Google Drive...';
-        const nama = isVideo ? file.name : (file.name.replace(/\.[^.]+$/, '') || 'slide') + '.jpg';
+        const extVideo = (file.name.match(/\.[^.]+$/) || ['.mp4'])[0];
+        const namaDasar = (judul || file.name.replace(/\.[^.]+$/, '') || 'slide').slice(0, 100);
+        const nama = isVideo ? namaDasar + extVideo : namaDasar + '.jpg';
         const res = await fetch(SLIDE_UPLOAD_URL, {
           method: 'POST',
           body: JSON.stringify({ action: 'slide-upload', idToken: await currentUser.getIdToken(), base64, fileName: nama })
@@ -2512,7 +2530,7 @@
           status.textContent = 'Membaca durasi video...';
           const durasiOtomatis = await ukurDurasiVideo(file);
           const durasi = durasiOtomatis || 60;
-          await addDoc(collection(db, 'slides'), { fileId: hasil.fileId, kind: 'video', durasi, judul, urutan, createdAt: serverTimestamp() });
+          await addDoc(collection(db, 'slides'), { fileId: hasil.fileId, kind: 'video', durasi, ext: extVideo, judul, urutan, createdAt: serverTimestamp() });
         } else {
           await addDoc(collection(db, 'slides'), { fileId: hasil.fileId, kind: 'foto', judul, urutan, createdAt: serverTimestamp() });
         }
